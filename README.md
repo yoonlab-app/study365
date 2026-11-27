@@ -3,7 +3,7 @@
 중국어 · 영어 · 일본어를 **1:1 AI 코치와 진짜 전화처럼** 회화 연습하는 웹앱입니다.
 설치도, 서버도, 회원가입도 없습니다. 브라우저에서 열고 내 AI 키를 한 번만 넣으면 바로 통화할 수 있습니다.
 
-### ▶ [kaiserjinta-web.github.io/study365](https://kaiserjinta-web.github.io/study365/)
+### ▶ [study365-app.github.io](https://study365-app.github.io/)
 
 <img src="docs/screenshot.png" width="300" alt="Study 365 통화 화면" />
 
@@ -54,7 +54,7 @@ Study 365는 AI를 **브라우저에서 직접** 호출합니다. 서버가 없�
 
 ## 아이폰에서 쓰기
 
-1. Safari로 <https://kaiserjinta-web.github.io/study365/> 를 엽니다.
+1. Safari로 <https://study365-app.github.io/> 를 엽니다.
 2. 공유 버튼 → **홈 화면에 추가** 를 누르면 앱처럼 전체 화면으로 열립니다.
 3. 마이크 권한을 허용해 주세요. 이어폰(마이크 붙은)을 쓰면 코치 목소리와 내 목소리가 서로 겹치지 않아 훨씬 편합니다.
 
@@ -75,7 +75,7 @@ Study 365는 AI를 **브라우저에서 직접** 호출합니다. 서버가 없�
 - 빌드 도구가 없습니다. `index.html` 한 파일에 화면(HTML) · 스타일(CSS) · 동작(JS)이 모두 들어 있습니다.
 - `docs/screenshot.png`, `docs/screenshot-settings.png` — 이 README에 쓰는 화면 캡처
 - `.github/workflows/js-check.yml` — `main` 에 push 하거나 pull request를 열 때마다 `index.html` 안의 `<script>` 코드를 뽑아 `node --check` 로 문법 오류를 잡습니다. 오류가 있으면 Actions가 빨간색으로 알려 줍니다.
-- 배포: `main` 브랜치에 push 하면 GitHub Pages(<https://kaiserjinta-web.github.io/study365/>)가 자동으로 새 버전을 올립니다.
+- 배포: `main` 브랜치에 push 하면 GitHub Pages(<https://study365-app.github.io/>)가 자동으로 새 버전을 올립니다.
 
 ### 로컬에서 확인하기
 
