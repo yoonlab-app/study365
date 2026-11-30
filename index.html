@@ -835,6 +835,9 @@
     @media (max-width: 768px) {
       .text-input, .type-row input, textarea, select, .stage-select { font-size: 16px; }
     }
+    /* 한글은 단어 중간에서 줄바꿈되지 않게, 제목과 부제는 한 줄 띄워 */
+    .gate-note, .gate-sub, .page-sub, .row .desc, .cl-list li, .rep-line, .key-note, .empty { word-break: keep-all; }
+    .page-head .page-sub, .page-title + .page-sub { margin-top: 4px; }
 
     /* 아이콘 크기 — 쓰이는 자리마다 조금씩 다릅니다 */
     .sb-ico[data-ic] { width: 20px; height: 20px; }
