@@ -83,6 +83,12 @@
       background: #fff; color: var(--accent-dark); font-size: 11px; font-weight: 900; white-space: nowrap;
     }
     .version-banner .vb-close:active { transform: scale(.96); }
+    /* 배너 안 '이력 보기' — 확인을 눌러 닫아도 업데이트 이력을 다시 열 수 있습니다 */
+    .version-banner .vb-more {
+      flex-shrink: 0; cursor: pointer; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; padding: 4px 9px;
+      background: rgba(255,255,255,.18); color: #fff; font-size: 11px; font-weight: 900; white-space: nowrap;
+    }
+    .version-banner .vb-more:active { transform: scale(.96); }
     /* 배너가 떠 있으면 배너가 상단 안전영역 여백을 맡으므로 헤더 여백을 줄입니다 */
     body.show-version-banner .topbar { padding-top: 10px; }
 
@@ -337,6 +343,34 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ---------- 📋 업데이트 이력 모달 (아래에서 올라오는 시트) ---------- */
+    .cl-overlay {
+      position: fixed; inset: 0; z-index: 70; background: rgba(17,19,23,.55);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .cl-overlay.show { display: flex; }
+    .cl-sheet {
+      width: 100%; max-width: 480px; max-height: 86dvh; background: var(--surface); color: var(--text);
+      border-radius: 20px 20px 0 0; border: 1px solid var(--border); border-bottom: none;
+      display: flex; flex-direction: column; overflow: hidden; animation: clUp .22s ease-out;
+    }
+    @keyframes clUp { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+    .cl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .cl-head h2 { font-size: 15px; font-weight: 900; letter-spacing: -.3px; }
+    .cl-head p { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+    .cl-x { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); color: var(--sub); font-size: 14px; font-weight: 900; cursor: pointer; }
+    .cl-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+    .cl-card { border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; background: var(--surface2); }
+    .cl-card.now { border-color: var(--accent-border); background: var(--accent-soft); }
+    .cl-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cl-ver { font-size: 11px; font-weight: 800; color: var(--sub); word-break: break-all; }
+    .cl-badge { flex-shrink: 0; font-size: 10px; font-weight: 900; color: #fff; background: var(--accent); border-radius: 999px; padding: 2px 8px; }
+    .cl-title { font-size: 13.5px; font-weight: 900; margin-top: 3px; line-height: 1.35; }
+    .cl-list { margin: 7px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .cl-list li { font-size: 12px; line-height: 1.5; color: var(--sub); display: flex; gap: 6px; overflow-wrap: anywhere; }
+    .cl-list li::before { content: "·"; color: var(--accent); font-weight: 900; }
+    .cl-foot { padding: 10px 16px calc(12px + var(--safe-b)); border-top: 1px solid var(--border); }
+
     /* ---------- 모바일 보정 ---------- */
     /* 아이폰 Safari는 입력칸 글자가 16px보다 작으면 포커스 순간 화면을 자동 확대합니다 — 모바일에서만 16px로 고정 */
     @media (max-width: 768px) {
@@ -357,6 +391,7 @@
     <div class="version-banner" id="versionBanner" role="status" aria-live="polite">
       <span class="vb-badge">새 버전</span>
       <span class="vb-text"><b id="vbVersion"></b> · <span id="vbNote"></span></span>
+      <button type="button" class="vb-more" id="btnViewChangelog" onclick="window.__openChangelog()">이력 보기</button>
       <button type="button" class="vb-close" id="btnDismissVersion" onclick="window.__dismissVersionBanner()">확인</button>
     </div>
 
@@ -468,6 +503,14 @@
         <div class="page">
           <div class="page-title">설정 <span id="appVersionLabel" style="font-size:12px; color:var(--sub); font-weight:700;">버전 1120-1</span></div>
 
+      <div class="panel soft">
+        <div class="panel-title" style="margin-bottom:6px;">📋 업데이트 이력
+          <span id="settingsVersionChip" style="font-size:11px; font-weight:900; color:var(--accent-dark); background:var(--surface); border:1px solid var(--accent-border); border-radius:999px; padding:2px 8px;">버전</span>
+        </div>
+        <div style="font-size:12px; color:var(--sub); line-height:1.5;">새 버전마다 무엇이 바뀌었는지 모아 두었습니다. 배너를 닫아도 여기서 언제든 다시 볼 수 있어요.</div>
+        <button type="button" class="btn ghost" style="width:100%; margin-top:10px;" onclick="window.__openChangelog()">📋 업데이트 이력 보기</button>
+      </div>
+
 
       <div class="panel">
         <div class="panel-title">🎨 테마 색상</div>
@@ -542,6 +585,22 @@
     </nav>
   </div>
 
+  <div class="cl-overlay" id="changelogModal" onclick="if(event.target===this)window.__closeChangelog()" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+    <div class="cl-sheet">
+      <div class="cl-head">
+        <div style="min-width:0;">
+          <h2 id="changelogTitle">📋 업데이트 이력</h2>
+          <p>새 버전마다 무엇이 바뀌었는지 모아 두었습니다.</p>
+        </div>
+        <button type="button" class="cl-x" onclick="window.__closeChangelog()" aria-label="업데이트 이력 닫기">✕</button>
+      </div>
+      <div class="cl-body" id="changelogList"></div>
+      <div class="cl-foot">
+        <button type="button" class="btn" style="width:100%;" onclick="window.__closeChangelog()">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
   <script>
   (function () {
@@ -565,9 +624,63 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "2026.11.30-v2";
-    var APP_RELEASE_NOTE = "상단 새로고침 버튼 · 모바일 입력창 확대 방지 · 업데이트 공지 추가";
+    var APP_VERSION = "2026.11.30-v3";
+    var APP_RELEASE_NOTE = "업데이트 이력 보관 · 이력 보기 버튼 · 설정에서 언제든 다시 보기";
     var SEEN_VERSION_KEY = "study365_seen_version";
+
+    // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 줍니다.
+    // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
+    var APP_CHANGELOG = [
+      {
+        version: "2026.11.30-v3",
+        date: "2026-11-30",
+        title: "업데이트 이력 보관",
+        items: [
+          "새 버전 배너에 '이력 보기' 버튼을 붙였습니다. 확인을 눌러 닫아도 언제든 다시 열 수 있습니다.",
+          "설정 화면 버전 옆에 '📋 업데이트 이력' 카드를 넣었습니다.",
+          "지난 변경 내용을 앱 안에 그대로 남겨 둡니다."
+        ]
+      },
+      {
+        version: "2026.11.30-v2",
+        date: "2026-11-30",
+        title: "상단 새로고침 · 모바일 입력창 확대 방지 · 새 버전 안내",
+        items: [
+          "헤더 오른쪽에 🔄 새로고침 버튼을 붙였습니다. 학습 기록과 설정은 그대로 남습니다.",
+          "아이폰 입력창을 16px로 고정해 누를 때 화면이 확대되지 않습니다.",
+          "새 앱 아이콘(홈 화면·파비콘)을 넣었습니다.",
+          "새 버전이 나오면 맨 위에 한 줄로 알려 주고, 확인을 누르면 다음 버전까지 뜨지 않습니다."
+        ]
+      },
+      {
+        version: "2026.11.20",
+        date: "2026-11-20",
+        title: "코치가 물을 때 바로 쓸 표현을 보여 줌",
+        items: [
+          "코치가 질문하는 순간 답변 팁·핵심 표현·예시 답변이 함께 떠서 막히지 않고 이어서 말합니다."
+        ]
+      },
+      {
+        version: "2026.11.18",
+        date: "2026-11-18",
+        title: "레벨 맞춤 코치 · 자연스러운 교정",
+        items: [
+          "내 말하기 수준을 보고 반응하는 레벨 맞춤 코치, 대화 중 자연스러운 교정, 답변 예시 제안.",
+          "통화 화면 버튼 정리(통화 전 1개, 통화 중 음소거·종료·입력 3개).",
+          "단어 발음 듣기를 무음 모드에서도, 휴대폰 음성이 안 되면 Gemini 음성으로 자동 전환."
+        ]
+      },
+      {
+        version: "2026.11.17",
+        date: "2026-11-17",
+        title: "Study 365 첫 공개 — 1:1 AI 전화외국어",
+        items: [
+          "중국어·영어·일본어 코치와 자유롭게 통화하고, 말하는 동안 자막이 실시간으로 올라갑니다.",
+          "기록·복습(연속 학습일·7일 그래프·교정 노트), 날짜별 단어장, 테마 색·다크 모드.",
+          "내 Claude/Gemini 키로 브라우저에서 바로 호출 — 서버도 회원가입도 없습니다."
+        ]
+      }
+    ];
 
     /* ---------------- 토스트 ---------------- */
     var toastTimer = null;
@@ -603,6 +716,44 @@
       try { window.localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION); } catch (e) {}
       hideVersionBanner();
     };
+
+    /* ---------------- 📋 업데이트 이력 ---------------- */
+    // 배너를 닫아도 배너의 '이력 보기'·설정의 '📋 업데이트 이력'에서 언제든 다시 봅니다.
+    function changelogMetaText(entry) {
+      var dateKey = String(entry.date || "").replace(/-/g, ".");
+      var showDate = entry.date && dateKey && String(entry.version || "").indexOf(dateKey) === -1;
+      return showDate ? entry.version + " · " + entry.date : String(entry.version || "");
+    }
+    function renderChangelog() {
+      var box = $("changelogList");
+      if (!box) return;
+      var html = APP_CHANGELOG.map(function (entry, idx) {
+        var now = entry.version === APP_VERSION;
+        var badge = now ? '<span class="cl-badge">지금 버전</span>' : (idx === 0 ? '<span class="cl-badge" style="background:var(--sub);">최신</span>' : "");
+        var items = (entry.items || []).map(function (t) { return "<li><span>" + esc(t) + "</span></li>"; }).join("");
+        return '<div class="cl-card' + (now ? ' now' : '') + '">' +
+          '<div class="cl-meta"><span class="cl-ver">' + esc(changelogMetaText(entry)) + '</span>' + badge + '</div>' +
+          '<div class="cl-title">' + esc(entry.title || '') + '</div>' +
+          '<ul class="cl-list">' + items + '</ul>' +
+          '</div>';
+      }).join("");
+      box.innerHTML = html || '<div class="empty">아직 기록된 이력이 없습니다.</div>';
+    }
+    window.__openChangelog = function () {
+      renderChangelog();
+      var el = $("changelogModal");
+      if (!el) return;
+      el.classList.add("show");
+      var body = $("changelogList");
+      if (body) body.scrollTop = 0;
+    };
+    window.__closeChangelog = function () {
+      var el = $("changelogModal");
+      if (el) el.classList.remove("show");
+    };
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") window.__closeChangelog();
+    });
 
     // 헤더 오른쪽 '🔄' — localStorage에 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다.
     window.__reloadApp = function () {
@@ -3629,6 +3780,7 @@
     /* ---------------- 시작 ---------------- */
     initVersionBanner();
     if ($("appVersionLabel")) $("appVersionLabel").textContent = "버전 " + APP_VERSION;
+    if ($("settingsVersionChip")) $("settingsVersionChip").textContent = "v" + APP_VERSION;
     applyTheme();
     window.__setLang(getStore("s365_lang", "zh"));
     setTimeout(function () { try { generateVocab(currentLang, false); } catch (e) {} }, 2500);
