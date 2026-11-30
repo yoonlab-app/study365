@@ -4542,6 +4542,7 @@
       applyLevelRate(n);
       if ($("stageSelect")) $("stageSelect").value = String(n);
       refreshRole(); refreshSidebar(); renderLangCards(); renderLevels(); renderProgressUI();
+      renderChat();   // 고급·원어민으로 바뀌면 한글 발음도 바로 숨깁니다
       toast("📚 " + LANGS[currentLang].label + " " + n + "단계 · " + PROF_LEVELS[n - 1].ko + "로 설정했어요", 2000);
     };
     window.__setTopicIdx = function (i) {
@@ -4567,6 +4568,7 @@
       setStore("s365_prof_" + currentLang, String(n));
       applyLevelRate(n);
       refreshRole(); refreshSidebar(); renderLangCards(); renderLevels(); renderProgressUI();
+      renderChat();   // 고급·원어민으로 바뀌면 한글 발음도 바로 숨깁니다
       toast("📚 " + PROF_LEVELS[n - 1].ko + " 단계로 바꿨어요 · 다음 말부터 그 난이도로 대화합니다", 2200);
     });
 
