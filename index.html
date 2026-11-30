@@ -13,6 +13,9 @@
   <!-- 앱 아이콘 (파비콘 · iOS 홈 화면) -->
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
+  <!-- Pretendard: 앱 전체 공통 글꼴 (없으면 시스템 글꼴로 자연스럽게 대체) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
       /* 민트-에메랄드 · 딥 슬레이트 (구 오렌지 팔레트 대체) */
@@ -34,7 +37,8 @@
       --shadow: 0 1px 2px rgba(0,0,0,.4);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
-        font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "PingFang SC", "Hiragino Kaku Gothic ProN", sans-serif; }
+        font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+          "PingFang SC", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK KR", sans-serif; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
     html, body { overflow-x: hidden; }
     body { display: flex; justify-content: center; }
@@ -560,6 +564,115 @@
     }
     [data-mode="dark"] .level-more { color: var(--accent-light); }
 
+
+    /* =========================================================================
+       🚀 v6 — 언어 1탭 전환 · 주제 피커 · 유효 회차 진행 · 승급 시험
+    ========================================================================= */
+    .call-top {
+      flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px;
+      padding: 8px 12px 7px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .ct-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; }
+    .lang-switch {
+      flex: 1 1 auto; min-width: 0; display: flex; gap: 3px; padding: 3px;
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 999px;
+    }
+    .lang-pill {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
+      border: none; background: transparent; color: var(--sub); font-size: 12px; font-weight: 800;
+      padding: 7px 6px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: background .15s, color .15s;
+    }
+    .lang-pill .flag { font-size: 13px; line-height: 1; }
+    .lang-pill .code { font-size: 11px; letter-spacing: .02em; }
+    .lang-pill.on { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(var(--accent-rgb), .28); }
+    .level-pill {
+      flex: 0 0 auto; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-dark);
+      border-radius: 999px; padding: 8px 11px; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    [data-mode="dark"] .level-pill { color: var(--accent-light); }
+    .prog-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; }
+    .prog-bar { flex: 1 1 auto; height: 6px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width .3s; }
+    .prog-txt { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+    .prog-txt b { color: var(--accent-dark); }
+    [data-mode="dark"] .prog-txt b { color: var(--accent-light); }
+    .exam-btn {
+      flex: 0 0 auto; border: none; border-radius: 999px; padding: 5px 9px; font-size: 10.5px; font-weight: 900;
+      color: #fff; cursor: pointer; white-space: nowrap; background: linear-gradient(100deg, #12B886 0%, #0E8FA8 100%);
+    }
+    .boost-mini {
+      flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #92400E; background: #FFFBEB;
+      border: 1px solid #FDE68A; border-radius: 999px; padding: 4px 8px; white-space: nowrap;
+    }
+    [data-mode="dark"] .boost-mini { background: #2A2412; border-color: #5C4A1A; color: #FCD34D; }
+
+    /* 주제 피커 — 통화 화면 (카테고리 탭 + 가로 스크롤 칩) */
+    .topic-pick { display: flex; flex-direction: column; gap: 5px; width: 100%; max-width: 900px; margin: 0 auto; }
+    .cat-row { display: flex; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px; }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface2); color: var(--sub);
+      font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .cat-chip.on { background: var(--slate-800); border-color: var(--slate-800); color: #fff; }
+    [data-mode="dark"] .cat-chip.on { background: var(--accent); border-color: var(--accent); color: #04241C; }
+    .topic-scroll { display: flex; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    .topic-scroll::-webkit-scrollbar { display: none; }
+    .tp-chip {
+      flex: 0 0 auto; max-width: 240px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tp-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 900; }
+    [data-mode="dark"] .tp-chip.on { color: var(--accent-light); }
+    .tp-chip.free { border-style: dashed; color: var(--sub); }
+    .tp-more {
+      flex: 0 0 auto; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-dark);
+      font-size: 11px; font-weight: 900; padding: 6px 9px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    [data-mode="dark"] .tp-more { color: var(--accent-light); }
+
+    /* 주제 목록 (레벨 화면 · 서랍) */
+    .topic-list { display: flex; flex-direction: column; gap: 6px; }
+    .topic-item {
+      display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; cursor: pointer;
+    }
+    .topic-item.on { border-color: var(--accent); background: var(--accent-soft); }
+    .topic-item .ti-emoji { font-size: 15px; line-height: 1.45; }
+    .topic-item .ti-body { min-width: 0; flex: 1; }
+    .topic-item b { display: block; font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .topic-item .d { display: block; font-size: 11.5px; color: var(--sub); margin-top: 1px; line-height: 1.45; }
+    .topic-item .fit {
+      flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: var(--accent-dark);
+      background: var(--surface); border: 1px solid var(--accent-border); border-radius: 999px; padding: 1px 6px; margin-top: 1px;
+      white-space: nowrap;
+    }
+    .topic-empty { font-size: 11.5px; color: var(--sub); padding: 6px 2px; }
+
+    /* 회차 리포트 */
+    .rep-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 900; margin-bottom: 6px; }
+    .rep-badge {
+      font-size: 10px; font-weight: 900; border-radius: 999px; padding: 2px 8px;
+      background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); white-space: nowrap;
+    }
+    .rep-badge.basic { background: var(--surface2); color: var(--sub); border-color: var(--border); }
+    .rep-line { font-size: 12px; line-height: 1.65; color: var(--text); }
+    .rep-line b { color: var(--accent-dark); }
+    [data-mode="dark"] .rep-line b { color: var(--accent-light); }
+    .rep-sec { margin-top: 10px; }
+    .rep-sec > .t { font-size: 11px; font-weight: 900; color: var(--sub); margin-bottom: 3px; }
+    .rep-sec ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .rep-sec li { font-size: 12px; line-height: 1.5; display: flex; gap: 5px; }
+    .rep-sec li::before { content: "·"; color: var(--accent); font-weight: 900; }
+    .ex-row { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); }
+    .ex-row b { font-size: 13px; }
+    .ex-row .k { font-size: 11.5px; color: var(--green); font-weight: 700; }
+    .ex-row .m { font-size: 11.5px; color: var(--sub); }
+    .round-tag { font-size: 10px; font-weight: 900; color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+    @media (max-width: 900px) { .call-top { padding: 7px 10px 6px; } .lang-pill { font-size: 11.5px; padding: 7px 4px; } }
+
     /* ---------- 반응형 ---------- */
     @media (min-width: 901px) {
       :root { --tabbar-h: 0px; }
@@ -571,6 +684,42 @@
       .brand { font-size: 15.5px; }
       .page-title { font-size: 20px; }
     }
+
+    /* =========================================================================
+       🔤 v6 타입 스케일 — 18(페이지 제목) · 16(섹션/카드 제목) · 14(본문·카드) · 12(캡션·배지)
+          입력창은 iOS 자동 확대를 막기 위해 16px 고정
+    ========================================================================= */
+    .page-title { font-size: 18px; letter-spacing: -.3px; }
+    .panel-title, .cl-head h2, .cl-title, .level-go b, .rep-h, .caller-name,
+    .lang-name, .level-ko, .vword, .rcard .fixed, .brand { font-size: 16px; }
+    .bubble, .rep-line, .rep-sec li, .empty, .rcard .orig, .topic-item b,
+    .level-desc, .cl-list li, .toast, .fix-note, .panel.warn, .panel,
+    .row .lbl, .ex-row b { font-size: 14px; }
+    .btn, .tab, .side-btn, .sb-nav-item, .sb-brand-text b, .sb-level b,
+    .lang-pill, .stage-select, .sb-section, .page-sub, .desc, .diag,
+    .hint, .status-line { font-size: 14px; }
+    .type-row input, .text-input { font-size: 16px; }
+    /* 캡션·배지·보조 정보는 12px 아래로 내려가지 않게 */
+    .page-sub, .caller-role, .timer, .chip-btn, .pill, .top-btn, .level-more,
+    .level-en, .lang-badge, .lang-coach, .sb-brand-text span, .sb-ver,
+    .sb-level i, .sb-count, .prog-txt, .exam-btn, .boost-mini, .cat-chip,
+    .tp-chip, .tp-more, .level-pill, .topic-item .d, .topic-item .fit,
+    .topic-empty, .rep-badge, .rep-sec > .t, .ex-row .k, .ex-row .m,
+    .cl-head p, .cl-ver, .cl-badge, .b-kor, .b-ko, .b-reading, .sys-chip,
+    .wlbl, .wcol, .vread, .vkor, .vmean, .lang-pill .code, .version-banner,
+    .version-banner .vb-badge, .version-banner .vb-close, .version-banner .vb-more,
+    .big-label, .tab .badge, .round-tag, .sb-section, .mini-av, .b-play,
+    .rcard .q, .row .desc, .lang-btn, .level-pick, .rep-h { font-size: 12px; }
+    .sb-section { letter-spacing: .04em; }
+    .version-banner .vb-badge { letter-spacing: 0; }
+    .tab .ti { font-size: 20px; }
+    .lang-flag { font-size: 20px; }
+    .stat .v { font-size: 24px; }
+    .stat .v small, .stat .l { font-size: 12px; }
+    .page-sub { line-height: 1.55; }
+    .bubble { line-height: 1.55; }
+    .panel-title { font-weight: 800; line-height: 1.35; }
+
   </style>
 </head>
 <body>
@@ -617,7 +766,7 @@
           <i id="sbLevelName">중급</i>
         </span>
       </button>
-      <div class="sb-ver sb-text" id="sbVersion">v5</div>
+      <div class="sb-ver sb-text" id="sbVersion">v6</div>
     </div>
   </aside>
 
@@ -641,6 +790,26 @@
     <div class="views">
 <!-- 📞 통화 -->
       <section class="view active" id="view-call">
+        <div class="call-top">
+          <div class="ct-row">
+            <div class="lang-switch" id="callLangSwitch" role="group" aria-label="언어 선택">
+              <button type="button" class="lang-pill" data-lang="en" onclick="window.__setLang('en')" title="English"><span class="flag">🇺🇸</span><span class="code">English</span></button>
+              <button type="button" class="lang-pill" data-lang="zh" onclick="window.__setLang('zh')" title="中文"><span class="flag">🇨🇳</span><span class="code">中文</span></button>
+              <button type="button" class="lang-pill" data-lang="ja" onclick="window.__setLang('ja')" title="日本語"><span class="flag">🇯🇵</span><span class="code">日本語</span></button>
+            </div>
+            <button type="button" class="level-pill" id="callLevelPill" onclick="window.__tab('levels')" title="레벨 바꾸기">3단계 · 중급</button>
+          </div>
+          <div class="prog-row">
+            <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+            <span class="prog-txt" id="progTxt">0/10회 · 승급 시험까지 10회</span>
+            <span class="boost-mini" id="boostChip" style="display:none;"></span>
+            <button type="button" class="exam-btn" id="examBtn" style="display:none" onclick="window.__openExam()">🎓 승급 시험</button>
+          </div>
+          <div class="topic-pick">
+            <div class="cat-row" id="callTopicCats"></div>
+            <div class="topic-scroll" id="callTopicStrip"></div>
+          </div>
+        </div>
         <div class="caller">
           <div class="caller-row">
             <div class="avatar" id="callerAvatar">林</div>
@@ -658,7 +827,7 @@
           </div>
           <div class="level-bar">
             <select class="stage-select" id="stageSelect" aria-label="회화 레벨"></select>
-            <button type="button" class="level-more" onclick="window.__tab('levels')">레벨 안내</button>
+            <button type="button" class="level-more" onclick="window.__tab('levels')" title="레벨 · 커리큘럼">📚 레벨</button>
           </div>
         </div>
 
@@ -707,8 +876,21 @@
           </div>
 
           <div class="panel">
-            <div class="panel-title"><span>🗒️ 오늘의 주제</span><span id="topicCur" style="font-size:11.5px; color:var(--sub); font-weight:700;"></span></div>
-            <div class="topic-chips" id="topicChips"></div>
+            <div class="panel-title"><span>🎓 이 단계 유효 회차</span><span class="pill" id="roundCountPill">0 / 10</span></div>
+            <div class="prog-bar" style="height:8px;"><div class="prog-fill" id="progFill2"></div></div>
+            <div id="roundHelp" style="font-size:12px; color:var(--sub); line-height:1.55; margin-top:8px;"></div>
+            <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+              <button type="button" class="btn ghost" id="examBtn2" style="display:none; flex:0 0 auto; padding:9px 14px;" onclick="window.__openExam()">🎓 승급 시험</button>
+              <button type="button" class="btn ghost" id="clinicBtn" style="display:none; flex:0 0 auto; padding:9px 14px;" onclick="window.__openClinic()">🩺 집중 클리닉</button>
+              <button type="button" class="btn ghost" id="stepDownBtn" style="display:none; flex:0 0 auto; padding:9px 14px;" onclick="window.__stepDown()">⬇️ 한 단계 내려 다지기</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>🗒️ 오늘의 주제 <span class="pill" id="topicCount">24개</span></span><span id="topicCur" style="font-size:12px; color:var(--sub); font-weight:700;"></span></div>
+            <div class="cat-row" id="topicCats" style="margin-bottom:8px;"></div>
+            <div class="topic-list" id="topicChips"></div>
+            <button type="button" class="btn ghost" style="width:100%; margin-top:9px;" onclick="window.__openTopicSheet()">🗂️ 주제 24개 전체 보기</button>
           </div>
 
           <div class="panel soft level-go">
@@ -732,8 +914,22 @@
             <div class="stat"><div class="v" id="stTurns">0<small>회</small></div><div class="l">오늘 발화</div></div>
           </div>
           <div class="panel">
+            <div class="panel-title"><span>🎓 이 단계 유효 회차</span><span class="pill" id="roundCountPillReview">0 / 10</span></div>
+            <div class="prog-bar" style="height:8px;"><div class="prog-fill" id="progFill3"></div></div>
+            <div id="roundHelpReview" style="font-size:12px; color:var(--sub); line-height:1.55; margin-top:8px;"></div>
+            <button type="button" class="btn" style="width:100%; margin-top:10px;" onclick="window.__openReportSheet('')">🧾 최근 회차 리포트 보기</button>
+          </div>
+          <div class="panel">
             <div class="panel-title"><span>📅 최근 7일 학습 시간</span><span id="weekTotal" style="color:var(--sub); font-weight:700; font-size:12px;"></span></div>
             <div class="week" id="weekBars"></div>
+          </div>
+          <div class="panel soft">
+            <div class="panel-title"><span>🧾 최근 회차 피드백</span><span class="rep-badge basic" id="lastReportBadge">10분 이상</span></div>
+            <div id="lastReportBody" style="line-height:1.6;"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>🧠 수업 메모리</span><button type="button" class="top-btn" onclick="window.__clearMemory()">비우기</button></div>
+            <div id="memoryBody" style="line-height:1.65; font-size:14px;"></div>
           </div>
           <div class="panel" style="background:transparent; border:none; padding:0;">
             <div class="panel-title" style="padding:0 2px;"><span>✏️ 교정 표현 복습 <span id="reviewCount" style="color:var(--sub); font-weight:700;"></span></span>
@@ -746,7 +942,7 @@
           </div>
           <div class="panel">
             <div class="panel-title">🗂️ 학습 카드</div>
-            <textarea id="studyCardText" style="width:100%; min-height:120px; border:1px solid var(--border); border-radius:10px; padding:9px; font-size:12.5px;"></textarea>
+            <textarea id="studyCardText" style="width:100%; min-height:120px; border:1px solid var(--border); border-radius:10px; padding:9px; font-size:14px;"></textarea>
             <button type="button" class="btn" style="width:100%; margin-top:8px;" onclick="window.__copyCard()">학습 카드 복사하기</button>
           </div>
         </div>
@@ -768,11 +964,11 @@
       <!-- ⚙️ 설정 -->
       <section class="view scroll" id="view-settings">
         <div class="page">
-          <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v5</span></div>
+          <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v6</span></div>
 
       <div class="panel soft">
         <div class="panel-title" style="margin-bottom:6px;">📋 업데이트 이력
-          <span id="settingsVersionChip" style="font-size:11px; font-weight:900; color:var(--accent-dark); background:var(--surface); border:1px solid var(--accent-border); border-radius:999px; padding:2px 8px;">버전</span>
+          <span id="settingsVersionChip" style="font-size:12px; font-weight:900; color:var(--accent-dark); background:var(--surface); border:1px solid var(--accent-border); border-radius:999px; padding:2px 8px;">버전</span>
         </div>
         <div style="font-size:12px; color:var(--sub); line-height:1.5;">새 버전마다 무엇이 바뀌었는지 모아 두었습니다. 배너를 닫아도 여기서 언제든 다시 볼 수 있어요.</div>
         <button type="button" class="btn ghost" style="width:100%; margin-top:10px;" onclick="window.__openChangelog()">📋 업데이트 이력 보기</button>
@@ -784,6 +980,26 @@
         <a class="btn ghost" style="display:block; width:100%; margin-top:10px; text-align:center; text-decoration:none; box-sizing:border-box;" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer">💡 개선 의견 보내기</a>
       </div>
 
+
+      <div class="panel">
+        <div class="panel-title">🎓 회차 · 승급 정책</div>
+        <div class="row">
+          <div><div class="lbl">유효 회차 기준</div><div class="desc" id="validSecDesc">10분 이상 대화해야 유효 회차 1회로 셉니다.</div></div>
+          <label class="switch"><input type="checkbox" id="validShortToggle" onchange="window.__setValidShort(this.checked)"><span></span></label>
+        </div>
+        <div class="row">
+          <div><div class="lbl">한글 발음 표기</div><div class="desc">기초·초급·중급은 외국어 아래에 한글 발음을 보여주고, 고급·원어민은 자동으로 숨깁니다.</div></div>
+          <span class="pill" id="korRulePill">표시</span>
+        </div>
+        <div class="row">
+          <div><div class="lbl">🧠 수업 메모리</div><div class="desc" id="memRuleDesc">이전 통화의 목표·주제·약점을 기억해 다음 통화에 이어갑니다.</div></div>
+          <button type="button" class="top-btn" onclick="window.__clearMemory()">비우기</button>
+        </div>
+        <div class="row">
+          <div><div class="lbl">회차 카운트 초기화</div><div class="desc">지금 언어·단계의 유효 회차를 0으로 되돌립니다.</div></div>
+          <button type="button" class="top-btn" onclick="window.__resetRound()">초기화</button>
+        </div>
+      </div>
 
       <div class="panel">
         <div class="panel-title">🎨 테마 색상</div>
@@ -832,7 +1048,7 @@
           <button type="button" class="btn ghost" id="prov-claude" onclick="window.__setProvider('claude')">Claude (빠름·추천)</button>
           <button type="button" class="btn ghost" id="prov-gemini" onclick="window.__setProvider('gemini')">Gemini (무료)</button>
         </div>
-        <div class="desc" id="providerDesc" style="font-size:11.5px; color:var(--sub); margin-bottom:8px; line-height:1.5;"></div>
+        <div class="desc" id="providerDesc" style="font-size:12px; color:var(--sub); margin-bottom:8px; line-height:1.5;"></div>
         <input type="password" class="text-input" id="apiKeyInput" placeholder="API 키" autocomplete="off">
         <div class="row" id="speedRow" style="margin-bottom:4px;">
           <div><div class="lbl">⚡ 빠른 응답 모드</div><div class="desc">가볍고 빠른 lite 모델 우선 사용 (전화 대화 추천)</div></div>
@@ -856,6 +1072,55 @@
       <button type="button" class="tab" id="tabbtn-review" onclick="window.__tab('review')"><span class="ti">📊</span>리포트<span class="badge" id="reviewBadge"></span></button>
       <button type="button" class="tab" id="tabbtn-settings" onclick="window.__tab('settings')"><span class="ti">🛠️</span>설정</button>
     </nav>
+  </div>
+
+  <div class="cl-overlay" id="topicSheet" onclick="if(event.target===this)window.__closeTopicSheet()" role="dialog" aria-modal="true" aria-labelledby="topicSheetTitle">
+    <div class="cl-sheet">
+      <div class="cl-head">
+        <div style="min-width:0;">
+          <h2 id="topicSheetTitle">🗒️ 오늘의 주제</h2>
+          <p id="topicSheetSub">카테고리를 고르고 하나를 선택하세요.</p>
+        </div>
+        <button type="button" class="cl-x" onclick="window.__closeTopicSheet()" aria-label="주제 닫기">✕</button>
+      </div>
+      <div class="cl-body">
+        <div class="cat-row" id="topicSheetCats"></div>
+        <div class="topic-list" id="topicSheetList"></div>
+      </div>
+      <div class="cl-foot">
+        <button type="button" class="btn ghost" style="width:100%;" onclick="window.__setTopic('')">🎲 자유 대화로 두기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-overlay" id="examSheet" onclick="if(event.target===this)window.__closeExam()" role="dialog" aria-modal="true" aria-labelledby="examSheetTitle">
+    <div class="cl-sheet">
+      <div class="cl-head">
+        <div style="min-width:0;">
+          <h2 id="examSheetTitle">🎓 승급 시험 · 집중 클리닉</h2>
+          <p id="examSheetSub"></p>
+        </div>
+        <button type="button" class="cl-x" onclick="window.__closeExam()" aria-label="시험 닫기">✕</button>
+      </div>
+      <div class="cl-body" id="examSheetBody"></div>
+      <div class="cl-foot" id="examFoot"></div>
+    </div>
+  </div>
+
+  <div class="cl-overlay" id="reportSheet" onclick="if(event.target===this)window.__closeReportSheet()" role="dialog" aria-modal="true" aria-labelledby="reportSheetTitle">
+    <div class="cl-sheet">
+      <div class="cl-head">
+        <div style="min-width:0;">
+          <h2 id="reportSheetTitle">🧾 회차 피드백 리포트</h2>
+          <p id="reportSheetSub"></p>
+        </div>
+        <button type="button" class="cl-x" onclick="window.__closeReportSheet()" aria-label="리포트 닫기">✕</button>
+      </div>
+      <div class="cl-body" id="reportSheetBody"></div>
+      <div class="cl-foot">
+        <button type="button" class="btn" style="width:100%;" onclick="window.__closeReportSheet()">닫기</button>
+      </div>
+    </div>
   </div>
 
   <div class="cl-overlay" id="changelogModal" onclick="if(event.target===this)window.__closeChangelog()" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
@@ -898,13 +1163,21 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v5";
-    var APP_RELEASE_NOTE = "민트 리뉴얼 · 좌측 메뉴 · 언어별 5단계 레벨";
+    var APP_VERSION = "v6";
+    var APP_RELEASE_NOTE = "언어 1탭 전환 · 주제 24개 · 수업 메모리 · 10분 회차·승급 시험";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 — 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v6",
+        title: "언어 1탭 전환 · 수업 메모리 · 승급 시험",
+        items: [
+          "화면 맨 위에서 English·中文·日本語를 1탭으로 바꾸고, 주제 24개를 카테고리로 골라요.",
+          "지난 수업을 기억해 이어가고, 10분 이상 통화만 유효 회차로 세어 10회마다 승급 시험을 봐요."
+        ]
+      },
       {
         version: "v5",
         title: "민트 리뉴얼 · 좌측 메뉴 · 5단계 레벨",
@@ -1203,11 +1476,8 @@
     }
     function profLevel(lang) { return PROF_LEVELS[profIdx(lang) - 1]; }
     function profName(lang) { return profLevel(lang).ko; }
-    function topicOf(lang) {
-      var L = LANGS[lang || currentLang];
-      var i = parseInt(getStore("s365_topic_" + (lang || currentLang), ""), 10);
-      return (L && L.topics && i >= 0 && i < L.topics.length) ? L.topics[i] : "";
-    }
+    // 주제는 언어별 24개(6개 카테고리)에서 고릅니다 — 자세한 데이터는 아래 TOPIC_GROUPS.
+    function topicOf(lang) { var d = topicDetail(lang); return d ? d.t.n : ""; }
 
     /* ---------------- 상태 ---------------- */
     var currentLang = "zh";
@@ -1227,6 +1497,831 @@
     var timerId = null;
     var LESSON_LIMIT = 20 * 60;
     var lastLatency = "";
+
+    /* =====================================================================
+       🚀 v6 코어
+       ① 언어 1탭 전환  ② 주제 24개(카테고리)  ③ 단계별 한글 발음 표기
+       ④ 수업 메모리    ⑤ 10분 유효 회차·회차 리포트  ⑥ 10/20회 승급 시험
+    ===================================================================== */
+    var EXAM_NEED = 10, CLINIC_NEED = 20, EXAM_QUESTIONS = 5;
+    var TOPIC_CATS = [
+      { key: "all", label: "전체", emoji: "🗂️" },
+      { key: "drama", label: "드라마/영화", emoji: "🎬" },
+      { key: "culture", label: "현지 문화", emoji: "🌏" },
+      { key: "business", label: "비즈니스", emoji: "💼" },
+      { key: "daily", label: "일상/여행", emoji: "☕" },
+      { key: "news", label: "뉴스/토론", emoji: "🗣️" },
+      { key: "study", label: "학습/시험", emoji: "📚" }
+    ];
+
+    // 언어마다 24개 주제 · 6개 카테고리. fit = 어울리는 단계 범위(1~5).
+    var TOPIC_GROUPS = {
+      zh: [
+        { key: "drama", label: "드라마·영화", emoji: "🎬", items: [
+          { n: "《환嬛传》 궁중 롤플레이", d: "황후·신하 역할로 격식 있는 궁중 대사를 주고받아요.", h: "Role-play a palace scene from Zhen Huan Zhuan: you are the empress's senior attendant, the learner is a newly appointed official.", fit: [3, 5] },
+          { n: "《이가인지명》 가족 대화", d: "부모·형제와 티격태격하는 가족 드라마 말투.", h: "Role-play a family scene from Go Ahead: you are the learner's older sibling, warm but blunt.", fit: [2, 5] },
+          { n: "《狂飙》 경찰·조직 대화", d: "강한 어조와 은어가 섞인 긴장감 있는 대화.", h: "Role-play a tense scene from The Knockout: you are a detective questioning the learner.", fit: [4, 5] },
+          { n: "영화 《你好，李焕英》 감정 표현", d: "울컥하는 장면처럼 진심을 담아 말하기.", h: "Role-play the emotional mother-daughter scene from Hi, Mom; focus on sincere feeling.", fit: [2, 4] }
+        ] },
+        { key: "culture", label: "현지 문화·트렌드", emoji: "🌏", items: [
+          { n: "춘절·중추절 명절 문화", d: "명절 인사·세뱃돈·가족 모임 이야기.", h: "Talk about Spring Festival and Mid-Autumn customs, gifts and family gatherings.", fit: [1, 4] },
+          { n: "996·躺平 세대론", d: "중국 직장 문화와 세대별 생각 차이.", h: "Discuss 996 work culture, tangping, and how generations see work.", fit: [3, 5] },
+          { n: "샤오홍슈·웨이보 트렌드", d: "요즘 중국에서 뜨는 것들 이야기.", h: "Chat about what is trending on Xiaohongshu and Weibo right now.", fit: [2, 5] },
+          { n: "지역별 말투·음식", d: "베이징·상하이·쓰촨 차이를 비교해요.", h: "Compare Beijing, Shanghai and Sichuan accents and food.", fit: [1, 4] }
+        ] },
+        { key: "business", label: "실전 비즈니스·협상", emoji: "💼", items: [
+          { n: "첫 비즈니스 미팅 자기소개", d: "명함 교환처럼 정중한 첫인사.", h: "Role-play a first business meeting: the learner introduces their company and role.", fit: [3, 5] },
+          { n: "가격·납기 협상", d: "단가·수량·납기를 두고 협상하기.", h: "Negotiate price, volume and delivery schedule with the learner as a supplier.", fit: [4, 5] },
+          { n: "위챗 거래처 팔로업", d: "미팅 후 위챗으로 후속 연락하기.", h: "Role-play following up with a client on WeChat after a meeting.", fit: [3, 5] },
+          { n: "MCN·라이브커머스 논의", d: "크리에이터·수익 배분 이야기.", h: "Discuss a live-commerce project with an MCN: creators, commission and schedule.", fit: [3, 5] }
+        ] },
+        { key: "daily", label: "일상·여행·트러블", emoji: "☕", items: [
+          { n: "공항·호텔 체크인", d: "체크인·짐 보관·늦은 체크아웃 요청.", h: "Role-play hotel check-in and asking to store luggage.", fit: [1, 3] },
+          { n: "택시·지하철 길 묻기", d: "목적지 말하고 환승 묻기.", h: "Role-play asking a taxi driver and a passer-by for directions.", fit: [1, 3] },
+          { n: "식당 주문·컴플레인", d: "주문, 맵기 조절, 잘못 나온 음식 이야기.", h: "Role-play ordering food and politely complaining about a wrong dish.", fit: [1, 4] },
+          { n: "병원·약국에서", d: "증상 설명하고 약 받기.", h: "Role-play describing symptoms at a clinic and buying medicine.", fit: [2, 4] }
+        ] },
+        { key: "news", label: "뉴스·토론", emoji: "🗣️", items: [
+          { n: "AI와 일자리", d: "AI가 바꿀 직업과 기회 이야기.", h: "Debate how AI will change jobs and what skills matter.", fit: [3, 5] },
+          { n: "한·중 관계와 문화 교류", d: "요즘 문화 교류와 여행 이야기.", h: "Discuss Korea-China cultural exchange and travel trends.", fit: [4, 5] },
+          { n: "전기차·배터리 산업", d: "산업 경쟁과 기술 이야기.", h: "Discuss the EV and battery industry and technology competition.", fit: [4, 5] },
+          { n: "최근 사회 이슈 의견", d: "뉴스 한 줄을 골라 의견 말하기.", h: "Pick a recent social issue and have the learner argue a position.", fit: [3, 5] }
+        ] },
+        { key: "study", label: "학습·시험", emoji: "📚", items: [
+          { n: "성조 4성 집중 교정", d: "비슷하게 들리는 성조를 또박또박.", h: "Drill tone pairs that learners confuse, one word at a time.", fit: [1, 3] },
+          { n: "HSK 5~6급 말하기", d: "시험 말하기 유형으로 답하기.", h: "Practice HSK 5-6 speaking tasks: describe a picture and give an opinion.", fit: [3, 5] },
+          { n: "면접 자기소개 연습", d: "경력·강점을 1분으로 정리.", h: "Role-play a job interview in Chinese: self-introduction and strengths.", fit: [2, 5] },
+          { n: "성어로 문장 늘리기", d: "성어·관용어를 넣어 한 문장 더.", h: "Use chengyu and idioms to extend the learner's sentences.", fit: [4, 5] }
+        ] }
+      ],
+      en: [
+        { key: "drama", label: "드라마·영화", emoji: "🎬", items: [
+          { n: "《The Office》 사무실 티키타카", d: "미국 오피스 코미디식 농담과 잡담.", h: "Role-play an office scene from The Office: deadpan humour and small talk.", fit: [3, 5] },
+          { n: "《Friends》 카페 잡담", d: "친구끼리 가볍게 주고받는 대화.", h: "Role-play a Friends-style cafe chat among close friends.", fit: [2, 5] },
+          { n: "《Sherlock》 영국식 위트", d: "빠르고 건조한 영국 억양·표현.", h: "Role-play a Sherlock-style scene; use dry British wit and formal vocabulary.", fit: [4, 5] },
+          { n: "영화 《The Intern》 면접 장면", d: "세대 차이를 넘는 인터뷰 대화.", h: "Role-play the interview scene from The Intern.", fit: [2, 4] }
+        ] },
+        { key: "culture", label: "현지 문화·트렌드", emoji: "🌏", items: [
+          { n: "미국 팁·스몰토크 문화", d: "팁·줄서기·날씨 이야기 같은 문화 차이.", h: "Talk about tipping, small talk and what surprises visitors in the US.", fit: [1, 4] },
+          { n: "영국식 vs 미국식 표현", d: "같은 뜻, 다른 단어와 철자.", h: "Compare British and American words, spellings and habits.", fit: [2, 5] },
+          { n: "Thanksgiving·Christmas", d: "명절 음식과 가족 모임 이야기.", h: "Talk about holiday traditions, food and family gatherings.", fit: [1, 4] },
+          { n: "지역 악센트와 슬랭", d: "억양·슬랭이 주는 인상 이야기.", h: "Discuss regional accents, slang and how people perceive them.", fit: [3, 5] }
+        ] },
+        { key: "business", label: "실전 비즈니스·협상", emoji: "💼", items: [
+          { n: "컨퍼런스 첫인사·스몰토크", d: "네트워킹 자리에서 자연스럽게 말 걸기.", h: "Role-play networking at a conference: introduce yourself and keep small talk going.", fit: [3, 5] },
+          { n: "가격·계약 협상", d: "범위·일정·단가를 두고 협상하기.", h: "Negotiate price, scope and timeline with the learner as a vendor.", fit: [4, 5] },
+          { n: "미팅 후 팔로업 콜", d: "요약하고 다음 액션을 정하기.", h: "Role-play a follow-up call after a meeting: recap and agree next steps.", fit: [3, 5] },
+          { n: "스타트업 피치 피드백", d: "30초 피치를 듣고 날카롭게 질문하기.", h: "Give feedback on the learner's 30-second startup pitch.", fit: [4, 5] }
+        ] },
+        { key: "daily", label: "일상·여행·트러블", emoji: "☕", items: [
+          { n: "공항·호텔 체크인", d: "체크인·좌석 변경·짐 보관 요청.", h: "Role-play hotel and airport check-in with a small problem.", fit: [1, 3] },
+          { n: "길 묻기·대중교통", d: "환승·표 끊기·늦은 시간 막차 묻기.", h: "Role-play asking for directions and buying transit tickets.", fit: [1, 3] },
+          { n: "식당 주문·컴플레인", d: "주문, 알레르기, 잘못 나온 음식 이야기.", h: "Role-play ordering and politely complaining about a wrong order.", fit: [1, 4] },
+          { n: "병원·약국에서", d: "증상 설명하고 처방 받기.", h: "Role-play describing symptoms at a clinic and at a pharmacy.", fit: [2, 4] }
+        ] },
+        { key: "news", label: "뉴스·토론", emoji: "🗣️", items: [
+          { n: "AI와 일자리", d: "AI가 바꿀 직업과 필요한 능력.", h: "Debate how AI will change jobs and which skills will matter.", fit: [3, 5] },
+          { n: "기후·환경 이슈", d: "기후 변화와 생활 속 선택 이야기.", h: "Discuss climate change and everyday choices.", fit: [3, 5] },
+          { n: "SNS와 미디어 리터러시", d: "가짜 뉴스·알고리즘 이야기.", h: "Discuss social media, algorithms and misinformation.", fit: [3, 5] },
+          { n: "요즘 뉴스 의견 말하기", d: "최근 뉴스 한 가지로 토론하기.", h: "Pick a recent news story and debate it with the learner.", fit: [3, 5] }
+        ] },
+        { key: "study", label: "학습·시험", emoji: "📚", items: [
+          { n: "발음 교정 th·r·l", d: "한국인이 어려운 소리를 집중 연습.", h: "Drill th, r and l sounds with minimal pairs.", fit: [1, 3] },
+          { n: "면접 자기소개", d: "경력·강점을 1분으로 말하기.", h: "Role-play a job interview: self-introduction and strengths.", fit: [2, 5] },
+          { n: "과거시제로 하루 이야기", d: "어제 한 일을 시제 정확히 말하기.", h: "Have the learner retell yesterday in the past tense; fix tense slips.", fit: [1, 4] },
+          { n: "이디엄으로 문장 늘리기", d: "관용 표현을 넣어 한 문장 더.", h: "Use idioms to extend the learner's sentences naturally.", fit: [4, 5] }
+        ] }
+      ],
+      ja: [
+        { key: "drama", label: "드라마·영화", emoji: "🎬", items: [
+          { n: "《半沢直樹》 비즈니스 명대사", d: "은행·회사 정치 속 강한 말투.", h: "Role-play a Hanzawa Naoki-style office confrontation.", fit: [4, 5] },
+          { n: "《逃げ恥》 커플 대화", d: "가볍고 리듬 있는 커플 잡담.", h: "Role-play a light couple chat from The Full-Time Wife Escapist.", fit: [2, 5] },
+          { n: "《silent》 감정 표현", d: "말하지 못한 마음을 조심스럽게 말하기.", h: "Role-play a quiet, emotional scene from silent.", fit: [3, 5] },
+          { n: "영화 《君の名は。》 명장면", d: "애니 영화의 명대사를 따라 말하기.", h: "Role-play a famous scene from Your Name.", fit: [2, 4] }
+        ] },
+        { key: "culture", label: "현지 문화·트렌드", emoji: "🌏", items: [
+          { n: "오봉·정월 문화", d: "명절 인사·음식·가족 모임 이야기.", h: "Talk about Obon and New Year customs, food and family.", fit: [1, 4] },
+          { n: "편의점·카페 문화", d: "일상에서 자주 쓰는 편의점·카페 표현.", h: "Role-play everyday convenience-store and cafe situations.", fit: [1, 3] },
+          { n: "오시카츠·애니 이야기", d: "좋아하는 작품과 최애 이야기.", h: "Chat about oshikatsu, anime and favourite characters.", fit: [2, 5] },
+          { n: "도쿄 vs 오사카 말투", d: "억양·표현 차이를 비교해요.", h: "Compare Tokyo and Osaka speech and humour.", fit: [2, 5] }
+        ] },
+        { key: "business", label: "실전 비즈니스·협상", emoji: "💼", items: [
+          { n: "명함 교환·자기소개", d: "경어로 정중하게 첫인사.", h: "Role-play meishi exchange and a polite self-introduction.", fit: [2, 5] },
+          { n: "견적·납기 협상", d: "가격·일정 조정을 정중하게.", h: "Negotiate a quote and delivery date politely.", fit: [4, 5] },
+          { n: "호렌소(報連相) 연습", d: "보고·연락·상담을 짧고 정확하게.", h: "Practice hourensou: report, contact and consult briefly.", fit: [3, 5] },
+          { n: "거래처와의 잡담", d: "업무 밖 이야기로 거리 좁히기.", h: "Make small talk with a client before a meeting.", fit: [3, 5] }
+        ] },
+        { key: "daily", label: "일상·여행·트러블", emoji: "☕", items: [
+          { n: "공항·호텔 체크인", d: "체크인·짐 보관·요청 사항 말하기.", h: "Role-play hotel and airport check-in.", fit: [1, 3] },
+          { n: "길 묻기·전철", d: "환승·막차·표 끊기 묻기.", h: "Role-play asking for directions and navigating trains.", fit: [1, 3] },
+          { n: "이자카야 주문", d: "메뉴 묻고 추천 받고 주문하기.", h: "Role-play ordering at an izakaya and asking for recommendations.", fit: [1, 4] },
+          { n: "병원·약국에서", d: "증상 설명하고 약 받기.", h: "Role-play describing symptoms at a clinic and pharmacy.", fit: [2, 4] }
+        ] },
+        { key: "news", label: "뉴스·토론", emoji: "🗣️", items: [
+          { n: "AI와 일", d: "AI가 바꿀 일하는 방식 이야기.", h: "Discuss how AI will change the way people work.", fit: [3, 5] },
+          { n: "한일 문화 교류", d: "요즘 여행·콘텐츠 교류 이야기.", h: "Discuss Korea-Japan cultural exchange and travel.", fit: [3, 5] },
+          { n: "인구 감소·지방 소멸", d: "지역 사회가 겪는 변화 이야기.", h: "Discuss population decline and shrinking local towns.", fit: [4, 5] },
+          { n: "최근 뉴스 의견", d: "뉴스 한 줄로 의견 말하기.", h: "Pick a recent news story and have the learner give an opinion.", fit: [3, 5] }
+        ] },
+        { key: "study", label: "학습·시험", emoji: "📚", items: [
+          { n: "장음·촉음 발음", d: "한국인이 놓치기 쉬운 소리 집중 연습.", h: "Drill long vowels and small tsu with minimal pairs.", fit: [1, 3] },
+          { n: "JLPT N2 말하기", d: "N2 수준 질문에 길게 답하기.", h: "Practice JLPT N2-style speaking: explain and give opinions.", fit: [3, 5] },
+          { n: "면접 자기소개", d: "경력·강점을 경어로 정리.", h: "Role-play a job interview in polite Japanese.", fit: [2, 5] },
+          { n: "경어(敬語) 연습", d: "존경어·겸양어를 상황에 맞게.", h: "Practise keigo in customer and client situations.", fit: [3, 5] }
+        ] }
+      ]
+    };
+
+    function topicGroupsOf(lang) { return TOPIC_GROUPS[lang || currentLang] || []; }
+    function flatTopics(lang) {
+      var out = [];
+      topicGroupsOf(lang).forEach(function (g) {
+        (g.items || []).forEach(function (it, ii) { out.push({ id: g.key + "." + ii, g: g, t: it }); });
+      });
+      return out;
+    }
+    function topicById(id, lang) {
+      if (!id) return null;
+      var all = flatTopics(lang);
+      for (var i = 0; i < all.length; i++) if (all[i].id === String(id)) return all[i];
+      return null;
+    }
+    function topicDetail(lang) { return topicById(getStore("s365_topic_" + (lang || currentLang), ""), lang); }
+    function topicPrompt(lang) {
+      var d = topicDetail(lang);
+      if (!d) return "";
+      return d.g.label + " · " + d.t.n + " — " + d.t.d + (d.t.h ? " | Scenario: " + d.t.h : "");
+    }
+    function topicCount(lang) { return flatTopics(lang).length; }
+    function fitLabel(fit) {
+      if (!fit) return "";
+      if (fit[0] <= 1 && fit[1] >= 5) return "전 단계";
+      if (fit[0] >= 4) return "고급+";
+      if (fit[0] === 3) return "중급+";
+      if (fit[1] <= 3) return "입문~초급";
+      return "";
+    }
+
+    /* ---------- ③ 단계별 한글 발음 ---------- */
+    // 기초·초급·중급은 외국어 아래 한글 발음을 보여주고, 고급·원어민은 숨깁니다.
+    function korVisible(lang) { return profIdx(lang || currentLang) <= 3; }
+
+    /* ---------- ④ 수업 메모리 ---------- */
+    function memKey(lang) { return "s365_memory_" + (lang || currentLang); }
+    function loadMemory(lang) {
+      try {
+        var o = JSON.parse(getStore(memKey(lang), "null"));
+        if (o && typeof o === "object") return {
+          goals_or_job: o.goals_or_job || "",
+          recent_topics: Array.isArray(o.recent_topics) ? o.recent_topics : [],
+          recurring_mistakes: Array.isArray(o.recurring_mistakes) ? o.recurring_mistakes : [],
+          last_summary: o.last_summary || "",
+          calls: parseInt(o.calls, 10) || 0,
+          updated_at: o.updated_at || 0
+        };
+      } catch (e) {}
+      return { goals_or_job: "", recent_topics: [], recurring_mistakes: [], last_summary: "", calls: 0, updated_at: 0 };
+    }
+    function saveMemory(lang, m) { m.updated_at = Date.now(); setStore(memKey(lang), JSON.stringify(m)); }
+    function hasMemory(lang) { var m = loadMemory(lang); return !!(m.updated_at || m.calls || m.last_summary || m.goals_or_job); }
+    function uniq(arr) {
+      var out = [];
+      (arr || []).forEach(function (x) {
+        x = String(x == null ? "" : x).trim();
+        if (x && out.indexOf(x) === -1) out.push(x);
+      });
+      return out;
+    }
+    function cleanSnippet(t, n) {
+      t = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+      return t.length <= n ? t : t.slice(0, n - 1) + "…";
+    }
+    function memoryPrompt(lang) {
+      if (!hasMemory(lang)) return "";
+      var m = loadMemory(lang), L = [];
+      L.push("STUDENT MEMORY — from earlier lessons with this same learner (use it naturally; never read it out or mention that you keep notes):");
+      if (m.goals_or_job) L.push("- Their work / goal: " + m.goals_or_job);
+      if (m.recent_topics.length) L.push("- Topics you already talked about: " + m.recent_topics.slice(0, 6).join(" / "));
+      if (m.recurring_mistakes.length) L.push("- Patterns they keep getting wrong (watch for these; correct them naturally, do not list them): " + m.recurring_mistakes.slice(0, 5).join(" / "));
+      if (m.last_summary) L.push("- How the last session went: " + m.last_summary);
+      L.push("OPENING: never open with a generic greeting. Pick up ONE specific thing above (how it went, the weak point, or the topic) and ask a fresh follow-up. Move to a new topic only if the learner clearly wants one.");
+      return L.join("\n");
+    }
+    function extractMemoryFallback(opts, prev) {
+      var lang = opts.lang || currentLang;
+      var m = prev || loadMemory(lang);
+      var texts = (opts.texts || []).filter(Boolean);
+      var joined = texts.join("  ");
+      var jobMatch = joined.match(/[^.!?。！？]{0,40}(회사|업무|직장|일하는|프로젝트|출장|회의|면접|이직|사업|거래처|바이어|MCN|work|job|company|office|project|business|meeting)[^.!?。！？]{0,40}/i);
+      if (jobMatch && !m.goals_or_job) m.goals_or_job = cleanSnippet(jobMatch[0], 70);
+      var topics = [];
+      if (opts.topic) topics.push(opts.topic);
+      texts.slice(-6).forEach(function (t) { if (String(t).length >= 8) topics.push(cleanSnippet(t, 40)); });
+      m.recent_topics = uniq(topics.concat(m.recent_topics)).slice(0, 8);
+      var corr = (opts.corrections || []).map(function (c) { return cleanSnippet(c.fixed || c, 40); });
+      m.recurring_mistakes = uniq(corr.concat(m.recurring_mistakes)).slice(0, 6);
+      var mins = Math.max(1, Math.round((opts.seconds || 0) / 60));
+      var lv = opts.level || profIdx(lang);
+      m.last_summary = (opts.topic ? opts.topic + " 주제로 " : "") + mins + "분 통화 · " + (opts.turns || 0) + "회 발화 · " + PROF_LEVELS[Math.max(0, Math.min(4, lv - 1))].ko + " 단계";
+      m.calls = (m.calls || 0) + 1;
+      return m;
+    }
+    function updateMemoryFromSession(opts) {
+      var lang = opts.lang || currentLang;
+      saveMemory(lang, extractMemoryFallback(opts, loadMemory(lang)));
+      var key = providerKey();
+      if (!key) return;
+      var info = LANGS[lang];
+      var sys = [
+        "You keep a short student profile for a Korean learner of " + info.langName + " who takes 1:1 phone lessons.",
+        "Read this session and update the profile. Write every value in KOREAN, short and factual. Return JSON only:",
+        '{"goals_or_job":"","recent_topics":[""],"recurring_mistakes":[""],"last_summary":""}',
+        "goals_or_job: their work or study goal if it is clear (else empty string).",
+        "recent_topics: up to 5 short Korean topic labels they actually talked about, keeping older ones that still matter.",
+        "recurring_mistakes: up to 4 short Korean notes about mistakes or weak points seen (e.g. '과거시제 -ed 누락', '3성 발음').",
+        "last_summary: one Korean sentence, max 60 characters, on how the session went."
+      ].join("\n");
+      var payload = "LEVEL: " + (opts.level || 3) + "/5 · TOPIC: " + (opts.topic || "free talk") +
+        "\nLEARNER SAID: " + (opts.texts || []).slice(-12).map(function (t) { return "- " + t; }).join("\n") +
+        "\nCOACH SAID: " + (opts.coach || []).slice(-4).map(function (t) { return "- " + t; }).join("\n") +
+        "\nCORRECTIONS: " + (opts.corrections || []).map(function (c) { return (c.original || "") + " -> " + (c.fixed || ""); }).join(" / ");
+      function merge(p) {
+        if (!p) return;
+        var mm = loadMemory(lang);
+        if (p.goals_or_job) mm.goals_or_job = cleanSnippet(p.goals_or_job, 80);
+        if (p.recent_topics && p.recent_topics.length) mm.recent_topics = uniq(p.recent_topics.concat(mm.recent_topics)).slice(0, 8);
+        if (p.recurring_mistakes && p.recurring_mistakes.length) mm.recurring_mistakes = uniq(p.recurring_mistakes.concat(mm.recurring_mistakes)).slice(0, 6);
+        if (p.last_summary) mm.last_summary = cleanSnippet(p.last_summary, 90);
+        saveMemory(lang, mm);
+        if (lang === currentLang) renderMemory();
+      }
+      if (getProvider() === "claude") {
+        callClaude(key, sys, [{ role: "user", content: payload }], 500).then(function (res) {
+          if (res.ok && !res.j.error) merge(parseJsonLoose(claudeText(res)));
+        }).catch(function () {});
+      } else {
+        callGemini(key, { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: payload }] }] },
+          { responseMimeType: "application/json", temperature: 0.3, maxOutputTokens: 600 }, null, 2)
+          .then(function (res) { if (res.ok && !res.j.error) merge(parseJsonLoose(extractText(res).text)); })
+          .catch(function () {});
+      }
+    }
+    function renderMemory() {
+      var box = $("memoryBody");
+      if (!box) return;
+      var m = loadMemory(currentLang);
+      if (!hasMemory(currentLang)) {
+        box.innerHTML = '<div class="empty">아직 쌓인 메모리가 없어요.<br>10분 이상 통화를 마치면 코치가 이전 대화를 기억해 다음 통화에 이어갑니다.</div>';
+        return;
+      }
+      var html = "";
+      html += '<div class="rep-line">🧑‍💼 <b>하는 일·목표</b> · ' + esc(m.goals_or_job || "아직 파악 중") + "</div>";
+      html += '<div class="rep-line" style="margin-top:5px;">🗂️ <b>최근 주제</b> · ' + esc(m.recent_topics.slice(0, 5).join(" / ") || "-") + "</div>";
+      html += '<div class="rep-line" style="margin-top:5px;">🎯 <b>반복 약점</b> · ' + esc(m.recurring_mistakes.slice(0, 4).join(" / ") || "-") + "</div>";
+      html += '<div class="rep-line" style="margin-top:5px;">🧾 <b>지난 수업</b> · ' + esc(m.last_summary || "-") + "</div>";
+      html += '<div style="font-size:12px; color:var(--sub); margin-top:7px;">' + m.calls + "회 통화 기록" + (m.updated_at ? " · " + new Date(m.updated_at).toLocaleDateString("ko-KR") + " 갱신" : "") + "</div>";
+      box.innerHTML = html;
+    }
+
+    /* ---------- ⑤ 유효 회차 · 회차 리포트 ---------- */
+    function validSecTarget() { return getStore("s365_valid_short", "0") === "1" ? 60 : 600; }
+    function validSecLabel() { return validSecTarget() === 60 ? "60초 (테스트)" : "10분"; }
+    function countKey(lang, lv) { return "s365_count_" + (lang || currentLang) + "_" + (lv || profIdx(lang || currentLang)); }
+    function levelCount(lang, lv) { return parseInt(getStore(countKey(lang, lv), "0"), 10) || 0; }
+    function addLevelCount(lang, lv, n) { setStore(countKey(lang, lv), String(Math.max(0, levelCount(lang, lv) + n))); }
+    function loadSessions(lang) { try { return JSON.parse(getStore("s365_sessions_" + lang, "[]")) || []; } catch (e) { return []; } }
+    function loadReports(lang) { try { return JSON.parse(getStore("s365_reports_" + lang, "[]")) || []; } catch (e) { return []; } }
+    function saveReport(lang, repId) {
+      var arr = loadReports(lang).filter(function (r) { return r.id !== repId.id; });
+      arr.unshift(repId);
+      setStore("s365_reports_" + lang, JSON.stringify(arr.slice(0, 20)));
+    }
+    function buildFallbackReport(opts, lv) {
+      var corr = (opts.corrections || []).slice(0, 3);
+      var mins = Math.max(1, Math.round((opts.seconds || 0) / 60));
+      var strengths = [
+        (opts.turns || 0) >= 8 ? "짧지 않게 " + opts.turns + "번 말하며 대화를 이어갔어요." : (opts.turns || 0) + "번의 답변으로 대화를 끝까지 유지했어요."
+      ];
+      if (!corr.length) strengths.push("눈에 띄는 교정 없이 자연스럽게 말했어요.");
+      var fixes = corr.map(function (c) { return (c.original ? c.original + " → " : "") + c.fixed; });
+      if (!fixes.length) fixes.push("같은 표현을 반복하지 말고 문장을 조금씩 늘려 보세요.");
+      return {
+        id: "r" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        date: dayKey(new Date()), lang: opts.lang, level: lv, levelName: PROF_LEVELS[Math.max(0, Math.min(4, lv - 1))].ko,
+        topic: opts.topic || "자유 대화", seconds: opts.seconds || 0, turns: opts.turns || 0, valid: true,
+        engine: "basic", score: Math.min(100, 45 + Math.min(40, (opts.turns || 0) * 3)),
+        strengths: strengths, improvements: fixes,
+        next_steps: [
+          opts.topic ? "오늘 주제(" + cleanSnippet(opts.topic, 20) + ")로 1분 말하기 한 번 더" : "오늘 나눈 이야기로 1분 말하기 한 번 더",
+          "교정 표현 " + (corr.length ? corr.length + "개" : "1개") + "를 소리 내어 3번씩 따라 읽기"
+        ],
+        expressions: corr.map(function (c) { return { text: c.fixed, kor: "", ko: c.reason || "" }; }),
+        summary: (opts.topic ? opts.topic + " 주제로 " : "") + mins + "분 대화 · " + (opts.turns || 0) + "회 발화",
+        created: Date.now()
+      };
+    }
+    function generateReportAI(opts, lv, report) {
+      var key = providerKey();
+      if (!key) return;
+      var info = LANGS[opts.lang], showKor = korVisible(opts.lang);
+      var sys = [
+        "You write a short end-of-session feedback report for a Korean learner of " + info.langName + " after a 1:1 phone lesson.",
+        "Level: " + lv + "/5 (" + PROF_LEVELS[Math.max(0, Math.min(4, lv - 1))].ko + "). Topic: " + (opts.topic || "free talk") + ". Duration: " + Math.round((opts.seconds || 0) / 60) + " min, learner turns: " + (opts.turns || 0) + ".",
+        "Be specific and practical. All text in KOREAN. Return JSON only:",
+        '{"score":0,"summary":"","strengths":["",""],"improvements":["",""],"next_steps":["",""],"expressions":[{"text":"","kor":"","ko":""}]}',
+        "score 0-100 for this session only (it is not the official level). summary: one short Korean sentence.",
+        "strengths: 2 things they actually did well, quoting their words when possible. improvements: up to 2 concrete fixes. next_steps: 2 things to practise before the next call.",
+        "expressions: up to 3 useful " + info.langName + " sentences for this topic; ko = Korean meaning; kor = " + (showKor ? "pronunciation in Korean Hangul letters" : "empty string (this learner is advanced and does not use pronunciation hints)") + "."
+      ].join("\n");
+      var payload = "LEARNER SAID:\n" + (opts.texts || []).slice(-14).map(function (t) { return "- " + t; }).join("\n") +
+        "\nCORRECTIONS:\n" + (opts.corrections || []).map(function (c) { return "- " + (c.original || "") + " -> " + (c.fixed || "") + (c.reason ? " (" + c.reason + ")" : ""); }).join("\n");
+      function merge(p) {
+        if (!p) return;
+        var r = report;
+        if (p.score) r.score = Math.max(0, Math.min(100, parseInt(p.score, 10) || r.score));
+        if (p.summary) r.summary = cleanSnippet(p.summary, 90);
+        if (p.strengths && p.strengths.length) r.strengths = p.strengths.slice(0, 3);
+        if (p.improvements && p.improvements.length) r.improvements = p.improvements.slice(0, 3);
+        if (p.next_steps && p.next_steps.length) r.next_steps = p.next_steps.slice(0, 3);
+        if (p.expressions && p.expressions.length) {
+          r.expressions = p.expressions.filter(function (x) { return x && x.text; }).slice(0, 3).map(function (x) {
+            return { text: x.text, kor: showKor ? (x.kor || "") : "", ko: x.ko || "" };
+          });
+        }
+        r.engine = "ai";
+        saveReport(opts.lang, r);
+        if (opts.lang === currentLang) {
+          if (currentTab === "review") renderReports();
+          var sh = $("reportSheet");
+          if (sh && sh.classList.contains("show")) { var b = $("reportSheetBody"); if (b) b.innerHTML = reportHTML(r); }
+        }
+      }
+      if (getProvider() === "claude") {
+        callClaude(key, sys, [{ role: "user", content: payload }], 700).then(function (res) {
+          if (res.ok && !res.j.error) merge(parseJsonLoose(claudeText(res)));
+        }).catch(function () {});
+      } else {
+        callGemini(key, { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: payload }] }] },
+          { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 900 }, null, 2)
+          .then(function (res) { if (res.ok && !res.j.error) merge(parseJsonLoose(extractText(res).text)); })
+          .catch(function () {});
+      }
+    }
+    function reportHTML(r) {
+      var mins = Math.floor((r.seconds || 0) / 60), secs = (r.seconds || 0) % 60;
+      var li = function (a) { return (a || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); };
+      var n = levelCount(currentLang, r.level);
+      return '<div class="rep-h"><span>' + esc(r.levelName || "") + " · " + esc(r.date) + '</span><span class="rep-badge' + (r.engine === "ai" ? "" : " basic") + '">' + (r.engine === "ai" ? "AI 리포트" : "기본 리포트") + "</span></div>" +
+        '<div class="rep-line">🕒 ' + mins + "분 " + secs + "초 · 내 발화 " + (r.turns || 0) + "회 · 점수 " + (r.score || 0) + "점</div>" +
+        '<div class="rep-line" style="color:var(--sub); margin-top:2px;">🗒️ 주제 ' + esc(r.topic || "자유 대화") + " · 유효 회차 " + n + " / " + EXAM_NEED + "회</div>" +
+        (r.summary ? '<div class="rep-line" style="margin-top:5px;">' + esc(r.summary) + "</div>" : "") +
+        '<div class="rep-sec"><div class="t">👍 잘한 점</div><ul>' + li(r.strengths) + "</ul></div>" +
+        '<div class="rep-sec"><div class="t">✏️ 고칠 점</div><ul>' + li(r.improvements) + "</ul></div>" +
+        '<div class="rep-sec"><div class="t">➡️ 다음에 이어갈 것</div><ul>' + li(r.next_steps) + "</ul></div>" +
+        ((r.expressions && r.expressions.length) ? '<div class="rep-sec"><div class="t">💬 오늘의 표현</div><div style="display:flex; flex-direction:column; gap:5px;">' +
+          r.expressions.slice(0, 4).map(function (x) {
+            return '<div class="ex-row"><b>' + esc(x.text) + "</b>" + (x.kor ? '<span class="k">🔈 ' + esc(x.kor) + "</span>" : "") + (x.ko ? '<span class="m">' + esc(x.ko) + "</span>" : "") + "</div>";
+          }).join("") + "</div></div>" : "");
+    }
+    function renderReports() {
+      var box = $("lastReportBody");
+      if (!box) return;
+      var arr = loadReports(currentLang);
+      if (!arr.length) {
+        box.innerHTML = '<div class="empty">10분 이상 통화를 마치면 회차 피드백 리포트가 여기에 쌓여요.<br>지금은 기록에만 남고, 유효 회차로도 세지 않습니다.</div>';
+        if ($("lastReportBadge")) { $("lastReportBadge").textContent = "10분 이상"; $("lastReportBadge").className = "rep-badge basic"; }
+        return;
+      }
+      box.innerHTML = reportHTML(arr[0]);
+      if ($("lastReportBadge")) {
+        $("lastReportBadge").textContent = arr[0].engine === "ai" ? "AI 리포트" : "기본 리포트";
+        $("lastReportBadge").className = "rep-badge" + (arr[0].engine === "ai" ? "" : " basic");
+      }
+    }
+    window.__openReportSheet = function (id) {
+      var arr = loadReports(currentLang), r = null;
+      if (id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) r = arr[i]; }
+      r = r || arr[0];
+      var body = $("reportSheetBody"), sub = $("reportSheetSub");
+      if (!r) {
+        if (body) body.innerHTML = '<div class="empty">아직 회차 리포트가 없어요.<br>10분 이상 통화를 마치면 자동으로 만들어집니다.</div>';
+        if (sub) sub.textContent = "";
+      } else {
+        if (body) body.innerHTML = reportHTML(r);
+        if (sub) sub.textContent = LANGS[currentLang].label + " · " + r.levelName + " · " + Math.round((r.seconds || 0) / 60) + "분";
+      }
+      var el = $("reportSheet");
+      if (el) el.classList.add("show");
+    };
+    window.__closeReportSheet = function () { var el = $("reportSheet"); if (el) el.classList.remove("show"); };
+
+    /* ---------- ⑥ 승급 시험 · 보강 · 클리닉 ---------- */
+    var exam = null;
+    function boostInfo(lang) {
+      try { var b = JSON.parse(getStore("s365_boost_" + (lang || currentLang), "null")); return (b && b.remaining > 0) ? b : null; } catch (e) { return null; }
+    }
+    function setBoost(lang, b) { setStore("s365_boost_" + (lang || currentLang), b ? JSON.stringify(b) : ""); }
+    function clinicInfo(lang) {
+      try { var c = JSON.parse(getStore("s365_clinic_" + (lang || currentLang), "null")); return (c && c.level) ? c : null; } catch (e) { return null; }
+    }
+    function setClinic(lang, c) { setStore("s365_clinic_" + (lang || currentLang), c ? JSON.stringify(c) : ""); }
+    function policyPrompt(lang) {
+      var out = [], b = boostInfo(lang), c = clinicInfo(lang), lv = profIdx(lang);
+      if (b && b.level === lv) out.push("FOCUSED WEAK-POINT TRACK — the learner failed the level-up test and has " + b.remaining + " sessions of focused repair. Build each session around: " + ((b.weak && b.weak.length) ? b.weak.join(" / ") : "accuracy and fluency at this level") + ". Recycle them naturally and check them again near the end.");
+      if (c && c.level === lv) out.push("INTENSIVE CLINIC — after many sessions at this level the learner still has not passed the level-up test. Diagnose the root cause (pronunciation, listening, grammar habits, confidence), slow down, rebuild the basics of this level, and near the end say honestly whether stepping down one level to consolidate would help.");
+      return out.join("\n");
+    }
+    function examPrompt() {
+      if (!exam || !exam.active) return "";
+      return "LEVEL-UP TEST MODE: this call is the learner's level-up test from level " + exam.level + " to level " + (exam.level + 1) + ". Ask exactly ONE question at a time at the difficulty of the NEXT level, about everyday, work and opinion topics. Question " + (exam.answers.length + 1) + " of " + EXAM_QUESTIONS + ". Give no corrections and no help during the test, and never answer for the learner. After the " + EXAM_QUESTIONS + "th answer, say one short closing line and stop.";
+    }
+    function noteExamAnswer(text) {
+      if (!exam || !exam.active) return false;
+      var q = "";
+      for (var i = chats[currentLang].length - 1; i >= 0; i--) if (chats[currentLang][i].sender === "coach") { q = chats[currentLang][i].target; break; }
+      exam.answers.push({ q: q, a: String(text || "") });
+      if (exam.answers.length >= EXAM_QUESTIONS) {
+        exam.active = false;
+        setTimeout(function () { finishExam(); }, 600);
+        return true;
+      }
+      return false;
+    }
+    function applyExamResult(lang, lv, passed, detail) {
+      detail = detail || {};
+      var target = lv;
+      if (passed && lv < 5) {
+        target = lv + 1;
+        setStore("s365_prof_" + lang, String(target));
+        setStore(countKey(lang, target), "0");
+        setBoost(lang, null); setClinic(lang, null);
+      } else if (passed) {
+        setStore(countKey(lang, lv), "0");
+        setBoost(lang, null);
+      } else {
+        setBoost(lang, { level: lv, remaining: 10, weak: (detail.weak_points || []).slice(0, 3), started: Date.now() });
+      }
+      var rec = {
+        date: dayKey(new Date()), level: lv, target: target, passed: !!passed,
+        score: parseInt(detail.score, 10) || 0,
+        strengths: detail.strengths || "",
+        weak: (detail.weak_points || []).slice(0, 4),
+        summary: detail.summary || "", created: Date.now()
+      };
+      var arr = [];
+      try { arr = JSON.parse(getStore("s365_exams_" + lang, "[]")) || []; } catch (e) {}
+      arr.unshift(rec);
+      setStore("s365_exams_" + lang, JSON.stringify(arr.slice(0, 20)));
+      if (lang === currentLang) {
+        refreshRole(); refreshSidebar(); renderLangCards(); renderLevels(); renderProgressUI();
+        if ($("stageSelect")) $("stageSelect").value = String(profIdx(lang));
+        renderMemory();
+      }
+      return rec;
+    }
+    function finishExam() {
+      var e = exam;
+      if (!e) return;
+      e.active = false;
+      stopCall();
+      var lang = e.lang, lv = e.level;
+      var transcript = e.answers.map(function (x, i) { return "Q" + (i + 1) + ": " + x.q + "\nA: " + x.a; }).join("\n");
+      function basic() {
+        // 키가 없을 때의 간이 채점: 5문항 중 4개 이상을 문장으로 답하면 통과
+        var good = e.answers.filter(function (x) { return String(x.a).trim().split(/\s+/).length >= 6 || String(x.a).trim().length >= 12; }).length;
+        applyAndShow({ pass: good >= 4, score: Math.round(good / EXAM_QUESTIONS * 100), weak_points: good >= 4 ? [] : ["답변을 문장으로 늘리기"], summary: "간이 채점 (AI 키 없음) · " + good + "/" + EXAM_QUESTIONS + "문항 양호", strengths: "" });
+      }
+      function applyAndShow(p) {
+        var rec = applyExamResult(lang, lv, !!(p && p.pass), p);
+        if (lang === currentLang) { renderExamSheet(rec); var el = $("examSheet"); if (el) el.classList.add("show"); }
+        toast(rec.passed ? "🎉 승급 시험 합격! " + (rec.target > rec.level ? rec.target + "단계로 올라갔어요" : "원어민 단계를 유지합니다") : "🎯 불합격 · 다음 10회는 약점 보강 트랙으로 진행해요", 4200);
+      }
+      var key = providerKey();
+      if (!key) { basic(); return; }
+      var info = LANGS[lang];
+      var sys = [
+        "You are a strict but fair oral examiner for a Korean learner of " + info.langName + ".",
+        "The learner took a level-up test from level " + lv + "/5 (" + PROF_LEVELS[Math.max(0, Math.min(4, lv - 1))].ko + ") to level " + Math.min(5, lv + 1) + "/5.",
+        "Judge whether their speech is ready for the next level: sentence length, vocabulary range, coherence, naturalness, and how well they handled follow-up questions.",
+        "Return JSON only:",
+        '{"pass":true,"score":0,"strengths":"","weak_points":["",""],"summary":""}',
+        "score 0-100. pass only if they clearly answered in the target language at the target level. strengths/weak_points/summary in KOREAN, one short sentence each; weak_points up to 3 short Korean phrases."
+      ].join("\n");
+      var payload = "TEST TRANSCRIPT\n" + transcript;
+      if (getProvider() === "claude") {
+        callClaude(key, sys, [{ role: "user", content: payload }], 600).then(function (res) {
+          applyAndShow(res.ok && !res.j.error ? parseJsonLoose(claudeText(res)) : null);
+        }).catch(function () { applyAndShow(null); });
+      } else {
+        callGemini(key, { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: payload }] }] },
+          { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 700 }, null, 2)
+          .then(function (res) { applyAndShow(res.ok && !res.j.error ? parseJsonLoose(extractText(res).text) : null); })
+          .catch(function () { applyAndShow(null); });
+      }
+    }
+    function renderExamSheet(rec) {
+      var lang = currentLang, lv = profIdx(lang), n = levelCount(lang, lv);
+      var sub = $("examSheetSub"), body = $("examSheetBody"), foot = $("examFoot");
+      if (sub) sub.textContent = LANGS[lang].label + " · " + lv + "단계 " + profName(lang) + " · 유효 " + n + " / " + EXAM_NEED + "회";
+      var html = "";
+      if (exam && exam.active) {
+        html = '<div class="panel soft"><b>🎓 시험 진행 중 · 질문 ' + (exam.answers.length + 1) + " / " + EXAM_QUESTIONS + '</b><div class="rep-line" style="margin-top:6px;">코치의 질문에 ' + LANGS[lang].label + "로 답하세요. 도중에 힌트나 교정은 없어요.</div></div>";
+      } else if (rec) {
+        html = '<div class="rep-h"><span>' + (rec.passed ? "🎉 합격" : "🎯 불합격 · 약점 보강") + '</span><span class="rep-badge' + (rec.passed ? "" : " basic") + '">' + (rec.score || 0) + "점</span></div>" +
+          '<div class="rep-line">' + (rec.passed
+            ? "축하합니다! " + (rec.target > rec.level ? (rec.target + "단계 " + PROF_LEVELS[Math.min(4, rec.target - 1)].ko + "로 올라갔어요.") : "원어민 단계를 유지합니다.")
+            : "다음 10회는 약점 보강 트랙으로 진행해요.") + "</div>" +
+          (rec.summary ? '<div class="rep-line" style="color:var(--sub); margin-top:4px;">' + esc(rec.summary) + "</div>" : "") +
+          ((rec.weak && rec.weak.length) ? '<div class="rep-sec"><div class="t">🎯 보강 포인트</div><ul>' + rec.weak.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul></div>" : "");
+      } else {
+        html = '<div class="rep-line">5개 질문에 ' + LANGS[lang].label + "로 답하면 합격 여부를 판정합니다. 합격하면 다음 단계로 올라가고, 불합격하면 다음 10회는 약점 보강 트랙으로 진행해요.</div>" +
+          '<div class="rep-sec"><div class="t">이렇게 진행돼요</div><ul><li>지금 단계보다 한 단계 높은 난이도로 질문해요.</li><li>도중에 교정·힌트는 없어요 (실력 측정).</li><li>5번째 답변이 끝나면 자동으로 채점합니다.</li></ul></div>' +
+          (n < EXAM_NEED ? '<div class="panel warn" style="margin-top:10px;">아직 유효 회차가 ' + n + " / " + EXAM_NEED + "회예요. " + (EXAM_NEED - n) + "회 더 채우면 시험을 볼 수 있어요.</div>" : "");
+      }
+      if (body) body.innerHTML = html;
+      if (foot) {
+        foot.innerHTML = (exam && exam.active)
+          ? '<button type="button" class="btn ghost" style="width:100%;" onclick="window.__closeExam()">닫기 (시험은 계속돼요)</button>'
+          : '<button type="button" class="btn" style="width:100%;"' + (n < EXAM_NEED ? " disabled" : "") + ' onclick="window.__startExam()">🎓 승급 시험 시작</button>' +
+            '<button type="button" class="btn ghost" style="width:100%; margin-top:6px;" onclick="window.__closeExam()">닫기</button>';
+      }
+    }
+    window.__openExam = function () { renderExamSheet(); var el = $("examSheet"); if (el) el.classList.add("show"); };
+    window.__closeExam = function () { var el = $("examSheet"); if (el) el.classList.remove("show"); };
+    window.__startExam = function () {
+      var lv = profIdx(), n = levelCount();
+      if (n < EXAM_NEED) { toast("🎓 유효 회차 " + EXAM_NEED + "회를 채우면 승급 시험을 볼 수 있어요 (지금 " + n + "회)", 3200); return; }
+      if (!hasApiKey()) { toast("🎓 승급 시험은 AI 대화 모드에서 볼 수 있어요 · ⚙️설정에서 키를 등록해 주세요", 4200); return; }
+      exam = { active: true, lang: currentLang, level: lv, answers: [], started: Date.now() };
+      if (isCalling) stopCall();
+      window.__closeExam();
+      window.__tab("call");
+      window.__call();
+      toast("🎓 승급 시험 시작 · " + EXAM_QUESTIONS + "개 질문에 답하면 채점해요", 3600);
+      renderProgressUI();
+    };
+    window.__openClinic = function () {
+      var lv = profIdx(), n = levelCount(), body = $("examSheetBody"), sub = $("examSheetSub"), foot = $("examFoot");
+      if (sub) sub.textContent = "🩺 집중 클리닉 · " + LANGS[currentLang].label + " " + lv + "단계 · 유효 " + n + "회";
+      if (body) body.innerHTML = '<div class="rep-line">유효 회차 ' + n + "회를 넘도록 승급하지 못했어요. 같은 방식으로 더 반복하기보다, 원인을 먼저 짚는 편이 빠릅니다.</div>" +
+        '<div class="rep-sec"><div class="t">권장 순서</div><ul><li><b>진단</b> · 최근 회차 리포트에서 반복되는 교정과 약점을 다시 봅니다.</li><li><b>집중 클리닉 3회</b> · 코치가 원인을 파고들며 기초를 다시 세웁니다.</li><li><b>한 단계 내려 다지기</b> · 아래 버튼으로 내려 10회를 채우면 더 안정적으로 올라갑니다.</li></ul></div>';
+      if (foot) {
+        foot.innerHTML = '<button type="button" class="btn" style="width:100%;" onclick="window.__startClinic()">🩺 집중 클리닉 시작</button>' +
+          (lv > 1 ? '<button type="button" class="btn ghost" style="width:100%; margin-top:6px;" onclick="window.__stepDown()">⬇️ 한 단계 내려 다지기</button>' : "") +
+          '<button type="button" class="btn ghost" style="width:100%; margin-top:6px;" onclick="window.__closeExam()">닫기</button>';
+      }
+      var el = $("examSheet"); if (el) el.classList.add("show");
+    };
+    window.__startClinic = function () {
+      setClinic(currentLang, { level: profIdx(), started: Date.now() });
+      window.__closeExam();
+      window.__tab("call");
+      toast("🩺 집중 클리닉 시작 · 원인을 짚으며 진행해요", 3200);
+      renderProgressUI();
+    };
+    window.__stepDown = function () {
+      var lv = profIdx();
+      if (lv <= 1) { toast("더 내려갈 단계가 없어요", 2000); return; }
+      var ok = true;
+      try { ok = window.confirm("한 단계 내려 " + (lv - 1) + "단계 " + PROF_LEVELS[lv - 2].ko + "로 다질까요? 회차 카운트는 새로 시작합니다."); } catch (e) {}
+      if (!ok) return;
+      setStore("s365_prof_" + currentLang, String(lv - 1));
+      setStore(countKey(currentLang, lv - 1), "0");
+      setBoost(currentLang, null); setClinic(currentLang, null);
+      window.__closeExam();
+      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels(); renderProgressUI();
+      toast("⬇️ " + (lv - 1) + "단계로 내려 다지기를 시작해요", 3000);
+    };
+    window.__resetRound = function () {
+      var ok = true;
+      try { ok = window.confirm("지금 언어·단계의 유효 회차를 0으로 되돌릴까요?"); } catch (e) {}
+      if (!ok) return;
+      setStore(countKey(), "0");
+      renderProgressUI();
+      toast("회차를 0으로 되돌렸어요", 2200);
+    };
+    window.__clearMemory = function () {
+      var ok = true;
+      try { ok = window.confirm("이 언어(" + LANGS[currentLang].label + ")의 수업 메모리를 비울까요? 다음 통화는 처음처럼 시작합니다."); } catch (e) {}
+      if (!ok) return;
+      setStore(memKey(currentLang), "");
+      renderMemory();
+      toast("🧠 " + LANGS[currentLang].label + " 수업 메모리를 비웠어요", 2400);
+    };
+    window.__setValidShort = function (on) {
+      setStore("s365_valid_short", on ? "1" : "0");
+      renderSettings(); renderProgressUI();
+      toast(on ? "테스트 모드 · 60초만 넘어도 유효 회차로 셉니다" : "10분 기준으로 돌아왔어요", 2800);
+    };
+
+    /* ---------- 세션 기록 ---------- */
+    function recordSession(opts) {
+      var lang = opts.lang || currentLang, lv = opts.level || profIdx(lang);
+      var need = validSecTarget();
+      var valid = (opts.seconds || 0) >= need;
+      var rec = { date: dayKey(new Date()), level: lv, seconds: opts.seconds || 0, turns: opts.turns || 0, topic: opts.topic || "", valid: valid };
+      var ss = loadSessions(lang);
+      ss.unshift(rec);
+      setStore("s365_sessions_" + lang, JSON.stringify(ss.slice(0, 80)));
+      if (!valid) return { valid: false, needed: need, rec: rec };
+      addLevelCount(lang, lv, 1);
+      var b = boostInfo(lang);
+      if (b && b.level === lv) setBoost(lang, { level: b.level, remaining: Math.max(0, b.remaining - 1), weak: b.weak || [], started: b.started });
+      var report = buildFallbackReport(opts, lv);
+      saveReport(lang, report);
+      updateMemoryFromSession(opts);
+      generateReportAI(opts, lv, report);
+      if (lang === currentLang) { renderProgressUI(); renderLevels(); if (currentTab === "review") renderReports(); }
+      return { valid: true, needed: need, rec: rec, report: report };
+    }
+    var sessionActive = false, sessionLang = "zh", sessionLevel = 3, sessionTurns = 0, sessionStartIdx = 0, sessionTopic = "";
+    function startSession() {
+      sessionActive = true;
+      sessionLang = currentLang;
+      sessionLevel = profIdx();
+      sessionTurns = 0;
+      sessionStartIdx = (chats[currentLang] || []).length;
+      sessionTopic = topicOf();
+      callSeconds = 0;
+      if ($("callTimer")) $("callTimer").textContent = "00:00 / 20:00";
+      renderProgressUI();
+    }
+    function endSession(ended) {
+      if (!sessionActive) return null;
+      sessionActive = false;
+      var lang = sessionLang, list = (chats[lang] || []).slice(sessionStartIdx);
+      var texts = [], coach = [], corr = [];
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.sender === "user") { texts.push(m.target); if (m.fix) corr.push({ original: m.target, fixed: m.fix, reason: m.reason || "" }); }
+        else if (m.sender === "coach") coach.push(m.target);
+      }
+      var res = recordSession({ lang: lang, level: sessionLevel, seconds: callSeconds, turns: sessionTurns, texts: texts, coach: coach, corrections: corr, topic: sessionTopic, ended: !!ended });
+      if (chats[lang]) {
+        if (!res.valid) {
+          chats[lang].push({ sender: "sys", target: "⏱️ " + Math.floor(callSeconds / 60) + "분 " + (callSeconds % 60) + "초 연습 — " + Math.round(res.needed / 60) + "분을 넘겨야 유효 회차(+1)와 회차 리포트가 생겨요. 지금은 기록에만 남겼어요." });
+        } else {
+          chats[lang].push({ sender: "sys", target: "✅ 유효 회차 +1 · " + LANGS[lang].label + " " + sessionLevel + "단계 " + levelCount(lang, sessionLevel) + "/" + EXAM_NEED + "회 · 회차 리포트를 만들었어요." });
+        }
+        if (lang === currentLang) renderChat();
+      }
+      if (res.valid && res.report) {
+        var rid = res.report.id;
+        setTimeout(function () {
+          if (currentLang !== lang) return;
+          window.__openReportSheet(rid);
+        }, 260);
+      }
+      return res;
+    }
+
+    /* ---------- 진행 UI ---------- */
+    function setTxt(id, v) { var el = $(id); if (el) el.textContent = v; }
+    function setHTML(id, v) { var el = $(id); if (el) el.innerHTML = v; }
+    function showEl(id, on) { var el = $(id); if (el) el.style.display = on ? "" : "none"; }
+    function renderProgressUI() {
+      var lang = currentLang, lv = profIdx(lang), n = levelCount(lang, lv);
+      var pct = Math.min(100, Math.round(n / EXAM_NEED * 100));
+      var left = Math.max(0, EXAM_NEED - n), b = boostInfo(lang), c = clinicInfo(lang);
+      var txt = left > 0
+        ? (n + "/" + EXAM_NEED + "회 · 승급 시험까지 " + left + "회")
+        : (n >= CLINIC_NEED ? (n + "/" + EXAM_NEED + "회 · 🩺 집중 클리닉") : (n + "/" + EXAM_NEED + "회 · 🎓 승급 시험 가능"));
+      setTxt("roundChip", n + " / " + EXAM_NEED);
+      setTxt("progTxt", txt);
+      setTxt("roundCountPill", n + " / " + EXAM_NEED);
+      setTxt("roundCountPillReview", n + " / " + EXAM_NEED);
+      ["progFill", "progFill2", "progFill3"].forEach(function (id) { var el = $(id); if (el) el.style.width = pct + "%"; });
+      showEl("examBtn", n >= EXAM_NEED);
+      showEl("examBtn2", n >= EXAM_NEED);
+      showEl("clinicBtn", n >= CLINIC_NEED);
+      showEl("stepDownBtn", n >= CLINIC_NEED && lv > 1);
+      var help = "";
+      if (left > 0) help = "🎓 유효 회차 <b>" + n + " / " + EXAM_NEED + "회</b> · 승급 시험까지 <b>" + left + "회</b> 남았어요. " + validSecLabel() + " 이상 대화를 마치면 1회로 셉니다.";
+      else if (n >= CLINIC_NEED) help = "🩺 <b>집중 클리닉</b> 단계예요 · " + n + "회를 넘도록 승급하지 못했습니다. 원인을 깊게 짚고, 한 단계 내려 다지는 것도 좋아요.";
+      else help = "🎓 <b>승급 시험</b>을 볼 수 있어요 · 5개 질문에 답하면 합격/불합격을 판정합니다.";
+      if (b && b.level === lv) help += '<br><span style="color:#92400E; font-weight:800;">🎯 약점 보강 트랙 · 남은 ' + b.remaining + "회" + ((b.weak && b.weak.length) ? " · " + esc(b.weak.join(" / ")) : "") + "</span>";
+      if (c && c.level === lv) help += '<br><span style="color:#92400E; font-weight:800;">🩺 집중 클리닉 진행 중</span>';
+      setHTML("roundHelp", help);
+      setHTML("roundHelpReview", help);
+      var lp = $("callLevelPill");
+      if (lp) lp.textContent = lv + "단계 · " + profName(lang);
+      var bc = $("boostChip");
+      if (bc) {
+        var on = !!(b && b.level === lv);
+        bc.style.display = on ? "" : "none";
+        bc.textContent = on ? "🎯 보강 " + b.remaining + "회" : "";
+      }
+    }
+
+    /* ---------- 주제 UI ---------- */
+    var topicCat = "all";
+    function catChipsHTML() {
+      return TOPIC_CATS.map(function (c) {
+        return '<button type="button" class="cat-chip' + (topicCat === c.key ? " on" : "") + '" onclick="window.__setTopicCat(\'' + c.key + '\')">' + c.emoji + " " + c.label + "</button>";
+      }).join("");
+    }
+    function topicItemsHTML(pick, cur, limit) {
+      if (!pick.length) return '<div class="topic-empty">이 카테고리에 주제가 없어요.</div>';
+      var shown = limit ? pick.slice(0, limit) : pick;
+      var html = "";
+      if (!limit) html += '<button type="button" class="topic-item' + (cur === "" ? " on" : "") + '" onclick="window.__setTopic(\'\')"><span class="ti-emoji">🎲</span><span class="ti-body"><b>자유 대화</b><span class="d">정해진 주제 없이 오늘 하루와 관심사로 이야기해요.</span></span></button>';
+      shown.forEach(function (x) {
+        var fit = fitLabel(x.t.fit);
+        html += '<button type="button" class="topic-item' + (cur === x.id ? " on" : "") + '" onclick="window.__setTopic(\'' + x.id + '\')">' +
+          '<span class="ti-emoji">' + x.g.emoji + '</span><span class="ti-body"><b>' + esc(x.t.n) + '</b><span class="d">' + esc(x.t.d) + '</span></span>' +
+          (fit ? '<span class="fit">' + fit + "</span>" : "") + "</button>";
+      });
+      return html;
+    }
+    function renderTopics() {
+      var lang = currentLang, cur = getStore("s365_topic_" + lang, ""), all = flatTopics(lang);
+      var pick = all.filter(function (x) { return topicCat === "all" || x.g.key === topicCat; });
+      var cats = catChipsHTML();
+      setHTML("callTopicCats", cats);
+      var strip = $("callTopicStrip");
+      if (strip) {
+        var html = '<button type="button" class="tp-chip free' + (cur === "" ? " on" : "") + '" onclick="window.__setTopic(\'\')">🎲 자유 대화</button>';
+        pick.slice(0, 8).forEach(function (x) {
+          html += '<button type="button" class="tp-chip' + (cur === x.id ? " on" : "") + '" onclick="window.__setTopic(\'' + x.id + '\')" title="' + esc(x.t.d) + '">' + (topicCat === "all" ? x.g.emoji + " " : "") + esc(x.t.n) + "</button>";
+        });
+        if (pick.length > 8) html += '<button type="button" class="tp-more" onclick="window.__openTopicSheet()">+ ' + (pick.length - 8) + "개</button>";
+        strip.innerHTML = html;
+      }
+      setHTML("topicCats", cats);
+      setHTML("topicChips", topicItemsHTML(pick, cur, 8));
+      setTxt("topicCount", all.length + "개");
+      setTxt("topicCur", cur ? (topicDetail(lang) ? topicDetail(lang).t.n : "") : "자유 대화");
+      setHTML("topicSheetCats", cats);
+      setHTML("topicSheetList", topicItemsHTML(pick, cur, 0));
+      var d = topicDetail(lang);
+      setTxt("topicSheetSub", LANGS[lang].label + " · 주제 " + all.length + "개 · 지금 " + profIdx(lang) + "단계 " + profName(lang) + (d ? " · 선택: " + d.g.label : ""));
+      renderProgressUI();
+    }
+    window.__setTopicCat = function (k) { topicCat = k || "all"; renderTopics(); };
+    window.__setTopic = function (id) {
+      setStore("s365_topic_" + currentLang, id ? String(id) : "");
+      renderTopics(); renderLevels(); window.__closeTopicSheet();
+      var d = topicDetail(currentLang);
+      toast(d ? "🗒️ 주제 · " + d.t.n : "🎲 자유 대화로 두었어요", 2200);
+    };
+    window.__setTopicIdx = function (i) {
+      var all = flatTopics(currentLang), n = parseInt(i, 10);
+      window.__setTopic((n >= 0 && all[n]) ? all[n].id : "");
+    };
+    window.__openTopicSheet = function () { renderTopics(); var el = $("topicSheet"); if (el) el.classList.add("show"); };
+    window.__closeTopicSheet = function () { var el = $("topicSheet"); if (el) el.classList.remove("show"); };
+
+    // 통화를 열 때 AI가 기억을 이어받아 인사하면, 준비된 기본 인사말은 지웁니다.
+    function dropPlaceholderGreeting(lang) {
+      var list = chats[lang || currentLang] || [], q0 = LANGS[lang || currentLang].questions[0];
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (list[i].sender === "coach") {
+          if (list[i].target === q0.t) { list.splice(i, 1); return true; }
+          return false;
+        }
+      }
+      return false;
+    }
+
+    /* ---------- 테스트·진단용 (앱 화면에서는 쓰지 않습니다) ---------- */
+    window.__s365debug = {
+      version: APP_VERSION,
+      korVisible: function (l) { return korVisible(l); },
+      topicGroups: function (l) { return topicGroupsOf(l).map(function (g) { return { key: g.key, label: g.label, count: g.items.length }; }); },
+      topicCount: function (l) { return topicCount(l); },
+      topicId: function (cat, i, l) {
+        var gs = topicGroupsOf(l);
+        for (var k = 0; k < gs.length; k++) if (gs[k].key === cat && gs[k].items[i]) return gs[k].key + "." + i;
+        return "";
+      },
+      memory: function (l) { return loadMemory(l); },
+      setMemory: function (l, m) { saveMemory(l, m); },
+      clearMemory: function (l) { setStore(memKey(l), ""); },
+      count: function (l, lv) { return levelCount(l, lv); },
+      setCount: function (l, lv, n) { setStore(countKey(l, lv), String(n)); renderProgressUI(); },
+      validTarget: function () { return validSecTarget(); },
+      record: function (o) { return recordSession(o || {}); },
+      examAvailable: function (l) { return levelCount(l) >= EXAM_NEED; },
+      clinicAvailable: function (l) { return levelCount(l) >= CLINIC_NEED; },
+      examResult: function (l, lv, pass, d) { return applyExamResult(l, lv, pass, d || {}); },
+      boost: function (l) { return boostInfo(l); },
+      clinic: function (l) { return clinicInfo(l); },
+      reports: function (l) { return loadReports(l); },
+      sessions: function (l) { return loadSessions(l); },
+      prompt: function () { return { chat: buildSystemPrompt(), live: liveSystemPrompt(), kor: korVisible(), topic: topicPrompt() }; },
+      chatHTML: function () { renderChat(); return document.getElementById("chatList").innerHTML; },
+      pushCoach: function (m) { chats[currentLang].push({ sender: "coach", target: m.target || "", reading: m.reading || "", kor: m.kor || "", ko: m.ko || "" }); return chats[currentLang].length - 1; },
+      pushUser: function (t) { chats[currentLang].push({ sender: "user", target: t }); },
+      endSession: function (ended) { return endSession(!!ended); },
+      simulateSession: function (sec, turns, topic) {
+        startSession();
+        callSeconds = sec;
+        sessionTurns = turns || 0;
+        if (topic) sessionTopic = topic;
+        return endSession(true);
+      }
+    };
+
 
     function curRate() { return slowMode ? Math.max(0.5, baseRate * 0.78) : baseRate; }
     function isCJK() { return currentLang === "zh" || currentLang === "ja"; }
@@ -1439,6 +2534,7 @@
     function renderChat() {
       var list = chats[currentLang], html = "";
       var av = esc(LANGS[currentLang].avatar);
+      var showKor = korVisible(currentLang);   // 고급·원어민은 한글 발음 숨김
       for (var i = 0; i < list.length; i++) {
         var m = list[i];
         if (m.sender === "user") {
@@ -1451,7 +2547,7 @@
         } else {
           var sub = "";
           if (m.reading && m.reading !== m.target) sub += '<div class="b-reading">' + esc(m.reading) + '</div>';
-          if (m.kor) sub += '<div class="b-kor">🔈 ' + esc(m.kor) + '</div>';
+          if (m.kor && showKor) sub += '<div class="b-kor">🔈 ' + esc(m.kor) + '</div>';
           if (m.ko) sub += '<div class="b-ko">' + esc(m.ko) + '</div>';
           html += '<div class="msg coach' + (i === speakingIdx ? ' speaking' : '') + '"><div class="msg-row"><div class="mini-av">' + av + '</div>' +
             '<div class="bubble" onclick="window.__replayAt(' + i + ')"><div class="b-target">' + (m.target ? esc(m.target) : '<span class="typing"><i></i><i></i><i></i></span>') + '</div>' +
@@ -1476,12 +2572,12 @@
       if (m.keys && m.keys.length) {
         box += '<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">' + m.keys.map(function (k) {
           return '<span style="background:var(--surface); border:1px solid var(--accent-border); border-radius:10px; padding:3px 8px; font-size:12px;"><b>' + esc(k.w) + '</b>' +
-            (k.kor ? ' <span style="color:var(--green);">' + esc(k.kor) + '</span>' : '') + (k.ko ? ' <span style="color:var(--sub);">' + esc(k.ko) + '</span>' : '') + '</span>';
+            (k.kor && korVisible() ? ' <span style="color:var(--green);">' + esc(k.kor) + '</span>' : '') + (k.ko ? ' <span style="color:var(--sub);">' + esc(k.ko) + '</span>' : '') + '</span>';
         }).join("") + '</div>';
       }
       if (m.suggest) {
         box += '<div style="margin-top:7px; padding-top:6px; border-top:1px dashed var(--accent-border);">예시 <b>' + esc(m.suggest.text) + '</b>' +
-          (m.suggest.kor ? '<br><span style="color:var(--green); font-weight:600;">🔈 ' + esc(m.suggest.kor) + '</span>' : '') +
+          (m.suggest.kor && korVisible() ? '<br><span style="color:var(--green); font-weight:600;">🔈 ' + esc(m.suggest.kor) + '</span>' : '') +
           (m.suggest.ko ? '<br><span style="color:var(--sub);">' + esc(m.suggest.ko) + '</span>' : '') + '</div>';
       }
       return box + '</div>';
@@ -2343,7 +3439,7 @@
     function liveSystemPrompt() {
       var info = LANGS[currentLang];
       var lv = parseFloat(getStore("s365_level_" + currentLang, "")) || 0;
-      var pv = profLevel(), topic = topicOf();
+      var pv = profLevel(), topic = topicPrompt();
       return [
         "You are " + info.persona + ", on a live 1:1 PHONE CALL lesson with a Korean adult learner.",
         topic ? "Today's topic, chosen by the learner: " + topic + "." : "No fixed topic today: let the learner's day and work life lead.",
@@ -2351,6 +3447,10 @@
         "LEARNER LEVEL — fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + ").",
         pv.prompt,
         lv ? "For reference only: past calls suggest their speaking is around " + lv.toFixed(1) + "/5. Stay inside the fixed level above." : "",
+        memoryPrompt(currentLang),
+        policyPrompt(currentLang),
+        examPrompt(),
+        korVisible() ? "" : "PRONUNCIATION HINTS: this learner is at an advanced level — never spell out pronunciations or transliterate; let them rely on their ear.",
         "",
         "BE RESPONSIVE, NOT ONE-SIDED:",
         "- The learner should talk most of the time. Keep each of your turns to 1-2 short sentences, then stop and let them answer. Never give long monologues or explanations.",
@@ -2368,7 +3468,9 @@
         "- Never answer for the learner, and never repeat a question you already asked.",
         "",
         "Speak ONLY in " + info.langName + ", warmly, like a real phone call. Match the pace set by the level instructions above.",
-        "Start the call: greet the learner and ask how they have been lately."
+        hasMemory(currentLang)
+          ? "Start the call: greet in one short sentence, pick up ONE specific thing from the student memory above, and ask a fresh follow-up. Never open with a generic 'how have you been lately?'."
+          : "Start the call: greet the learner and ask how they have been lately."
       ].join("\n");
     }
 
@@ -2540,6 +3642,8 @@
         chats[currentLang].push({ sender: "user", target: ut });
         s.userIdx = chats[currentLang].length - 1;
         bumpStat("turns", 1);
+        sessionTurns++;
+        noteExamAnswer(ut);
       }
       chats[currentLang].push({ sender: "coach", target: "", reading: "", kor: "", ko: "", pcm: [] });
       s.coachIdx = chats[currentLang].length - 1;
@@ -2707,7 +3811,9 @@
       if (!live || !live.ready) return false;
       chats[currentLang].push({ sender: "user", target: text });
       bumpStat("turns", 1);
+      sessionTurns++;
       renderChat();
+      noteExamAnswer(text);
       try { live.ws.send(JSON.stringify({ realtimeInput: { text: text } })); } catch (e) { return false; }
       return true;
     }
@@ -2731,7 +3837,8 @@
         "{\"tip\":\"\",\"keys\":[{\"w\":\"\",\"kor\":\"\",\"ko\":\"\"}],\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"}}",
         "tip: ONE short, practical tip in Korean on how to answer this question (what to say + a useful pattern). Max 40 Korean characters.",
         "keys: 2-3 useful words or phrases in " + info.langName + " for answering (w), with Korean Hangul pronunciation (kor) and Korean meaning (ko).",
-        "suggest: one natural model answer in " + info.langName + " (1-2 short sentences) the learner can say for their fixed level " + profIdx() + "/5 (" + profName() + "), just above it" + (lv ? " (their past speaking was estimated " + lv.toFixed(1) + "/5)" : "") + ", with kor (Korean Hangul pronunciation) and ko (Korean meaning)."
+        "suggest: one natural model answer in " + info.langName + " (1-2 short sentences) the learner can say for their fixed level " + profIdx() + "/5 (" + profName() + "), just above it" + (lv ? " (their past speaking was estimated " + lv.toFixed(1) + "/5)" : "") + ", with kor (Korean Hangul pronunciation) and ko (Korean meaning).",
+        korVisible() ? "" : "This learner is at an advanced level: set every kor field (keys[].kor and suggest.kor) to an empty string."
       ].join("\n");
       callGemini(key, {
         systemInstruction: { parts: [{ text: sys }] },
@@ -2759,7 +3866,7 @@
       var info = LANGS[currentLang], lang = currentLang;
       var sys = [
         "You help a Korean learner of " + info.langName + ". Return JSON only:",
-        "{\"reading\":\"" + info.readingRule + " of COACH\",\"kor\":\"how COACH sounds in Korean Hangul letters\",\"ko\":\"natural Korean translation of COACH\",\"correction\":null,\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"},\"level\":0}",
+        "{\"reading\":\"" + info.readingRule + " of COACH\",\"kor\":\"" + (korVisible() ? "how COACH sounds in Korean Hangul letters" : "empty string - this learner is advanced, no Hangul pronunciation") + "\",\"ko\":\"natural Korean translation of COACH\",\"correction\":null,\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"},\"level\":0}",
         "suggest: a natural model answer the learner could say next in reply to COACH, in " + info.langName + ", 1-2 sentences, pitched just above their fixed level " + profIdx() + "/5 (" + profName() + "). text = the answer, kor = its pronunciation in Korean Hangul letters, ko = Korean meaning. If COACH asked no question, suggest a natural response anyway.",
         "level: estimate LEARNER's speaking level from LEARNER's sentence, 1 (beginner) to 5 (near-native), as a number; 0 if LEARNER is empty or Korean only.",
         "correction: if LEARNER (speech transcript) has a grammar/word-choice mistake or unnatural expression, give {\"original\":LEARNER,\"fixed\":natural " + info.langName + ",\"reason\":short reason in Korean}; if LEARNER spoke Korean, put how to say it in " + info.langName + " in fixed; if natural or empty, null. Ignore small speech-recognition errors."
@@ -2772,7 +3879,7 @@
         if (lang !== currentLang || !res.ok) return;
         var p = parseJsonLoose(extractText(res).text);
         if (!p) return;
-        cm.reading = p.reading || ""; cm.kor = p.kor || ""; cm.ko = p.ko || "";
+        cm.reading = p.reading || ""; cm.kor = korVisible() ? (p.kor || "") : ""; cm.ko = p.ko || "";
         if (p.suggest && p.suggest.text && !cm.suggest) cm.suggest = { text: p.suggest.text, kor: p.suggest.kor || "", ko: p.suggest.ko || "" };
         var lvNew = parseFloat(p.level);
         if (lvNew >= 1 && lvNew <= 5) {
@@ -2803,15 +3910,25 @@
     }
 
     window.__call = function () {
-      if (isCalling) { playTone(440, 330); stopCall(); return; }
-      if (liveMode()) { playTone(523, 659); startLiveCall(); return; }
+      if (isCalling) { playTone(440, 330); endSession(true); stopCall(); return; }
+      if (liveMode()) { playTone(523, 659); startSession(); startLiveCall(); return; }
       // 마이크를 미리 여는 코드는 휴대폰 소리를 '통화 모드(작은 수화기 소리)'로 바꿔버려서 제거.
       // 코치 음성은 터치 직후 바로 재생해야 아이폰에서도 소리가 남.
       if (useAISTT()) getACtx();   // 아이폰: 오디오 장치는 터치 순간에 깨워 둬야 함
       isCalling = true;
+      // 기억이 있으면 AI가 첫인사를 만들므로, 준비된 기본 인사말은 먼저 지웁니다.
+      var aiOpening = hasApiKey() && hasMemory(currentLang);
+      if (aiOpening) { dropPlaceholderGreeting(currentLang); renderChat(); }
+      startSession();
       syncCallButtons();
       startTimer();
-      window.__replayAt(lastCoachIndex());
+      if (aiOpening) {
+        openingRequest = true;
+        setPhase("think");
+        requestAI("(전화 연결됨)", false);
+      } else {
+        window.__replayAt(lastCoachIndex());
+      }
     };
 
     window.__mic = function () {
@@ -2835,8 +3952,10 @@
       cancelSpeech();
       chats[currentLang].push({ sender: "user", target: text });
       bumpStat("turns", 1);
+      sessionTurns++;
       renderChat();
       setPhase("think");
+      if (noteExamAnswer(text)) return;   // 승급 시험 5문항을 모두 답하면 채점으로 넘어갑니다
       var key = providerKey();
       if (key) {
         try { requestAI(text, false); }
@@ -2886,7 +4005,7 @@
 
     function buildSystemPrompt() {
       var info = LANGS[currentLang];
-      var pv = profLevel(), topic = topicOf();
+      var pv = profLevel(), topic = topicPrompt();
       var asked = [];
       var list = chats[currentLang];
       for (var i = 0; i < list.length; i++) if (list[i].sender === "coach") asked.push(list[i].target);
@@ -2895,6 +4014,10 @@
         "You are " + info.persona + ", having a live 1:1 PHONE conversation lesson with a Korean adult learner.",
         topic ? "Today's topic, chosen by the learner: " + topic + "." : "Today's topic: the learner's everyday and work life — let them lead.",
         "LEARNER LEVEL — fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + "). " + pv.prompt,
+        memoryPrompt(currentLang),
+        policyPrompt(currentLang),
+        examPrompt(),
+        "",
         "RULES:",
         "1. 'target' must be ONLY in " + info.langName + ". Structure: (a) respond DIRECTLY to the content of the learner's LAST message - mention a specific detail they said (a place, person, activity, feeling) so it is obvious you understood; (b) then ask exactly ONE follow-up question that digs deeper into THAT SAME topic (why, how, who with, how it felt, what happened next). Do NOT jump to an unrelated new topic. Only change topic if the learner's answer was very short twice in a row or they ask to change it. Keep it to 2-3 short spoken sentences.",
         "2. If the learner asks YOU a question, answer it briefly first, then continue.",
@@ -2903,10 +4026,13 @@
         "3. Do not start every reply with the same phrase. Vary your reactions.",
         "4. 'reading': " + info.readingRule + ".",
         "5. 'ko': a natural Korean translation of 'target'.",
-        "5b. 'kor': how 'target' SOUNDS, written in Korean Hangul letters (한글 발음 표기) so a Korean beginner can read it aloud. Example: " + KOR_EXAMPLE[currentLang],
+        korVisible()
+          ? "5b. 'kor': how 'target' SOUNDS, written in Korean Hangul letters (한글 발음 표기) so a Korean beginner can read it aloud. Example: " + KOR_EXAMPLE[currentLang] + " Always fill this in — never leave it empty."
+          : "5b. This learner is at an advanced level: set 'kor' to an empty string \"\" (no Korean pronunciation hints at all). Never transliterate.",
         "6. 'correction': if the learner's LAST message has a grammar mistake, wrong word, or unnatural expression, return {\"original\": learner's text, \"fixed\": natural native expression, \"reason\": short reason in Korean}. If the learner wrote/spoke in Korean, put how to say it in " + info.langName + " in 'fixed'. If it was already natural, return null.",
         "7. The learner's text comes from speech recognition, so ignore small recognition errors when understanding meaning.",
         (pendingAudioMsg() ? "8. The learner's LAST message is an AUDIO recording of a Korean learner speaking " + info.langName + " (they may also speak Korean). FIRST listen carefully and write a VERBATIM transcription in 'heard' - exactly the words you hear, including their mistakes. Do NOT guess, complete, or invent words, and do NOT copy text from earlier messages. If the audio is silent, noise only, or you are not sure what was said, set 'heard' to \"\" and in 'target' kindly ask them to say it again (do not pretend you understood). Then reply to 'heard' as the learner's message and use it for 'correction'.\n" : "") +
+        openingRequest ? "OPENING TURN: this is the very first utterance of the call. Greet in one short sentence, pick up ONE specific thing from the student memory above, and ask one follow-up question. Never use a generic 'how have you been lately?' opener. Leave 'correction' null." : "",
         "Respond with JSON only: {" + (pendingAudioMsg() ? "\"heard\":\"...\"," : "") + "\"target\":\"...\",\"reading\":\"...\",\"kor\":\"...\",\"ko\":\"...\",\"correction\":null}"
       ].join("\n");
     }
@@ -2929,6 +4055,10 @@
         else contents.push({ role: role, parts: parts });
       }
       if (!contents.length || contents[0].role !== "user") contents.unshift({ role: "user", parts: [{ text: "(전화 연결됨)" }] });
+      // 통화를 여는 요청은 마지막이 user 여야 모델이 첫마디로 답합니다
+      if (openingRequest && contents[contents.length - 1].role !== "user") {
+        contents.push({ role: "user", parts: [{ text: "(전화가 연결되었습니다. 기억을 이어받아 먼저 인사해 주세요.)" }] });
+      }
       return contents;
     }
 
@@ -3093,6 +4223,7 @@
     function useAIText(raw, userText) {
       var p = parseJsonLoose(raw);
       if (!p || !p.target) p = { target: String(raw).replace(/[{}"]/g, "").slice(0, 300), reading: "", ko: "" };
+      if (openingRequest) { openingRequest = false; p.correction = null; }
       var pa = pendingAudioMsg();
       if (pa) {
         var heard = String(p.heard || "").trim();
@@ -3105,7 +4236,7 @@
       var list = chats[currentLang], dup = false;
       for (var i = 0; i < list.length; i++) if (list[i].sender === "coach" && list[i].target.trim() === String(p.target).trim()) dup = true;
       if (dup) { coachSay(TELL_MORE[currentLang]); return; }
-      coachSay({ target: p.target, reading: p.reading || "", kor: p.kor || "", ko: p.ko || "" });
+      coachSay({ target: p.target, reading: p.reading || "", kor: korVisible() ? (p.kor || "") : "", ko: p.ko || "" });
     }
     function requestAI(userText, isRetry) {
       var key = providerKey();
@@ -3113,10 +4244,19 @@
       aiRetried = !!isRetry;
       if (getProvider() === "claude") requestClaude(userText, key); else requestGemini(userText, key);
     }
-    var aiRetried = false, lastAIError = "";
+    var aiRetried = false, lastAIError = "", openingRequest = false;
     function failAI(msg) {
       lastAIError = msg;
       logSR("AI 실패: " + String(msg).slice(0, 80));
+      // 통화를 여는 인사말을 AI가 못 만들었으면 저장된 인사말로 대신합니다
+      if (openingRequest) {
+        openingRequest = false;
+        if (isCalling) {
+          var q0 = LANGS[currentLang].questions[0];
+          coachSay({ target: q0.t, reading: q0.r, kor: q0.p, ko: q0.k });
+          return;
+        }
+      }
       var l = chats[currentLang];
       var lastUser = "";
       for (var i = l.length - 1; i >= 0; i--) if (l[i].sender === "user") { lastUser = l[i].target; break; }
@@ -3286,6 +4426,8 @@
 
     window.__setLang = function (lang) {
       if (!LANGS[lang]) return;
+      if (isCalling || sessionActive) endSession(false);
+      exam = null;
       stopCall();
       currentLang = lang;
       setStore("s365_lang", lang);
@@ -3312,6 +4454,10 @@
       speakingIdx = -1;
       renderChat();
       refreshCorrBanner();
+      renderTopics();
+      renderProgressUI();
+      renderMemory();
+      renderReports();
       setPhase("idle");
       if (currentTab !== "call") renderTab(currentTab);
     };
@@ -3330,6 +4476,12 @@
     /* ---------------- 좌측 메뉴 · 레벨 화면 ---------------- */
     function refreshSidebar() {
       if ($("sbLevelFlag")) $("sbLevelFlag").textContent = LANG_FLAG[currentLang] || "🌐";
+      // 화면 맨 위 언어 스위치의 활성 표시
+      var pills = document.querySelectorAll ? document.querySelectorAll("#callLangSwitch .lang-pill") : [];
+      for (var pi = 0; pi < pills.length; pi++) {
+        var code = pills[pi].getAttribute ? pills[pi].getAttribute("data-lang") : "";
+        pills[pi].classList.toggle("on", code === currentLang);
+      }
       if ($("sbLevelLang")) $("sbLevelLang").textContent = LANGS[currentLang].label;
       if ($("sbLevelName")) $("sbLevelName").textContent = profIdx() + "단계 · " + profName();
       if ($("sbVersion")) $("sbVersion").textContent = APP_VERSION;
@@ -3368,14 +4520,8 @@
           '</button>';
       }).join("");
 
-      // 오늘의 주제 칩 (자유 대화 + 언어별 주제 5개)
-      var topics = LANGS[currentLang].topics || [];
-      var cur = getStore("s365_topic_" + currentLang, "");
-      var chips = '<button type="button" class="topic-chip' + (cur === "" ? ' on' : '') + '" onclick="window.__setTopicIdx(-1)">🎲 자유 대화</button>';
-      topics.forEach(function (t, i) {
-        chips += '<button type="button" class="topic-chip' + (cur === String(i) ? ' on' : '') + '" onclick="window.__setTopicIdx(' + i + ')">' + esc(t.replace(/^\d단계:\s*/, "")) + '</button>';
-      });
-      if ($("topicChips")) $("topicChips").innerHTML = chips;
+      // 주제 24개 · 카테고리 (전화 화면과 같은 데이터)
+      renderTopics();
 
       var topic = topicOf();
       if ($("topicCur")) $("topicCur").textContent = topic ? topic.replace(/^\d단계:\s*/, "") : "자유 대화";
@@ -3388,7 +4534,7 @@
       setStore("s365_prof_" + currentLang, String(n));
       applyLevelRate(n);
       if ($("stageSelect")) $("stageSelect").value = String(n);
-      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels();
+      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels(); renderProgressUI();
       toast("📚 " + LANGS[currentLang].label + " " + n + "단계 · " + PROF_LEVELS[n - 1].ko + "로 설정했어요", 2000);
     };
     window.__setTopicIdx = function (i) {
@@ -3413,7 +4559,7 @@
       var n = parseInt(this.value, 10) || 3;
       setStore("s365_prof_" + currentLang, String(n));
       applyLevelRate(n);
-      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels();
+      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels(); renderProgressUI();
       toast("📚 " + PROF_LEVELS[n - 1].ko + " 단계로 바꿨어요 · 다음 말부터 그 난이도로 대화합니다", 2200);
     });
 
@@ -3462,12 +4608,14 @@
 
     window.__hangup = function () {
       playTone(440, 330);
+      var res = endSession(true);
       stopCall();
-      toast("통화를 끊었어요. 📈 기록·복습 탭에서 오늘 학습을 확인할 수 있어요.", 2600);
+      toast(res && res.valid ? "✅ 유효 회차 +1 · 회차 피드백 리포트를 열었어요" : "통화를 끊었어요. " + validSecLabel() + "을 넘기면 유효 회차로 집계돼요.", 2800);
     };
 
     window.__end = function () {
       var mins = Math.floor(callSeconds / 60), secs = callSeconds % 60;
+      endSession(true);
       stopCall();
       openClass(mins, secs, true);
       window.__tab("review");
@@ -3557,7 +4705,8 @@
       $("stStreak").innerHTML = streakDays(s) + "<small>일</small>";
       $("stTurns").innerHTML = (today.turns || 0) + "<small>회</small>";
       var lvShow = parseFloat(getStore("s365_level_" + currentLang, "")) || 0;
-      $("reviewSub").textContent = LANGS[currentLang].label + " · " + profIdx() + "단계 " + profName() + (lvShow ? " (AI 추정 " + lvShow.toFixed(1) + "/5)" : "") + " · 학습 시간은 세 언어 합계예요";
+      $("reviewSub").textContent = LANGS[currentLang].label + " · " + profIdx() + "단계 " + profName() + (lvShow ? " (AI 추정 " + lvShow.toFixed(1) + "/5)" : "") +
+        " · 유효 " + levelCount(currentLang) + "/" + EXAM_NEED + "회 · 학습 시간은 세 언어 합계예요";
 
       var days = [], max = 1, total = 0, names = ["일", "월", "화", "수", "목", "금", "토"];
       for (var i = 6; i >= 0; i--) {
@@ -3567,7 +4716,7 @@
         if (m > max) max = m; total += m;
       }
       $("weekBars").innerHTML = days.map(function (x) {
-        return '<div class="wcol' + (x.today ? ' today' : '') + '"><div style="font-size:10px; color:var(--sub); font-weight:700;">' + (x.m || "") + '</div>' +
+        return '<div class="wcol' + (x.today ? ' today' : '') + '"><div style="font-size:12px; color:var(--sub); font-weight:700;">' + (x.m || "") + '</div>' +
           '<div class="wbar" style="height:' + Math.max(4, Math.round(x.m / max * 60)) + 'px"></div><div class="wlbl">' + x.l + '</div></div>';
       }).join("");
       $("weekTotal").textContent = "총 " + total + "분";
@@ -3589,6 +4738,9 @@
             '<button type="button" class="ok" onclick="event.stopPropagation(); window.__learned(' + i + ')">✓ 외웠어요</button></div></div></div>';
         }).join("");
       }
+      renderMemory();
+      renderReports();
+      renderProgressUI();
       openClass(Math.floor(callSeconds / 60), callSeconds % 60, false, true);
     }
     window.__sayFix = function (i) { var c = getCorr()[i]; if (c) speakText(c.fixed); };
@@ -3615,7 +4767,8 @@
       $("lessonStatsText").innerHTML =
         "과목: <b>" + info.label + "</b> · " + esc(stageName) + "<br>" +
         "상태: <b>" + (ended ? "수업 완료 🎉" : (isCalling ? "수업 진행 중" : "대기 중")) + "</b><br>" +
-        "통화 시간: <b>" + mm + "분 " + ss + "초</b> · 내 발화: <b>" + turns + "회</b>";
+        "통화 시간: <b>" + mm + "분 " + ss + "초</b> · 내 발화: <b>" + turns + "회</b><br>" +
+        "유효 회차: <b>" + levelCount(currentLang) + " / " + EXAM_NEED + "회</b> · " + (callSeconds >= validSecTarget() ? "이번 통화는 유효 회차로 집계" : validSecLabel() + " 이상이면 유효 회차로 집계") + " · 🎓 승급 시험까지 <b>" + Math.max(0, EXAM_NEED - levelCount(currentLang)) + "회</b>";
       var arr = getCorr();
       var mine = [], l = chats[currentLang];
       for (var k = 0; k < l.length; k++) if (l[k].sender === "user") mine.push(l[k].target);
@@ -3682,6 +4835,7 @@
         avoid.length ? "Do NOT include any of these already-studied items: " + JSON.stringify(avoid) : "",
         corr.length ? "Include 1-2 items related to these expressions the learner recently needed: " + JSON.stringify(corr) : "",
         "For each item give: word (in " + info.langName + (lang === "zh" ? ", simplified Chinese" : "") + "), read (" + (lang === "zh" ? "pinyin with tone marks" : lang === "ja" ? "hiragana reading" : "empty string") + "), kor (pronunciation in Korean Hangul letters), meaning (Korean), example (one short natural example sentence in " + info.langName + "), exampleKo (Korean translation of the example).",
+        korVisible(lang) ? "" : "Set every kor field to an empty string — this learner is at an advanced level and does not use pronunciation hints.",
         "Return JSON only: {\"theme\":\"오늘의 주제(한국어, 짧게)\",\"items\":[{\"word\":\"\",\"read\":\"\",\"kor\":\"\",\"meaning\":\"\",\"example\":\"\",\"exampleKo\":\"\"}]}"
       ].filter(Boolean).join("\n");
       // 빠르고 가벼운 lite 모델 우선
@@ -4024,6 +5178,15 @@
       renderProvider(getProvider());
       renderSwatches();
       renderDiag();
+      if ($("validShortToggle")) $("validShortToggle").checked = getStore("s365_valid_short", "0") === "1";
+      if ($("validSecDesc")) $("validSecDesc").textContent = validSecTarget() === 60 ? "테스트 모드 · 60초 이상이면 유효 회차로 셉니다." : "10분 이상 대화해야 유효 회차 1회로 셉니다.";
+      if ($("korRulePill")) $("korRulePill").textContent = korVisible() ? "표시" : "숨김";
+      if ($("memRuleDesc")) {
+        var mm = loadMemory(currentLang);
+        $("memRuleDesc").textContent = hasMemory(currentLang)
+          ? ("기억 중 · " + mm.calls + "회 통화 · 최근 주제 " + (mm.recent_topics[0] || "-"))
+          : "이전 통화의 목표·주제·약점을 기억해 다음 통화에 이어갑니다.";
+      }
     }
     window.__setRate = function (v) {
       baseRate = parseFloat(v) || 0.95;
@@ -4218,6 +5381,7 @@
     applyTheme();
     window.__setLang(getStore("s365_lang", "zh"));
     renderLangCards(); renderLevels(); refreshSidebar();
+    renderTopics(); renderProgressUI(); renderMemory(); renderReports();
     setTimeout(function () { try { generateVocab(currentLang, false); } catch (e) {} }, 2500);
     if (inAppBrowser()) setTimeout(function () { toast("앱 내 브라우저에서는 음성인식이 안 될 수 있어요. 크롬/사파리로 열어주세요.", 5000); }, 800);
   })();
