@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Study365" />
-  <meta name="theme-color" id="metaTheme" content="#FF5A26" />
+  <meta name="theme-color" id="metaTheme" content="#0E1B2A" />
   <title>Study 365 · 1:1 AI 전화외국어</title>
 
   <!-- 앱 아이콘 (파비콘 · iOS 홈 화면) -->
@@ -15,17 +15,23 @@
   <link rel="apple-touch-icon" href="icon.png" />
   <style>
     :root {
-      --accent: #FF5A26; --accent-dark: #E04616; --accent-soft: #FFF1EC; --accent-border: #FED7AA;
-      --accent-light: #FDBA74; --accent-rgb: 255, 90, 38;
-      --bg: #F2F3F5; --surface: #FFFFFF; --surface2: #F7F8FA; --text: #111317; --sub: #6B7280; --border: #E6E8EC;
-      --bubble: #FFFFFF; --green: #10B981; --red: #EF4444;
+      /* 민트-에메랄드 · 딥 슬레이트 (구 오렌지 팔레트 대체) */
+      --accent: #12B886; --accent-dark: #0B8F6D; --accent-soft: #E9F9F3; --accent-border: #B9E8D7;
+      --accent-light: #7EE0C2; --accent-rgb: 18, 184, 134;
+      --bg: #F4F8F8; --surface: #FFFFFF; --surface2: #F1F6F6; --text: #0F1B2D; --sub: #5F7183; --border: #E2EAEC;
+      --bubble: #FFFFFF; --green: #12B886; --red: #EF4444;
       --warn-bg: #FFFBEB; --warn-border: #FDE68A; --warn-text: #92400E;
+      --slate-900: #0B1522; --slate-800: #0E1B2A; --slate-700: #1B2C3D;
+      --sb-w: 264px;
+      --shadow: 0 1px 2px rgba(15,27,45,.05), 0 8px 24px -18px rgba(15,27,45,.25);
       --tabbar-h: 62px;
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
     [data-mode="dark"] {
-      --bg: #0B0C0F; --surface: #15171C; --surface2: #1C1F25; --text: #F3F4F6; --sub: #9CA3AF; --border: #2A2E36;
-      --bubble: #1F2229; --warn-bg: #2A2412; --warn-border: #5C4A1A; --warn-text: #FCD34D;
+      --bg: #070C12; --surface: #0F1822; --surface2: #14202B; --text: #E9F1F4; --sub: #90A4B2; --border: #1E2E3A;
+      --bubble: #14202B; --warn-bg: #2A2412; --warn-border: #5C4A1A; --warn-text: #FCD34D;
+      --accent-soft: #0E2A26; --accent-border: #1E5648; --accent-light: #7EE0C2; --accent-dark: #6EE7C0;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "PingFang SC", "Hiragino Kaku Gothic ProN", sans-serif; }
@@ -68,7 +74,7 @@
     .version-banner {
       display: none; align-items: center; gap: 8px; flex: 0 0 auto;
       padding: calc(7px + env(safe-area-inset-top)) 12px 7px;
-      background: linear-gradient(100deg, var(--accent) 0%, #FF8A3D 100%);
+      background: linear-gradient(100deg, #12B886 0%, #0E8FA8 100%);
       color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1.35;
     }
     .version-banner.show { display: flex; }
@@ -383,32 +389,257 @@
       .brand { font-size: 18px; }
       .lang-btn { padding: 6px 6px; font-size: 11.5px; }
     }
+    /* =========================================================================
+       🌿 민트 리뉴얼 — B2B SaaS 레이아웃 (좌측 사이드바 · 넓은 작업 영역)
+    ========================================================================= */
+    body { display: block; background: var(--bg); }
+    .app {
+      max-width: none; width: auto; height: 100dvh; margin-left: var(--sb-w);
+      background: var(--bg); box-shadow: none; overflow: hidden;
+      transition: margin-left .22s ease;
+    }
+
+    /* ---------- 좌측 사이드바 (데스크톱 고정 · 모바일 드로어) ---------- */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; width: var(--sb-w);
+      display: flex; flex-direction: column; padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, var(--slate-800) 0%, var(--slate-900) 100%);
+      color: #E7EFF3; border-right: 1px solid rgba(255,255,255,.07);
+      box-shadow: 0 20px 40px -30px rgba(6,15,24,.6);
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      transition: transform .24s ease, width .2s ease;
+    }
+    .sb-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; }
+    .sb-logo { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; background: #fff; object-fit: contain; }
+    .sb-brand-text b { display: block; font-size: 15px; font-weight: 900; letter-spacing: -.3px; color: #fff; }
+    .sb-brand-text span { display: block; font-size: 10.5px; color: #7E9BA6; font-weight: 700; margin-top: 2px; }
+    .sb-section { font-size: 9.5px; font-weight: 900; letter-spacing: .1em; color: #5C7A88; padding: 14px 10px 6px; text-transform: uppercase; }
+    .sb-nav { display: flex; flex-direction: column; gap: 2px; }
+    .sb-nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px;
+      border: none; border-radius: 11px; background: transparent; color: #A9C0C8;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: background .15s, color .15s;
+    }
+    .sb-nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .sb-nav-item.is-active { background: rgba(18,184,134,.15); color: #7DF0C6; box-shadow: inset 0 0 0 1px rgba(18,184,134,.34); }
+    .sb-nav-item.sb-sub { margin-left: 12px; width: calc(100% - 12px); padding: 8px 10px; font-size: 12.5px; }
+    .sb-ico { width: 20px; text-align: center; flex-shrink: 0; font-size: 15px; line-height: 1; }
+    .sb-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; }
+    .sb-level {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 12px; cursor: pointer;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); color: #E7EFF3; text-align: left;
+    }
+    .sb-level:hover { background: rgba(255,255,255,.09); }
+    .sb-level b { display: block; font-size: 12.5px; font-weight: 800; }
+    .sb-level i { display: block; font-style: normal; font-size: 11px; font-weight: 800; color: #7DF0C6; margin-top: 1px; }
+    .sb-ver { font-size: 10.5px; font-weight: 700; color: #5C7A88; padding-left: 10px; }
+    .sb-count {
+      margin-left: auto; display: none; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent); color: #04241C; font-size: 10px; font-weight: 900;
+    }
+    .sb-count.show { display: inline-flex; }
+    .sb-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 55; background: rgba(6,15,24,.5);
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    }
+    body.drawer-open .sb-backdrop { display: block; }
+
+    @media (min-width: 901px) {
+      body.sb-collapsed .sidebar { width: 76px; }
+      body.sb-collapsed .app { margin-left: 76px; }
+      body.sb-collapsed .sb-text, body.sb-collapsed .sb-brand-text, body.sb-collapsed .sb-section { display: none; }
+      body.sb-collapsed .sb-brand { justify-content: center; padding: 6px 0 16px; }
+      body.sb-collapsed .sb-nav-item { justify-content: center; padding: 11px 0; }
+      body.sb-collapsed .sb-nav-item.sb-sub { margin-left: 0; width: 100%; }
+      body.sb-collapsed .sb-level { justify-content: center; padding: 10px 0; }
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 270px; max-width: 84vw; transform: translateX(-102%);
+        padding-top: calc(14px + env(safe-area-inset-top));
+        box-shadow: 0 24px 50px rgba(4,12,20,.45);
+      }
+      body.drawer-open .sidebar { transform: translateX(0); }
+      .app { margin-left: 0; }
+    }
+
+    /* ---------- 상단 헤더 ---------- */
+    .topbar {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+      padding: calc(9px + env(safe-area-inset-top)) 16px 9px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    body.show-version-banner .topbar { padding-top: 9px; }
+    .icon-btn {
+      width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; cursor: pointer; padding: 0;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center;
+      transition: background .15s, transform .12s;
+    }
+    .icon-btn:active { transform: scale(.94); background: var(--accent-soft); }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16.5px; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
+    .brand-ico { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; object-fit: contain; }
+    .brand b { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand em { font-style: normal; color: var(--accent-dark); }
+    .refresh-app { width: 36px; height: 36px; font-size: 15px; }
+
+    /* ---------- 작업 영역 ---------- */
+    .page { width: 100%; max-width: 980px; margin: 0 auto; padding: 20px 18px calc(26px + var(--tabbar-h) + var(--safe-b)); gap: 14px; }
+    .page-title { font-size: 22px; letter-spacing: -.5px; }
+    .page-sub { font-size: 12.5px; line-height: 1.55; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .caller-row, .level-bar { max-width: 900px; margin-left: auto; margin-right: auto; }
+    .chat { width: 100%; max-width: 900px; margin: 0 auto; }
+    .type-row { width: 100%; max-width: 900px; margin: 0 auto; }
+
+    /* ---------- 카드 · 패널 ---------- */
+    .panel { border-radius: 16px; box-shadow: var(--shadow); }
+    [data-mode="dark"] .panel, [data-mode="dark"] .stat, [data-mode="dark"] .lang-card, [data-mode="dark"] .level-card { box-shadow: none; }
+    .panel-title { color: var(--text); font-size: 13.5px; }
+    .panel-title > span:first-child { font-weight: 800; }
+    .panel.soft { background: var(--accent-soft); border-color: var(--accent-border); }
+    .stat, .lang-card, .level-card, .rcard, .vitem { box-shadow: var(--shadow); }
+    .pill { font-size: 10.5px; font-weight: 900; color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+    [data-mode="dark"] .pill { color: var(--accent-light); }
+
+    /* ---------- 레벨 · 커리큘럼 ---------- */
+    .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 620px) { .lang-grid { grid-template-columns: 1fr; } }
+    .lang-card {
+      display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .lang-card:hover { border-color: var(--accent-border); }
+    .lang-card.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12); }
+    .lang-flag { font-size: 22px; line-height: 1.1; }
+    .lang-name { font-size: 14.5px; font-weight: 900; color: var(--text); }
+    .lang-coach { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+    .lang-badge { margin-top: 7px; align-self: flex-start; font-size: 10.5px; font-weight: 900; color: var(--accent-dark); background: var(--surface); border: 1px solid var(--accent-border); border-radius: 999px; padding: 2px 8px; }
+    [data-mode="dark"] .lang-badge { color: var(--accent-light); background: transparent; }
+    .level-list { display: flex; flex-direction: column; gap: 8px; }
+    .level-card {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 13px 14px; cursor: pointer; text-align: left;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      transition: border-color .15s, background .15s;
+    }
+    .level-card:hover { border-color: var(--accent-border); }
+    .level-card.is-active { border-color: var(--accent); background: var(--accent-soft); }
+    .level-num {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 11px; font-size: 14px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2); border: 1px solid var(--border); color: var(--sub);
+    }
+    .level-card.is-active .level-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .level-main { flex: 1; min-width: 0; }
+    .level-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .level-ko { font-size: 14.5px; font-weight: 900; color: var(--text); }
+    .level-en { font-size: 10px; font-weight: 900; letter-spacing: .06em; color: var(--sub); background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; }
+    .level-card.is-active .level-en { color: var(--accent-dark); background: var(--surface); border-color: var(--accent-border); }
+    [data-mode="dark"] .level-card.is-active .level-en { color: var(--accent-light); background: transparent; }
+    .level-desc { font-size: 12.5px; line-height: 1.5; color: var(--sub); margin-top: 4px; }
+    .level-pick { align-self: center; flex-shrink: 0; font-size: 11px; font-weight: 900; color: var(--accent-dark); }
+    [data-mode="dark"] .level-pick { color: var(--accent-light); }
+    .topic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .topic-chip { border: 1px solid var(--border); background: var(--surface2); color: var(--sub); font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+    .topic-chip.on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-dark); }
+    [data-mode="dark"] .topic-chip.on { color: var(--accent-light); }
+    .level-go { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .level-go .btn { flex: 0 0 auto; padding: 11px 16px; white-space: nowrap; }
+    .level-go b { font-size: 14px; font-weight: 900; }
+    .level-go div { min-width: 0; }
+
+    /* 통화 화면 레벨 바 */
+    .level-bar { display: flex; align-items: center; gap: 6px; }
+    .level-bar .stage-select { flex: 1; min-width: 0; }
+    .level-more {
+      flex-shrink: 0; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-dark);
+      font-size: 11px; font-weight: 800; border-radius: 10px; padding: 9px 10px; cursor: pointer; white-space: nowrap;
+    }
+    [data-mode="dark"] .level-more { color: var(--accent-light); }
+
+    /* ---------- 반응형 ---------- */
+    @media (min-width: 901px) {
+      :root { --tabbar-h: 0px; }
+      .tabbar { display: none; }
+      .page { padding-bottom: 34px; }
+    }
+    @media (max-width: 900px) {
+      .topbar { padding-left: 12px; padding-right: 12px; }
+      .brand { font-size: 15.5px; }
+      .page-title { font-size: 20px; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- 새 버전 안내 배너 (버전이 바뀌면 한 번만 보이고, 확인을 누르면 다시 뜨지 않습니다) -->
-    <div class="version-banner" id="versionBanner" role="status" aria-live="polite">
+  <div class="sb-backdrop" id="sbBackdrop" aria-hidden="true" onclick="window.__closeDrawer()"></div>
+
+  <aside class="sidebar" id="appSidebar" aria-label="주 메뉴">
+    <div class="sb-brand">
+      <img class="sb-logo" src="icon.png" alt="Study 365" />
+      <div class="sb-brand-text">
+        <b>Study 365</b>
+        <span>1:1 AI 전화외국어</span>
+      </div>
+    </div>
+
+    <div class="sb-section">학습</div>
+    <nav class="sb-nav">
+      <button type="button" class="sb-nav-item is-active" id="nav-call" onclick="window.__tab('call')">
+        <span class="sb-ico">🎙️</span><span class="sb-text">1:1 회화 코칭</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="nav-levels" onclick="window.__tab('levels')">
+        <span class="sb-ico">📚</span><span class="sb-text">레벨 · 커리큘럼</span>
+      </button>
+      <button type="button" class="sb-nav-item" id="nav-review" onclick="window.__tab('review')">
+        <span class="sb-ico">📊</span><span class="sb-text">학습 리포트</span>
+        <span class="sb-count" id="reviewBadgeSide"></span>
+      </button>
+      <button type="button" class="sb-nav-item sb-sub" id="nav-vocab" onclick="window.__tab('vocab')">
+        <span class="sb-ico">📖</span><span class="sb-text">단어장</span>
+      </button>
+    </nav>
+
+    <div class="sb-section">앱</div>
+    <nav class="sb-nav">
+      <button type="button" class="sb-nav-item" id="nav-settings" onclick="window.__tab('settings')">
+        <span class="sb-ico">🛠️</span><span class="sb-text">앱 설정</span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <button type="button" class="sb-level" id="sbLevelChip" onclick="window.__tab('levels')" title="레벨 바꾸기">
+        <span class="sb-ico" id="sbLevelFlag">🇨🇳</span>
+        <span class="sb-text" style="min-width:0;">
+          <b id="sbLevelLang">중국어</b>
+          <i id="sbLevelName">중급</i>
+        </span>
+      </button>
+      <div class="sb-ver sb-text" id="sbVersion">v5</div>
+    </div>
+  </aside>
+
+  <div class="app" id="appMain">
+<div class="version-banner" id="versionBanner" role="status" aria-live="polite">
       <span class="vb-badge">새 버전</span>
       <span class="vb-text"><b id="vbVersion"></b> · <span id="vbNote"></span></span>
       <button type="button" class="vb-more" id="btnViewChangelog" onclick="window.__openChangelog()">이력 보기</button>
       <button type="button" class="vb-close" id="btnDismissVersion" onclick="window.__dismissVersionBanner()">확인</button>
     </div>
 
-    <header class="topbar">
-      <div class="brand">Study<span>365</span></div>
-      <div class="topbar-tools">
-        <div class="lang-seg">
-          <button type="button" class="lang-btn active" id="tab-zh" onclick="window.__setLang('zh')">🇨🇳 중국어</button>
-          <button type="button" class="lang-btn" id="tab-en" onclick="window.__setLang('en')">🇺🇸 영어</button>
-          <button type="button" class="lang-btn" id="tab-ja" onclick="window.__setLang('ja')">🇯🇵 일본어</button>
-        </div>
-        <button type="button" class="refresh-app" id="btnReloadApp" onclick="window.__reloadApp()" title="앱 새로고침 (학습 기록·설정은 그대로 유지됩니다)" aria-label="새로고침">🔄</button>
+        <header class="topbar">
+      <button type="button" class="icon-btn" id="btnDrawer" onclick="window.__toggleNav()" aria-label="메뉴 열기">☰</button>
+      <div class="brand">
+        <img class="brand-ico" src="icon.png" alt="" />
+        <b>Study<em>365</em></b>
       </div>
+      <button type="button" class="refresh-app" id="btnReloadApp" onclick="window.__reloadApp()" title="앱 새로고침 (학습 기록·설정은 그대로 유지됩니다)" aria-label="새로고침">🔄</button>
     </header>
 
     <div class="views">
-      <!-- 📞 통화 -->
+<!-- 📞 통화 -->
       <section class="view active" id="view-call">
         <div class="caller">
           <div class="caller-row">
@@ -425,7 +656,10 @@
               </div>
             </div>
           </div>
-          <select class="stage-select" id="stageSelect"></select>
+          <div class="level-bar">
+            <select class="stage-select" id="stageSelect" aria-label="회화 레벨"></select>
+            <button type="button" class="level-more" onclick="window.__tab('levels')">레벨 안내</button>
+          </div>
         </div>
 
         <div class="chat scroll" id="chatList"></div>
@@ -454,10 +688,43 @@
         </div>
       </section>
 
-      <!-- 📈 기록·복습 -->
+            <!-- 📚 레벨 · 커리큘럼 -->
+      <section class="view scroll" id="view-levels">
+        <div class="page">
+          <div class="page-head">
+            <div style="min-width:0;">
+              <div class="page-title">레벨 · 커리큘럼</div>
+              <div class="page-sub">언어를 고르고 지금 실력에 맞는 단계를 정하세요. 고른 단계는 코치의 말투·속도·난이도에 그대로 반영됩니다.</div>
+            </div>
+            <span class="pill" id="levelsSaved">자동 저장</span>
+          </div>
+
+          <div class="lang-grid" id="langCards"></div>
+
+          <div class="panel">
+            <div class="panel-title"><span>📶 단계 선택</span><span class="pill" id="levelsLangLabel"></span></div>
+            <div class="level-list" id="levelList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>🗒️ 오늘의 주제</span><span id="topicCur" style="font-size:11.5px; color:var(--sub); font-weight:700;"></span></div>
+            <div class="topic-chips" id="topicChips"></div>
+          </div>
+
+          <div class="panel soft level-go">
+            <div>
+              <b id="levelSummaryTitle"></b>
+              <div class="page-sub" id="levelSummaryDesc" style="margin-top:4px;"></div>
+            </div>
+            <button type="button" class="btn" onclick="window.__startFromLevels()">이 레벨로 코칭 시작</button>
+          </div>
+        </div>
+      </section>
+
+<!-- 📈 기록·복습 -->
       <section class="view scroll" id="view-review">
         <div class="page">
-          <div class="page-title">기록 · 복습</div>
+          <div class="page-title">학습 리포트</div>
           <div class="page-sub" id="reviewSub"></div>
           <div class="stats">
             <div class="stat"><div class="v" id="stToday">0<small>분</small></div><div class="l">오늘 학습</div></div>
@@ -501,7 +768,7 @@
       <!-- ⚙️ 설정 -->
       <section class="view scroll" id="view-settings">
         <div class="page">
-          <div class="page-title">설정 <span id="appVersionLabel" style="font-size:12px; color:var(--sub); font-weight:700;">버전 1120-1</span></div>
+          <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v5</span></div>
 
       <div class="panel soft">
         <div class="panel-title" style="margin-bottom:6px;">📋 업데이트 이력
@@ -584,10 +851,10 @@
     </div>
 
     <nav class="tabbar">
-      <button type="button" class="tab active" id="tabbtn-call" onclick="window.__tab('call')"><span class="ti">📞</span>통화</button>
-      <button type="button" class="tab" id="tabbtn-review" onclick="window.__tab('review')"><span class="ti">📈</span>기록·복습<span class="badge" id="reviewBadge"></span></button>
-      <button type="button" class="tab" id="tabbtn-vocab" onclick="window.__tab('vocab')"><span class="ti">📖</span>단어장</button>
-      <button type="button" class="tab" id="tabbtn-settings" onclick="window.__tab('settings')"><span class="ti">⚙️</span>설정</button>
+      <button type="button" class="tab active" id="tabbtn-call" onclick="window.__tab('call')"><span class="ti">🎙️</span>코칭</button>
+      <button type="button" class="tab" id="tabbtn-levels" onclick="window.__tab('levels')"><span class="ti">📚</span>레벨</button>
+      <button type="button" class="tab" id="tabbtn-review" onclick="window.__tab('review')"><span class="ti">📊</span>리포트<span class="badge" id="reviewBadge"></span></button>
+      <button type="button" class="tab" id="tabbtn-settings" onclick="window.__tab('settings')"><span class="ti">🛠️</span>설정</button>
     </nav>
   </div>
 
@@ -631,70 +898,40 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "2026.11.30-v4";
-    var APP_RELEASE_NOTE = "설정·이력 창에 '💡 개선 의견 보내기' 버튼 연결";
+    var APP_VERSION = "v5";
+    var APP_RELEASE_NOTE = "민트 리뉴얼 · 좌측 메뉴 · 언어별 5단계 레벨";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
-    // 버전별 업데이트 이력 — 앱 안 '📋 업데이트 이력'에서 그대로 보여 줍니다.
+    // 버전별 업데이트 이력 — 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
       {
-        version: "2026.11.30-v4",
-        date: "2026-11-30",
-        title: "설정·이력 창에 '💡 개선 의견 보내기' 버튼 연결",
+        version: "v5",
+        title: "민트 리뉴얼 · 좌측 메뉴 · 5단계 레벨",
         items: [
-          "설정 화면에 '💡 개선 의견 보내기' 카드를 넣었습니다. 구글 설문지가 새 창에서 열립니다.",
-          "'📋 업데이트 이력' 창 아래에도 같은 버튼을 두어, 이력을 보다가 바로 의견을 남길 수 있습니다."
+          "오렌지 화면을 민트·딥슬레이트로 정리하고, 왼쪽 메뉴로 코칭·레벨·리포트·설정을 나눴습니다.",
+          "언어마다 기초·초급·중급·고급·원어민 5단계를 고르면 그 단계대로 코치가 말합니다."
         ]
       },
       {
-        version: "2026.11.30-v3",
-        date: "2026-11-30",
+        version: "v4",
+        title: "개선 의견 보내기",
+        items: ["설정과 업데이트 이력에서 바로 의견을 보낼 수 있습니다."]
+      },
+      {
+        version: "v3",
         title: "업데이트 이력 보관",
-        items: [
-          "새 버전 배너에 '이력 보기' 버튼을 붙였습니다. 확인을 눌러 닫아도 언제든 다시 열 수 있습니다.",
-          "설정 화면 버전 옆에 '📋 업데이트 이력' 카드를 넣었습니다.",
-          "지난 변경 내용을 앱 안에 그대로 남겨 둡니다."
-        ]
+        items: ["새 버전 배너와 설정에서 지난 변경 내용을 언제든 다시 봅니다."]
       },
       {
-        version: "2026.11.30-v2",
-        date: "2026-11-30",
-        title: "상단 새로고침 · 모바일 입력창 확대 방지 · 새 버전 안내",
-        items: [
-          "헤더 오른쪽에 🔄 새로고침 버튼을 붙였습니다. 학습 기록과 설정은 그대로 남습니다.",
-          "아이폰 입력창을 16px로 고정해 누를 때 화면이 확대되지 않습니다.",
-          "새 앱 아이콘(홈 화면·파비콘)을 넣었습니다.",
-          "새 버전이 나오면 맨 위에 한 줄로 알려 주고, 확인을 누르면 다음 버전까지 뜨지 않습니다."
-        ]
+        version: "v2",
+        title: "새로고침 · 새 버전 안내",
+        items: ["상단 새로고침, 아이폰 입력창 확대 방지, 새 버전 한 줄 안내를 넣었습니다."]
       },
       {
-        version: "2026.11.20",
-        date: "2026-11-20",
-        title: "코치가 물을 때 바로 쓸 표현을 보여 줌",
-        items: [
-          "코치가 질문하는 순간 답변 팁·핵심 표현·예시 답변이 함께 떠서 막히지 않고 이어서 말합니다."
-        ]
-      },
-      {
-        version: "2026.11.18",
-        date: "2026-11-18",
-        title: "레벨 맞춤 코치 · 자연스러운 교정",
-        items: [
-          "내 말하기 수준을 보고 반응하는 레벨 맞춤 코치, 대화 중 자연스러운 교정, 답변 예시 제안.",
-          "통화 화면 버튼 정리(통화 전 1개, 통화 중 음소거·종료·입력 3개).",
-          "단어 발음 듣기를 무음 모드에서도, 휴대폰 음성이 안 되면 Gemini 음성으로 자동 전환."
-        ]
-      },
-      {
-        version: "2026.11.17",
-        date: "2026-11-17",
-        title: "Study 365 첫 공개 — 1:1 AI 전화외국어",
-        items: [
-          "중국어·영어·일본어 코치와 자유롭게 통화하고, 말하는 동안 자막이 실시간으로 올라갑니다.",
-          "기록·복습(연속 학습일·7일 그래프·교정 노트), 날짜별 단어장, 테마 색·다크 모드.",
-          "내 Claude/Gemini 키로 브라우저에서 바로 호출 — 서버도 회원가입도 없습니다."
-        ]
+        version: "v1",
+        title: "1:1 AI 전화외국어 공개",
+        items: ["중국어·영어·일본어 코치와 전화처럼 회화 연습을 시작했습니다."]
       }
     ];
 
@@ -806,7 +1043,7 @@
         name: "林老师 · AI 전화중국어", role: "중고급(HSK 5~6) → 원어민 수준 자유대화",
         persona: "林老师 (Teacher Lin), a warm Mandarin teacher from Beijing",
         readingRule: "Hanyu Pinyin with tone marks for the whole target text",
-        levels: ["1단계: 일상 및 최근 근황 자유대화", "2단계: 직장 생활 및 커리어 고민", "3단계: 시사, 트렌드 및 문화 토론", "4단계: 성어·관용어·고급 구어 표현", "5단계: 원어민 수준 심층 협상·토론"],
+        topics: ["일상 및 최근 근황 자유대화", "직장 생활 및 커리어 고민", "시사, 트렌드 및 문화 토론", "성어·관용어·고급 구어 표현", "원어민 수준 심층 협상·토론"],
         hints: [
           "💡 '我觉得……，因为……'(저는 ~라고 생각해요, 왜냐하면~)로 이유까지 붙여 말해 보세요.",
           "💡 '说实话，……'(솔직히 말하면~)로 시작하면 훨씬 자연스러워요.",
@@ -848,7 +1085,7 @@
         name: "Coach Mia · AI 전화영어", role: "원어민 1:1 맞춤형 자유 회화 코칭",
         persona: "Coach Mia, a friendly and encouraging American English coach",
         readingRule: "an empty string \"\"",
-        levels: ["1단계: 일상 루틴 및 최근 근황 자유대화", "2단계: 직장 생활 및 커리어 대화", "3단계: 문화, 영화 및 트렌드 이야기", "4단계: 내 의견 말하기 및 심층 토론", "5단계: 원어민 수준 협상·토론"],
+        topics: ["일상 루틴 및 최근 근황 자유대화", "직장 생활 및 커리어 대화", "문화, 영화 및 트렌드 이야기", "내 의견 말하기 및 심층 토론", "원어민 수준 협상·토론"],
         hints: [
           "💡 'I think ... because ...'로 이유까지 붙여서 길게 말해 보세요.",
           "💡 'To be honest, ...'(솔직히 말하면)로 시작하면 자연스러워요.",
@@ -890,7 +1127,7 @@
         name: "Coach Haruka · AI 전화일본어", role: "원어민 1:1 맞춤형 자연스러운 회화 코칭",
         persona: "Coach Haruka (遥), a friendly Japanese conversation coach from Tokyo",
         readingRule: "the full hiragana reading of the target text",
-        levels: ["1단계: 일상 잡담 및 최근 있었던 일", "2단계: 일·커리어·직장 이야기", "3단계: 취미, 트렌드 및 최근 관심사", "4단계: 내 의견·사회 이슈 이야기", "5단계: 비즈니스 협상·고급 토론"],
+        topics: ["일상 잡담 및 최근 있었던 일", "일·커리어·직장 이야기", "취미, 트렌드 및 최근 관심사", "내 의견·사회 이슈 이야기", "비즈니스 협상·고급 토론"],
         hints: [
           "💡 '〜と思います。なぜなら〜からです。'(~라고 생각해요. 왜냐하면~)로 이유까지 말해 보세요.",
           "💡 '正直に言うと、〜'(솔직히 말하면~)로 시작하면 자연스러워요.",
@@ -928,6 +1165,49 @@
         ]
       }
     };
+    var LANG_FLAG = { zh: "🇨🇳", en: "🇺🇸", ja: "🇯🇵" };
+
+    /* ---------------- 5단계 레벨 (언어 공통) ----------------
+       기초 · 초급 · 중급 · 고급 · 원어민 — 고른 단계의 설명이 코치 프롬프트에 그대로 들어가고,
+       언어마다 따로 저장됩니다(s365_prof_<lang>). */
+    var PROF_LEVELS = [
+      {
+        key: "starter", ko: "기초", en: "STARTER", tag: "천천히 · 기본 표현", rate: 0.78,
+        desc: "아주 천천히, 짧은 한 문장씩. 인사·주문·길 묻기 같은 기본 표현을 한국어 설명과 함께 익힙니다.",
+        prompt: "The learner is at level 1 of 5 (Starter / 기초). Speak slowly and clearly, about 60-70% of natural speed, in short sentences of 8-12 words, one idea per turn. Use only the ~700 most frequent words and the simplest patterns (present tense, basic past, yes/no questions). Ask yes/no or A-or-B questions; when the learner is stuck, say the target phrase slowly once and invite them to repeat it. Give warm encouragement every turn. Never use idioms, slang or long clauses."
+      },
+      {
+        key: "beginner", ko: "초급", en: "BEGINNER", tag: "짧은 일상 문장", rate: 0.86,
+        desc: "짧은 일상 문장으로 대화합니다. 고칠 점은 부드럽게 한 번만 짚고, 쉬운 단어를 골라 씁니다.",
+        prompt: "The learner is at level 2 of 5 (Beginner / 초급). Speak slightly slower than natural in short everyday sentences of 12-20 words. Keep vocabulary high-frequency and avoid idioms. Correct gently and briefly: say the natural version back inside your own reply, then continue; never lecture about grammar. When the learner is stuck, offer a sentence starter they can complete."
+      },
+      {
+        key: "intermediate", ko: "중급", en: "INTERMEDIATE", tag: "자연스러운 대화", rate: 0.94,
+        desc: "직장·일상 대화를 자연스러운 속도로. 뉘앙스와 더 나은 표현을 한 번씩 짚어 줍니다.",
+        prompt: "The learner is at level 3 of 5 (Intermediate / 중급). Speak at a near-natural pace on everyday and workplace topics. Expect full answers: ask why and how, and invite examples. In each turn polish at most one thing in the learner's phrasing (word choice, connector or nuance) by modelling the better version naturally, then keep the conversation moving. Introduce one useful expression per turn without slowing the pace."
+      },
+      {
+        key: "advanced", ko: "고급", en: "ADVANCED", tag: "비즈니스 · 협상", rate: 1.0,
+        desc: "비즈니스 협상·발표·회의. 관용어와 정확한 어조, 격식과 완곡 표현까지 다룹니다.",
+        prompt: "The learner is at level 4 of 5 (Advanced / 고급). Speak at natural speed on business situations: meetings, negotiation, presentations, client calls. Use idioms, collocations and precise register (formal vs. casual), and expect structured multi-sentence answers. Push for nuance, hedging and counter-arguments; challenge weak reasoning politely and ask them to restate more precisely. Correct only when it affects meaning or tone."
+      },
+      {
+        key: "native", ko: "원어민", en: "NATIVE", tag: "원어민 속도 · 뉘앙스", rate: 1.05,
+        desc: "원어민 속도와 속어·문화적 뉘앙스. 손을 잡아 주지 않고 대등하게 토론합니다.",
+        prompt: "The learner is at level 5 of 5 (Native / 원어민). Speak at full natural speed with idioms, slang, humour and cultural references, as with a native colleague. Do not simplify, and do not correct unless the learner asks. Treat the learner as a peer: debate opinions, interrupt naturally, and expect them to keep up."
+      }
+    ];
+    function profIdx(lang) {
+      var n = parseInt(getStore("s365_prof_" + (lang || currentLang), ""), 10);
+      return (n >= 1 && n <= 5) ? n : 3;
+    }
+    function profLevel(lang) { return PROF_LEVELS[profIdx(lang) - 1]; }
+    function profName(lang) { return profLevel(lang).ko; }
+    function topicOf(lang) {
+      var L = LANGS[lang || currentLang];
+      var i = parseInt(getStore("s365_topic_" + (lang || currentLang), ""), 10);
+      return (L && L.topics && i >= 0 && i < L.topics.length) ? L.topics[i] : "";
+    }
 
     /* ---------------- 상태 ---------------- */
     var currentLang = "zh";
@@ -952,15 +1232,20 @@
     function isCJK() { return currentLang === "zh" || currentLang === "ja"; }
 
     /* ---------------- 테마 ---------------- */
-    var PRESETS = ["#FF5A26", "#2F6BFF", "#12A150", "#7C3AED", "#E83E8C", "#0EA5B7"];
-    var themeColor = getStore("s365_theme", "#FF5A26");
+    var PRESETS = ["#12B886", "#0EA5B7", "#2F6BFF", "#7C3AED", "#E83E8C", "#F59E0B"];
+    // 예전 기본값(오렌지)이 저장돼 있으면 새 기본값(민트)으로 옮깁니다. 직접 고른 색은 그대로 둡니다.
+    var themeColor = (function () {
+      var t = getStore("s365_theme", "");
+      if (!t || /^#?ff5a26$/i.test(String(t).trim())) return "#12B886";
+      return t;
+    })();
     var darkMode = getStore("s365_mode", "light") === "dark";
 
     function hexToRgb(h) {
       h = String(h).replace("#", "");
       if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
       var n = parseInt(h, 16);
-      if (isNaN(n)) n = 0xFF5A26;
+      if (isNaN(n)) n = 0x12B886;
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     }
     function rgbToHex(r) {
@@ -975,7 +1260,7 @@
       var surface = darkMode ? "#16181D" : "#FFFFFF";
       root.setAttribute("data-mode", darkMode ? "dark" : "light");
       root.style.setProperty("--accent", themeColor);
-      root.style.setProperty("--accent-dark", mix(themeColor, "#000000", 0.16));
+      root.style.setProperty("--accent-dark", darkMode ? mix(themeColor, "#FFFFFF", 0.34) : mix(themeColor, "#000000", 0.16));
       root.style.setProperty("--accent-soft", mix(themeColor, surface, darkMode ? 0.8 : 0.9));
       root.style.setProperty("--accent-border", mix(themeColor, surface, darkMode ? 0.55 : 0.68));
       root.style.setProperty("--accent-light", mix(themeColor, "#FFFFFF", 0.42));
@@ -1231,6 +1516,8 @@
       var n = getCorr().length, b = $("reviewBadge");
       b.textContent = n > 99 ? "99+" : String(n);
       b.classList.toggle("show", n > 0);
+      var b2 = $("reviewBadgeSide");
+      if (b2) { b2.textContent = n > 99 ? "99+" : String(n); b2.classList.toggle("show", n > 0); }
     }
     window.__clearCorr = function () {
       if (!getCorr().length) return;
@@ -2055,12 +2342,15 @@
 
     function liveSystemPrompt() {
       var info = LANGS[currentLang];
-      var stageEl = $("stageSelect");
-      var stage = stageEl.options[stageEl.selectedIndex] ? stageEl.options[stageEl.selectedIndex].text : "";
       var lv = parseFloat(getStore("s365_level_" + currentLang, "")) || 0;
+      var pv = profLevel(), topic = topicOf();
       return [
-        "You are " + info.persona + ", on a live 1:1 PHONE CALL lesson with a Korean adult learner. Topic for today: " + stage + ".",
-        lv ? "From previous calls, the learner's estimated level is about " + lv.toFixed(1) + " out of 5 (1 = beginner, 5 = near-native). Start around that level." : "You don't know the learner's level yet: in the first 1-2 exchanges, gauge it from how they answer.",
+        "You are " + info.persona + ", on a live 1:1 PHONE CALL lesson with a Korean adult learner.",
+        topic ? "Today's topic, chosen by the learner: " + topic + "." : "No fixed topic today: let the learner's day and work life lead.",
+        "",
+        "LEARNER LEVEL — fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + ").",
+        pv.prompt,
+        lv ? "For reference only: past calls suggest their speaking is around " + lv.toFixed(1) + "/5. Stay inside the fixed level above." : "",
         "",
         "BE RESPONSIVE, NOT ONE-SIDED:",
         "- The learner should talk most of the time. Keep each of your turns to 1-2 short sentences, then stop and let them answer. Never give long monologues or explanations.",
@@ -2077,7 +2367,7 @@
         "- If the learner speaks Korean or gets stuck, give them the " + info.langName + " phrase and invite them to repeat it.",
         "- Never answer for the learner, and never repeat a question you already asked.",
         "",
-        "Speak ONLY in " + info.langName + ", warmly, like a real phone call, a little slower and clearer than normal.",
+        "Speak ONLY in " + info.langName + ", warmly, like a real phone call. Match the pace set by the level instructions above.",
         "Start the call: greet the learner and ask how they have been lately."
       ].join("\n");
     }
@@ -2441,7 +2731,7 @@
         "{\"tip\":\"\",\"keys\":[{\"w\":\"\",\"kor\":\"\",\"ko\":\"\"}],\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"}}",
         "tip: ONE short, practical tip in Korean on how to answer this question (what to say + a useful pattern). Max 40 Korean characters.",
         "keys: 2-3 useful words or phrases in " + info.langName + " for answering (w), with Korean Hangul pronunciation (kor) and Korean meaning (ko).",
-        "suggest: one natural model answer in " + info.langName + " (1-2 short sentences) the learner can say" + (lv ? ", for a level-" + lv.toFixed(1) + "/5 speaker (slightly above)" : ", simple and natural") + ", with kor (Korean Hangul pronunciation) and ko (Korean meaning)."
+        "suggest: one natural model answer in " + info.langName + " (1-2 short sentences) the learner can say for their fixed level " + profIdx() + "/5 (" + profName() + "), just above it" + (lv ? " (their past speaking was estimated " + lv.toFixed(1) + "/5)" : "") + ", with kor (Korean Hangul pronunciation) and ko (Korean meaning)."
       ].join("\n");
       callGemini(key, {
         systemInstruction: { parts: [{ text: sys }] },
@@ -2470,7 +2760,7 @@
       var sys = [
         "You help a Korean learner of " + info.langName + ". Return JSON only:",
         "{\"reading\":\"" + info.readingRule + " of COACH\",\"kor\":\"how COACH sounds in Korean Hangul letters\",\"ko\":\"natural Korean translation of COACH\",\"correction\":null,\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"},\"level\":0}",
-        "suggest: a natural model answer the learner could say next in reply to COACH, in " + info.langName + ", 1-2 sentences, at a level slightly above LEARNER's current level (simple if LEARNER is a beginner). text = the answer, kor = its pronunciation in Korean Hangul letters, ko = Korean meaning. If COACH asked no question, suggest a natural response anyway.",
+        "suggest: a natural model answer the learner could say next in reply to COACH, in " + info.langName + ", 1-2 sentences, pitched just above their fixed level " + profIdx() + "/5 (" + profName() + "). text = the answer, kor = its pronunciation in Korean Hangul letters, ko = Korean meaning. If COACH asked no question, suggest a natural response anyway.",
         "level: estimate LEARNER's speaking level from LEARNER's sentence, 1 (beginner) to 5 (near-native), as a number; 0 if LEARNER is empty or Korean only.",
         "correction: if LEARNER (speech transcript) has a grammar/word-choice mistake or unnatural expression, give {\"original\":LEARNER,\"fixed\":natural " + info.langName + ",\"reason\":short reason in Korean}; if LEARNER spoke Korean, put how to say it in " + info.langName + " in fixed; if natural or empty, null. Ignore small speech-recognition errors."
       ].join("\n");
@@ -2579,7 +2869,9 @@
     function hasApiKey() { return !!providerKey(); }
     var offlineWarned = false;
     function refreshRole() {
-      $("callerRole").textContent = (hasApiKey() ? "🤖 " + PROV[getProvider()].label + " 대화 · " : "📚 오프라인 · ") + LANGS[currentLang].role;
+      var info = LANGS[currentLang];
+      $("callerRole").textContent = (hasApiKey() ? "🤖 " + PROV[getProvider()].label + " 대화 · " : "📚 오프라인 · ") +
+        info.label + " · " + profIdx() + "단계 " + profLevel().ko;
     }
     var KOR_EXAMPLE = {
       zh: "\"你最近忙吗？\" → \"니 쭈이진 망 마?\"",
@@ -2594,15 +2886,15 @@
 
     function buildSystemPrompt() {
       var info = LANGS[currentLang];
-      var stageEl = $("stageSelect");
-      var stage = stageEl.options[stageEl.selectedIndex] ? stageEl.options[stageEl.selectedIndex].text : "1";
+      var pv = profLevel(), topic = topicOf();
       var asked = [];
       var list = chats[currentLang];
       for (var i = 0; i < list.length; i++) if (list[i].sender === "coach") asked.push(list[i].target);
       asked = asked.slice(-12);
       return [
         "You are " + info.persona + ", having a live 1:1 PHONE conversation lesson with a Korean adult learner.",
-        "Lesson level/topic: " + stage + ".",
+        topic ? "Today's topic, chosen by the learner: " + topic + "." : "Today's topic: the learner's everyday and work life — let them lead.",
+        "LEARNER LEVEL — fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + "). " + pv.prompt,
         "RULES:",
         "1. 'target' must be ONLY in " + info.langName + ". Structure: (a) respond DIRECTLY to the content of the learner's LAST message - mention a specific detail they said (a place, person, activity, feeling) so it is obvious you understood; (b) then ask exactly ONE follow-up question that digs deeper into THAT SAME topic (why, how, who with, how it felt, what happened next). Do NOT jump to an unrelated new topic. Only change topic if the learner's answer was very short twice in a row or they ask to change it. Keep it to 2-3 short spoken sentences.",
         "2. If the learner asks YOU a question, answer it briefly first, then continue.",
@@ -2618,6 +2910,11 @@
         "Respond with JSON only: {" + (pendingAudioMsg() ? "\"heard\":\"...\"," : "") + "\"target\":\"...\",\"reading\":\"...\",\"kor\":\"...\",\"ko\":\"...\",\"correction\":null}"
       ].join("\n");
     }
+
+    // (진단용) 지금 고른 언어·레벨·주제로 코치에게 실제 보내는 프롬프트를 확인합니다
+    window.__promptPreview = function () {
+      return { live: liveSystemPrompt(), chat: buildSystemPrompt(), level: profIdx(), levelName: profName(), topic: topicOf() };
+    };
 
     function buildContents() {
       var list = chats[currentLang].slice(-10), contents = [];
@@ -2992,15 +3289,21 @@
       stopCall();
       currentLang = lang;
       setStore("s365_lang", lang);
-      ["zh", "en", "ja"].forEach(function (id) { $("tab-" + id).classList.toggle("active", id === lang); });
       var info = LANGS[lang];
       $("callerAvatar").textContent = info.avatar;
       $("callerName").textContent = info.name;
       refreshRole();
+      // 통화 화면의 레벨 선택 — 언어마다 따로 저장됩니다 (기본 중급)
       var opts = "";
-      for (var j = 0; j < info.levels.length; j++) opts += '<option value="' + (j + 1) + '">' + esc(info.levels[j]) + '</option>';
+      for (var j = 0; j < PROF_LEVELS.length; j++) {
+        opts += '<option value="' + (j + 1) + '">' + (j + 1) + '단계 · ' + esc(PROF_LEVELS[j].ko) + " — " + esc(PROF_LEVELS[j].tag) + '</option>';
+      }
       $("stageSelect").innerHTML = opts;
-      $("stageSelect").value = getStore("s365_stage_" + lang, "1");
+      $("stageSelect").value = String(profIdx(lang));
+      applyLevelRate(profIdx(lang));
+      refreshSidebar();
+      renderLangCards();
+      renderLevels();
 
       chats[lang] = [];
       resetQuestionOrder(lang);
@@ -3013,7 +3316,106 @@
       if (currentTab !== "call") renderTab(currentTab);
     };
 
-    $("stageSelect").addEventListener("change", function () { setStore("s365_stage_" + currentLang, this.value); });
+    // 레벨을 바꾸면 그 단계의 기본 말하기 속도를 함께 맞춥니다 (직접 만진 적이 있으면 그대로).
+    function applyLevelRate(n) {
+      var pv = PROF_LEVELS[n - 1];
+      if (!pv) return;
+      if (getStore("s365_rate_user", "0") === "1") return;
+      baseRate = pv.rate;
+      setStore("s365_rate", String(baseRate));
+      if ($("rateRange")) $("rateRange").value = baseRate;
+      if ($("rateLabel")) $("rateLabel").textContent = "×" + baseRate.toFixed(2);
+    }
+
+    /* ---------------- 좌측 메뉴 · 레벨 화면 ---------------- */
+    function refreshSidebar() {
+      if ($("sbLevelFlag")) $("sbLevelFlag").textContent = LANG_FLAG[currentLang] || "🌐";
+      if ($("sbLevelLang")) $("sbLevelLang").textContent = LANGS[currentLang].label;
+      if ($("sbLevelName")) $("sbLevelName").textContent = profIdx() + "단계 · " + profName();
+      if ($("sbVersion")) $("sbVersion").textContent = APP_VERSION;
+    }
+    function renderLangCards() {
+      var box = $("langCards");
+      if (!box) return;
+      var html = "";
+      ["zh", "en", "ja"].forEach(function (k) {
+        var info = LANGS[k], on = k === currentLang;
+        html += '<button type="button" class="lang-card' + (on ? " is-active" : "") + '" onclick="window.__setLang(\'' + k + '\')">' +
+          '<span class="lang-flag">' + esc(LANG_FLAG[k]) + '</span>' +
+          '<span class="lang-name">' + esc(info.label) + '</span>' +
+          '<span class="lang-coach">' + esc(info.name) + '</span>' +
+          '<span class="lang-badge">' + profIdx(k) + '단계 · ' + profName(k) + '</span>' +
+          '</button>';
+      });
+      box.innerHTML = html;
+    }
+    function renderLevels() {
+      var box = $("levelList");
+      if (!box) return;
+      var now = profIdx();
+      if ($("levelsLangLabel")) $("levelsLangLabel").textContent = LANGS[currentLang].label + " · " + now + "/5";
+      box.innerHTML = PROF_LEVELS.map(function (p, i) {
+        var on = (i + 1) === now;
+        return '<button type="button" class="level-card' + (on ? " is-active" : "") + '" onclick="window.__setProf(' + (i + 1) + ')">' +
+          '<span class="level-num">' + (i + 1) + '</span>' +
+          '<span class="level-main">' +
+            '<span class="level-top"><span class="level-ko">' + esc(p.ko) + '</span>' +
+            '<span class="level-en">' + esc(p.en) + '</span>' +
+            (on ? '<span class="pill">지금 단계</span>' : '') + '</span>' +
+            '<span class="level-desc">' + esc(p.desc) + '</span>' +
+          '</span>' +
+          (on ? '' : '<span class="level-pick">선택 ›</span>') +
+          '</button>';
+      }).join("");
+
+      // 오늘의 주제 칩 (자유 대화 + 언어별 주제 5개)
+      var topics = LANGS[currentLang].topics || [];
+      var cur = getStore("s365_topic_" + currentLang, "");
+      var chips = '<button type="button" class="topic-chip' + (cur === "" ? ' on' : '') + '" onclick="window.__setTopicIdx(-1)">🎲 자유 대화</button>';
+      topics.forEach(function (t, i) {
+        chips += '<button type="button" class="topic-chip' + (cur === String(i) ? ' on' : '') + '" onclick="window.__setTopicIdx(' + i + ')">' + esc(t.replace(/^\d단계:\s*/, "")) + '</button>';
+      });
+      if ($("topicChips")) $("topicChips").innerHTML = chips;
+
+      var topic = topicOf();
+      if ($("topicCur")) $("topicCur").textContent = topic ? topic.replace(/^\d단계:\s*/, "") : "자유 대화";
+      if ($("levelSummaryTitle")) $("levelSummaryTitle").textContent = now + "단계 · " + profName() + "로 연습합니다 (" + LANGS[currentLang].label + ")";
+      if ($("levelSummaryDesc")) $("levelSummaryDesc").textContent = "코치 속도 ×" + (baseRate).toFixed(2) + " · 주제 " + (topic ? topic.replace(/^\d단계:\s*/, "") : "자유 대화");
+    }
+    window.__setProf = function (n) {
+      n = parseInt(n, 10);
+      if (!(n >= 1 && n <= 5)) return;
+      setStore("s365_prof_" + currentLang, String(n));
+      applyLevelRate(n);
+      if ($("stageSelect")) $("stageSelect").value = String(n);
+      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels();
+      toast("📚 " + LANGS[currentLang].label + " " + n + "단계 · " + PROF_LEVELS[n - 1].ko + "로 설정했어요", 2000);
+    };
+    window.__setTopicIdx = function (i) {
+      i = parseInt(i, 10);
+      setStore("s365_topic_" + currentLang, (isNaN(i) || i < 0) ? "" : String(i));
+      renderLevels();
+    };
+    window.__startFromLevels = function () { window.__tab("call"); };
+
+    window.__toggleNav = function () {
+      var wide = window.matchMedia && window.matchMedia("(min-width: 901px)").matches;
+      if (wide) {
+        var on = document.body.classList.toggle("sb-collapsed");
+        setStore("s365_sb_collapsed", on ? "1" : "0");
+      } else {
+        document.body.classList.toggle("drawer-open");
+      }
+    };
+    window.__closeDrawer = function () { document.body.classList.remove("drawer-open"); };
+
+    $("stageSelect").addEventListener("change", function () {
+      var n = parseInt(this.value, 10) || 3;
+      setStore("s365_prof_" + currentLang, String(n));
+      applyLevelRate(n);
+      refreshRole(); refreshSidebar(); renderLangCards(); renderLevels();
+      toast("📚 " + PROF_LEVELS[n - 1].ko + " 단계로 바꿨어요 · 다음 말부터 그 난이도로 대화합니다", 2200);
+    });
 
     window.__replay = function () { window.__replayAt(lastCoachIndex()); };
     window.__replayAt = function (i) {
@@ -3100,14 +3502,28 @@
       if (name === "review") renderReview();
       else if (name === "vocab") renderVocab();
       else if (name === "settings") renderSettings();
+      else if (name === "levels") { renderLangCards(); renderLevels(); }
       else if (name === "call") scrollChat();
     }
+    var NAV_IDS = { call: "nav-call", levels: "nav-levels", review: "nav-review", vocab: "nav-vocab", settings: "nav-settings" };
+    var TABBAR_IDS = { call: "tabbtn-call", levels: "tabbtn-levels", review: "tabbtn-review", settings: "tabbtn-settings" };
     window.__tab = function (name) {
+      if (!NAV_IDS[name]) name = "call";
       currentTab = name;
-      ["call", "review", "vocab", "settings"].forEach(function (n) {
-        $("view-" + n).classList.toggle("active", n === name);
-        $("tabbtn-" + n).classList.toggle("active", n === name);
+      ["call", "levels", "review", "vocab", "settings"].forEach(function (n) {
+        var v = $("view-" + n);
+        if (v) v.classList.toggle("active", n === name);
       });
+      // 사이드바: 단어장은 '학습 리포트' 아래 묶여 있어 부모도 켜 둡니다
+      Object.keys(NAV_IDS).forEach(function (k) {
+        var b = $(NAV_IDS[k]);
+        if (b) b.classList.toggle("is-active", k === name || (k === "review" && name === "vocab"));
+      });
+      Object.keys(TABBAR_IDS).forEach(function (k) {
+        var b = $(TABBAR_IDS[k]);
+        if (b) b.classList.toggle("active", k === name || (k === "review" && name === "vocab"));
+      });
+      window.__closeDrawer();
       renderTab(name);
     };
     window.__closeModal = function () {};
@@ -3141,7 +3557,7 @@
       $("stStreak").innerHTML = streakDays(s) + "<small>일</small>";
       $("stTurns").innerHTML = (today.turns || 0) + "<small>회</small>";
       var lvShow = parseFloat(getStore("s365_level_" + currentLang, "")) || 0;
-      $("reviewSub").textContent = LANGS[currentLang].label + (lvShow ? " · AI가 본 내 말하기 레벨 " + lvShow.toFixed(1) + " / 5" : "") + " · 학습 시간은 세 언어 합계예요";
+      $("reviewSub").textContent = LANGS[currentLang].label + " · " + profIdx() + "단계 " + profName() + (lvShow ? " (AI 추정 " + lvShow.toFixed(1) + "/5)" : "") + " · 학습 시간은 세 언어 합계예요";
 
       var days = [], max = 1, total = 0, names = ["일", "월", "화", "수", "목", "금", "토"];
       for (var i = 6; i >= 0; i--) {
@@ -3193,8 +3609,7 @@
     }
     function openClass(mins, secs, ended) {
       var info = LANGS[currentLang];
-      var stageEl = $("stageSelect");
-      var stageName = stageEl.options[stageEl.selectedIndex] ? stageEl.options[stageEl.selectedIndex].text : "";
+      var stageName = profIdx() + "단계 · " + profName() + (topicOf() ? " · " + topicOf().replace(/^\d단계:\s*/, "") : "");
       var turns = userTurnCount();
       var mm = pad2(mins), ss = pad2(secs);
       $("lessonStatsText").innerHTML =
@@ -3257,14 +3672,13 @@
       vocabView.loading = true;
       if (currentTab === "vocab") renderVocab();
       var info = LANGS[lang];
-      var stageEl = $("stageSelect");
-      var stage = (lang === currentLang && stageEl.options[stageEl.selectedIndex]) ? stageEl.options[stageEl.selectedIndex].text : info.levels[0];
+      var stage = profIdx(lang) + "단계 " + profName(lang) + (topicOf(lang) ? " · " + topicOf(lang) : "");
       var corr = [];
       try { corr = (JSON.parse(getStore("steady_corr_" + lang, "[]")) || []).slice(0, 5).map(function (c) { return c.fixed; }); } catch (e) {}
       var avoid = recentVocabWords(lang);
       var sys = [
         "You create today's vocabulary list for a Korean adult learner of " + info.langName + ". Level/topic: " + stage + ".",
-        "Pick 10 useful words or short expressions for real conversation at this level (mix of words, collocations, set phrases). Vary topics day to day.",
+        "Pick 10 items that fit a level " + profIdx(lang) + "/5 (" + profName(lang) + ") learner: " + ["very basic survival words and set phrases", "everyday high-frequency words and short phrases", "natural workplace and daily expressions, with collocations", "business, negotiation and presentation vocabulary, idioms included", "idiomatic, nuanced native usage"][profIdx(lang) - 1] + ". Vary topics day to day.",
         avoid.length ? "Do NOT include any of these already-studied items: " + JSON.stringify(avoid) : "",
         corr.length ? "Include 1-2 items related to these expressions the learner recently needed: " + JSON.stringify(corr) : "",
         "For each item give: word (in " + info.langName + (lang === "zh" ? ", simplified Chinese" : "") + "), read (" + (lang === "zh" ? "pinyin with tone marks" : lang === "ja" ? "hiragana reading" : "empty string") + "), kor (pronunciation in Korean Hangul letters), meaning (Korean), example (one short natural example sentence in " + info.langName + "), exampleKo (Korean translation of the example).",
@@ -3614,15 +4028,16 @@
     window.__setRate = function (v) {
       baseRate = parseFloat(v) || 0.95;
       setStore("s365_rate", String(baseRate));
+      setStore("s365_rate_user", "1");   // 직접 만졌으니 레벨을 바꿔도 이 속도를 지킵니다
       $("rateLabel").textContent = "×" + baseRate.toFixed(2);
     };
     window.__copyDiag = function () {
       var lines = [
-        "[Study365 진단] 버전 1120-1 · " + new Date().toLocaleString("ko-KR"),
+        "[Study365 진단] 버전 " + APP_VERSION + " · " + new Date().toLocaleString("ko-KR"),
         "UA: " + navigator.userAgent,
         "iOS:" + isIOS + " 언어:" + currentLang + " AI:" + getProvider() + (hasApiKey() ? "(키 있음)" : "(키 없음)") +
           " 모델:" + (getStore(getProvider() === "claude" ? "s365_claude_model" : "s365_model", "") || "-") +
-          " 실시간:" + (liveMode() ? "켜짐" : (liveFailed ? "실패" : "꺼짐")) + (getStore("s365_live_model", "") ? "(" + getStore("s365_live_model", "") + ")" : "") + " 인식:" + sttMode() + " 눌러말하기:" + tapMode + " 자동전송:" + autoSend + " 빠른모드:" + speedMode(),
+          " 실시간:" + (liveMode() ? "켜짐" : (liveFailed ? "실패" : "꺼짐")) + (getStore("s365_live_model", "") ? "(" + getStore("s365_live_model", "") + ")" : "") + " 인식:" + sttMode() + " 눌러말하기:" + tapMode + " 자동전송:" + autoSend + " 빠른모드:" + speedMode() + " 레벨:" + profIdx() + "(" + profName() + ")" + " 속도:" + baseRate,
         "상태:" + phase + " 통화중:" + isCalling + " 대화수:" + userTurnCount() + " 마지막오류:" + (lastAIError || "-"),
         "기록:"
       ].concat(srLog);
@@ -3795,10 +4210,14 @@
 
     /* ---------------- 시작 ---------------- */
     initVersionBanner();
-    if ($("appVersionLabel")) $("appVersionLabel").textContent = "버전 " + APP_VERSION;
-    if ($("settingsVersionChip")) $("settingsVersionChip").textContent = "v" + APP_VERSION;
+    if ($("appVersionLabel")) $("appVersionLabel").textContent = APP_VERSION;
+    if ($("settingsVersionChip")) $("settingsVersionChip").textContent = APP_VERSION;
+    if ($("sbVersion")) $("sbVersion").textContent = APP_VERSION;
+    // 지난번에 사이드바를 접어 두었으면 그대로 접어 둡니다
+    if (getStore("s365_sb_collapsed", "0") === "1") document.body.classList.add("sb-collapsed");
     applyTheme();
     window.__setLang(getStore("s365_lang", "zh"));
+    renderLangCards(); renderLevels(); refreshSidebar();
     setTimeout(function () { try { generateVocab(currentLang, false); } catch (e) {} }, 2500);
     if (inAppBrowser()) setTimeout(function () { toast("앱 내 브라우저에서는 음성인식이 안 될 수 있어요. 크롬/사파리로 열어주세요.", 5000); }, 800);
   })();
