@@ -316,7 +316,7 @@
     .vplay { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--accent-soft); font-size: 17px; cursor: pointer; flex-shrink: 0; }
 
     /* 설정 */
-    .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; max-width: 360px; }
     .swatch { aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
     .swatch.active { border-color: var(--text); }
     .swatch.custom { position: relative; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
@@ -1172,17 +1172,17 @@
        언어마다 따로 저장됩니다(s365_prof_<lang>). */
     var PROF_LEVELS = [
       {
-        key: "starter", ko: "기초", en: "STARTER", tag: "천천히 · 기본 표현", rate: 0.78,
+        key: "starter", ko: "기초", en: "STARTER", tag: "천천히 · 기본 표현", rate: 0.8,
         desc: "아주 천천히, 짧은 한 문장씩. 인사·주문·길 묻기 같은 기본 표현을 한국어 설명과 함께 익힙니다.",
         prompt: "The learner is at level 1 of 5 (Starter / 기초). Speak slowly and clearly, about 60-70% of natural speed, in short sentences of 8-12 words, one idea per turn. Use only the ~700 most frequent words and the simplest patterns (present tense, basic past, yes/no questions). Ask yes/no or A-or-B questions; when the learner is stuck, say the target phrase slowly once and invite them to repeat it. Give warm encouragement every turn. Never use idioms, slang or long clauses."
       },
       {
-        key: "beginner", ko: "초급", en: "BEGINNER", tag: "짧은 일상 문장", rate: 0.86,
+        key: "beginner", ko: "초급", en: "BEGINNER", tag: "짧은 일상 문장", rate: 0.85,
         desc: "짧은 일상 문장으로 대화합니다. 고칠 점은 부드럽게 한 번만 짚고, 쉬운 단어를 골라 씁니다.",
         prompt: "The learner is at level 2 of 5 (Beginner / 초급). Speak slightly slower than natural in short everyday sentences of 12-20 words. Keep vocabulary high-frequency and avoid idioms. Correct gently and briefly: say the natural version back inside your own reply, then continue; never lecture about grammar. When the learner is stuck, offer a sentence starter they can complete."
       },
       {
-        key: "intermediate", ko: "중급", en: "INTERMEDIATE", tag: "자연스러운 대화", rate: 0.94,
+        key: "intermediate", ko: "중급", en: "INTERMEDIATE", tag: "자연스러운 대화", rate: 0.95,
         desc: "직장·일상 대화를 자연스러운 속도로. 뉘앙스와 더 나은 표현을 한 번씩 짚어 줍니다.",
         prompt: "The learner is at level 3 of 5 (Intermediate / 중급). Speak at a near-natural pace on everyday and workplace topics. Expect full answers: ask why and how, and invite examples. In each turn polish at most one thing in the learner's phrasing (word choice, connector or nuance) by modelling the better version naturally, then keep the conversation moving. Introduce one useful expression per turn without slowing the pace."
       },
@@ -3379,8 +3379,8 @@
 
       var topic = topicOf();
       if ($("topicCur")) $("topicCur").textContent = topic ? topic.replace(/^\d단계:\s*/, "") : "자유 대화";
-      if ($("levelSummaryTitle")) $("levelSummaryTitle").textContent = now + "단계 · " + profName() + "로 연습합니다 (" + LANGS[currentLang].label + ")";
-      if ($("levelSummaryDesc")) $("levelSummaryDesc").textContent = "코치 속도 ×" + (baseRate).toFixed(2) + " · 주제 " + (topic ? topic.replace(/^\d단계:\s*/, "") : "자유 대화");
+      if ($("levelSummaryTitle")) $("levelSummaryTitle").textContent = LANGS[currentLang].label + " " + now + "단계 · " + profName();
+      if ($("levelSummaryDesc")) $("levelSummaryDesc").textContent = "코치 속도 ×" + (baseRate).toFixed(2) + " · 주제 " + (topic ? topic.replace(/^\d단계:\s*/, "") : "자유 대화") + " · 통화를 시작하면 이 난이도로 대화합니다";
     }
     window.__setProf = function (n) {
       n = parseInt(n, 10);
