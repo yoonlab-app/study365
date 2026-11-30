@@ -2156,6 +2156,8 @@
     function endSession(ended) {
       if (!sessionActive) return null;
       sessionActive = false;
+      // 잘못 눌러 바로 끊은 통화는 기록도 안내도 남기지 않습니다
+      if (callSeconds < 30 && sessionTurns === 0) { callSeconds = 0; return null; }
       var lang = sessionLang, list = (chats[lang] || []).slice(sessionStartIdx);
       var texts = [], coach = [], corr = [];
       for (var i = 0; i < list.length; i++) {
