@@ -30,6 +30,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent;
         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "PingFang SC", "Hiragino Kaku Gothic ProN", sans-serif; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
+    html, body { overflow-x: hidden; }
     body { display: flex; justify-content: center; }
     button { font: inherit; color: inherit; }
 
@@ -53,6 +54,37 @@
       color: var(--sub); cursor: pointer; white-space: nowrap;
     }
     .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(var(--accent-rgb), .3); }
+    .topbar-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+    /* 헤더 우측 새로고침 — 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다 */
+    .refresh-app {
+      width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; cursor: pointer; padding: 0;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--accent);
+      display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1;
+      transition: transform .15s, background .2s; touch-action: manipulation;
+    }
+    .refresh-app:active { transform: scale(.9) rotate(-25deg); background: var(--accent-soft); }
+
+    /* ---------- 새 버전 안내 배너 ---------- */
+    .version-banner {
+      display: none; align-items: center; gap: 8px; flex: 0 0 auto;
+      padding: calc(7px + env(safe-area-inset-top)) 12px 7px;
+      background: linear-gradient(100deg, var(--accent) 0%, #FF8A3D 100%);
+      color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1.35;
+    }
+    .version-banner.show { display: flex; }
+    .version-banner .vb-badge {
+      flex-shrink: 0; font-size: 10px; font-weight: 900; letter-spacing: -.2px;
+      background: rgba(255,255,255,.24); border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+    }
+    .version-banner .vb-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .version-banner .vb-text b { font-weight: 900; }
+    .version-banner .vb-close {
+      flex-shrink: 0; cursor: pointer; border: none; border-radius: 8px; padding: 4px 9px;
+      background: #fff; color: var(--accent-dark); font-size: 11px; font-weight: 900; white-space: nowrap;
+    }
+    .version-banner .vb-close:active { transform: scale(.96); }
+    /* 배너가 떠 있으면 배너가 상단 안전영역 여백을 맡으므로 헤더 여백을 줄입니다 */
+    body.show-version-banner .topbar { padding-top: 10px; }
 
     /* ---------- 화면(탭) ---------- */
     .views { flex: 1 1 auto; position: relative; min-height: 0; }
@@ -304,16 +336,39 @@
       opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ---------- 모바일 보정 ---------- */
+    /* 아이폰 Safari는 입력칸 글자가 16px보다 작으면 포커스 순간 화면을 자동 확대합니다 — 모바일에서만 16px로 고정 */
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+      textarea, select { font-size: 16px !important; }
+    }
+    /* 아주 좁은 화면에서도 상단 바(브랜드 · 언어 · 새로고침)가 한 줄에 들어가게 */
+    @media (max-width: 440px) {
+      .topbar { padding-left: 10px; padding-right: 10px; }
+      .brand { font-size: 18px; }
+      .lang-btn { padding: 6px 6px; font-size: 11.5px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- 새 버전 안내 배너 (버전이 바뀌면 한 번만 보이고, 확인을 누르면 다시 뜨지 않습니다) -->
+    <div class="version-banner" id="versionBanner" role="status" aria-live="polite">
+      <span class="vb-badge">새 버전</span>
+      <span class="vb-text"><b id="vbVersion"></b> · <span id="vbNote"></span></span>
+      <button type="button" class="vb-close" id="btnDismissVersion" onclick="window.__dismissVersionBanner()">확인</button>
+    </div>
+
     <header class="topbar">
       <div class="brand">Study<span>365</span></div>
-      <div class="lang-seg">
-        <button type="button" class="lang-btn active" id="tab-zh" onclick="window.__setLang('zh')">🇨🇳 중국어</button>
-        <button type="button" class="lang-btn" id="tab-en" onclick="window.__setLang('en')">🇺🇸 영어</button>
-        <button type="button" class="lang-btn" id="tab-ja" onclick="window.__setLang('ja')">🇯🇵 일본어</button>
+      <div class="topbar-tools">
+        <div class="lang-seg">
+          <button type="button" class="lang-btn active" id="tab-zh" onclick="window.__setLang('zh')">🇨🇳 중국어</button>
+          <button type="button" class="lang-btn" id="tab-en" onclick="window.__setLang('en')">🇺🇸 영어</button>
+          <button type="button" class="lang-btn" id="tab-ja" onclick="window.__setLang('ja')">🇯🇵 일본어</button>
+        </div>
+        <button type="button" class="refresh-app" id="btnReloadApp" onclick="window.__reloadApp()" title="앱 새로고침 (학습 기록·설정은 그대로 유지됩니다)" aria-label="새로고침">🔄</button>
       </div>
     </header>
 
@@ -411,7 +466,7 @@
       <!-- ⚙️ 설정 -->
       <section class="view scroll" id="view-settings">
         <div class="page">
-          <div class="page-title">설정 <span style="font-size:12px; color:var(--sub); font-weight:700;">버전 1120-1</span></div>
+          <div class="page-title">설정 <span id="appVersionLabel" style="font-size:12px; color:var(--sub); font-weight:700;">버전 1120-1</span></div>
 
 
       <div class="panel">
@@ -507,6 +562,13 @@
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
+    // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
+    // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
+    var APP_VERSION = "2026.11.30-v2";
+    var APP_RELEASE_NOTE = "상단 새로고침 버튼 · 모바일 입력창 확대 방지 · 업데이트 공지 추가";
+    var SEEN_VERSION_KEY = "study365_seen_version";
+
     /* ---------------- 토스트 ---------------- */
     var toastTimer = null;
     function toast(msg, ms) {
@@ -516,6 +578,43 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 3200);
     }
+
+    /* ---------------- 새 버전 배너 · 새로고침 ---------------- */
+    // 이 브라우저에서 아직 확인하지 않은 버전이면 앱 맨 위에 한 줄 띄웁니다.
+    function initVersionBanner() {
+      var el = $("versionBanner");
+      if (!el) return;
+      var seen = "";
+      try { seen = window.localStorage.getItem(SEEN_VERSION_KEY) || ""; } catch (e) {}
+      if (seen === APP_VERSION) { hideVersionBanner(); return; }
+      var verEl = $("vbVersion"), noteEl = $("vbNote");
+      if (verEl) verEl.textContent = APP_VERSION;
+      if (noteEl) noteEl.textContent = APP_RELEASE_NOTE;
+      el.classList.add("show");
+      document.body.classList.add("show-version-banner");
+    }
+    function hideVersionBanner() {
+      var el = $("versionBanner");
+      if (el) el.classList.remove("show");
+      document.body.classList.remove("show-version-banner");
+    }
+    // '확인'을 누르면 이 버전을 확인한 것으로 기록해서 다음 버전이 나올 때까지 다시 뜨지 않습니다.
+    window.__dismissVersionBanner = function () {
+      try { window.localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION); } catch (e) {}
+      hideVersionBanner();
+    };
+
+    // 헤더 오른쪽 '🔄' — localStorage에 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다.
+    window.__reloadApp = function () {
+      // 통화 중에 새로고침하면 말하던 통화가 끊기므로 한 번 더 물어봅니다.
+      if (isCalling) {
+        var goOn = false;
+        try { goOn = window.confirm("통화 중입니다. 새로고침하면 지금 통화가 끊깁니다. 계속할까요?"); } catch (e) { goOn = false; }
+        if (!goOn) return;
+      }
+      try { toast("새로고침합니다. 학습 기록과 설정은 그대로 유지됩니다.", 1500); } catch (e) {}
+      setTimeout(function () { try { location.reload(); } catch (e) {} }, 180);
+    };
 
     function playTone(f1, f2) {
       try {
@@ -3528,6 +3627,8 @@
     };
 
     /* ---------------- 시작 ---------------- */
+    initVersionBanner();
+    if ($("appVersionLabel")) $("appVersionLabel").textContent = "버전 " + APP_VERSION;
     applyTheme();
     window.__setLang(getStore("s365_lang", "zh"));
     setTimeout(function () { try { generateVocab(currentLang, false); } catch (e) {} }, 2500);
