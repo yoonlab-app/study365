@@ -1173,6 +1173,12 @@
  </div>
 
  <div class="panel">
+ <div class="panel-title"><span><span data-ic="refresh"></span>기기 간 동기화</span>
+ <span id="cloudSyncBadge" class="pill">미연결</span></div>
+ <div id="cloudSyncBody" style="font-size:12px; color:var(--sub); line-height:1.5;"></div>
+ </div>
+
+ <div class="panel">
  <div class="panel-title"><span><span data-ic="message"></span>개선 의견 보내기</span></div>
  <div style="font-size:12px; color:var(--sub); line-height:1.5;">불편한 점이나 바라는 기능을 알려 주세요.</div>
  <a class="btn ghost" style="display:block; width:100%; margin-top:10px; text-align:center; text-decoration:none; box-sizing:border-box;" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer"><span data-ic="message"></span>개선 의견 보내기</a>
@@ -1364,6 +1370,384 @@
  </div>
 
  <div class="toast" id="toast"></div>
+ <!-- v9: 기기 간 클라우드 동기화 클라이언트 (Cloudflare Worker /api/sync/* 전용) -->
+ <script>
+/* =============================================================================
+   ☁️ 기기 간 클라우드 동기화 — 세 앱(Hands · AI 커리어 스튜디오 · Study 365) 공통 클라이언트
+   Cloudflare Worker(yoonlab-oauth) + D1(yoonlab-hands-db) 의 /api/sync/* 를 씁니다.
+
+   구분값은 언제나 "구글 계정 이메일"이고, 그 이메일은 서버가 구글 액세스 토큰으로
+   직접 확인합니다. 앱은 토큰만 넘기면 되고, 이메일을 보내지 않습니다.
+
+   사용법
+     const sync = CloudSync.create({
+       app: 'hands',                         // 앱 이름(소문자)
+       keys: ['hands_ai_assistant_v1', ...],  // 동기화할 localStorage 키
+       getToken: async () => accessToken,     // 구글 액세스 토큰(만료 전 것)
+       deviceLabel: '아이폰',
+       onApplied: () => location.reload(),    // 원격 값을 이 기기에 내려받은 직후
+     });
+     await sync.boot();       // 앱을 열 때 한 번
+     sync.pushNow();          // (선택) 저장 직후 바로 밀어 올리기 — 보통은 자동
+   저장은 자동입니다. keys 에 들어 있는 localStorage 키가 바뀌면 debounce 후 push 합니다.
+   ============================================================================= */
+(function (global) {
+  'use strict';
+
+  var DEFAULT_WORKER = 'https://yoonlab-oauth.kaiserjinta.workers.dev';
+  var VERSION = '1.0.0';
+  var MAX_PAYLOAD_BYTES = 900000;
+
+  var instances = [];
+
+  function utf8Bytes(text) {
+    var bytes = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c < 0x80) bytes += 1;
+      else if (c < 0x800) bytes += 2;
+      else if (c >= 0xd800 && c <= 0xdbff) { bytes += 4; i += 1; }
+      else bytes += 3;
+    }
+    return bytes;
+  }
+
+  function fnvHash(text) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8) + '-' + text.length;
+  }
+
+  function guessDeviceLabel() {
+    try {
+      var ua = String((global.navigator && global.navigator.userAgent) || '');
+      if (/iPhone/i.test(ua)) return '아이폰';
+      if (/iPad/i.test(ua)) return '아이패드';
+      if (/Android/i.test(ua)) return '안드로이드';
+      if (/Macintosh/i.test(ua)) return '맥';
+      if (/Windows/i.test(ua)) return 'PC';
+      return '웹';
+    } catch (e) {
+      return '웹';
+    }
+  }
+
+  function randomId() {
+    try {
+      var bytes = new Uint8Array(6);
+      (global.crypto || {}).getRandomValues && global.crypto.getRandomValues(bytes);
+      var out = '';
+      for (var i = 0; i < bytes.length; i++) out += ('0' + bytes[i].toString(16)).slice(-2);
+      if (out && out !== '000000000000') return out;
+    } catch (e) {}
+    return String(Date.now().toString(36)) + Math.random().toString(36).slice(2, 8);
+  }
+
+  // 저장소 후킹은 한 번만. 어떤 앱이 저장해도 그 앱 인스턴스에만 알린다.
+  var storagePatched = false;
+  function patchStorage() {
+    if (storagePatched) return;
+    storagePatched = true;
+    try {
+      var proto = global.Storage && global.Storage.prototype;
+      if (!proto || proto.__cloudSyncPatched) return;
+      var original = proto.setItem;
+      proto.setItem = function (key, value) {
+        original.call(this, key, value);
+        try {
+          if (this === global.localStorage) {
+            for (var i = 0; i < instances.length; i++) instances[i].__onStorageSet(String(key));
+          }
+        } catch (e) {}
+      };
+      proto.__cloudSyncPatched = true;
+    } catch (e) {}
+  }
+
+  function create(options) {
+    var opts = options || {};
+    var app = String(opts.app || '').trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{0,39}$/.test(app)) throw new Error('CloudSync: app 이름이 필요합니다.');
+    var worker = String(opts.worker || DEFAULT_WORKER).replace(/\/+$/, '');
+    var metaKey = opts.metaKey || ('_cloud_sync_meta_' + app);
+    // keys 는 배열(고정 목록) 또는 함수(저장소를 훑어 매번 계산) 둘 다 됩니다.
+    var staticKeys = Array.isArray(opts.keys) ? opts.keys.filter(function (k) { return typeof k === 'string' && k; }) : [];
+    var keySource = typeof opts.keys === 'function' ? opts.keys : function () { return staticKeys; };
+    function currentKeys() {
+      var list = [];
+      try { list = keySource() || []; } catch (e) { list = []; }
+      if (!Array.isArray(list)) list = [];
+      var out = [];
+      list.forEach(function (k) {
+        if (typeof k !== 'string' || !k) return;
+        if (k === metaKey || k === metaKey + '_backup') return;
+        if (out.indexOf(k) === -1) out.push(k);
+      });
+      return out;
+    }
+    function hasSyncKey(key) {
+      var list = currentKeys();
+      for (var i = 0; i < list.length; i++) if (list[i] === key) return true;
+      return false;
+    }
+    var getToken = typeof opts.getToken === 'function' ? opts.getToken : function () { return ''; };
+    var deviceLabel = String(opts.deviceLabel || guessDeviceLabel()).slice(0, 60);
+    var debounceMs = Math.max(400, Number(opts.debounceMs) || 1500);
+    var onStatus = typeof opts.onStatus === 'function' ? opts.onStatus : function () {};
+    var onApplied = typeof opts.onApplied === 'function' ? opts.onApplied : function () {};
+    var onError = typeof opts.onError === 'function' ? opts.onError : function () {};
+
+    var meta = readMeta();
+    if (!meta.deviceId) { meta.deviceId = randomId(); saveMeta(); }
+    var timer = null;
+    var dirty = false;
+    var running = false;
+    var queued = false;
+    var lastState = { state: 'idle' };
+
+    function readMeta() {
+      try {
+        var raw = global.localStorage.getItem(metaKey);
+        var parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveMeta() {
+      try {
+        global.localStorage.setItem(metaKey, JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    function report(state, extra) {
+      lastState = Object.assign({ state: state, app: app }, extra || {});
+      try { onStatus(lastState); } catch (e) {}
+      return lastState;
+    }
+
+    function snapshot() {
+      var list = currentKeys();
+      var out = { v: 1, app: app, device: deviceLabel, savedAt: Date.now(), keys: {} };
+      for (var i = 0; i < list.length; i++) {
+        var raw = null;
+        try { raw = global.localStorage.getItem(list[i]); } catch (e) { raw = null; }
+        if (raw !== null && raw !== undefined && raw !== '') out.keys[list[i]] = raw;
+      }
+      return out;
+    }
+
+    function snapshotText() {
+      return JSON.stringify(snapshot());
+    }
+
+    function authToken() {
+      return Promise.resolve(getToken()).then(function (token) {
+        if (!token) {
+          var err = new Error('no_google_token');
+          err.code = 'no_google_token';
+          throw err;
+        }
+        return token;
+      });
+    }
+
+    function call(path, body) {
+      return authToken().then(function (token) {
+        return global.fetch(worker + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(body || {}),
+        });
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (data) {
+          if (!res.ok) {
+            var err = new Error((data && data.error) || ('http_' + res.status));
+            err.status = res.status;
+            err.data = data;
+            throw err;
+          }
+          return data || {};
+        });
+      });
+    }
+
+    /** 원격 상태를 이 기기에 내려받습니다. 덮어쓰기 전 값은 백업해 둡니다. */
+    function applyRemote(remote) {
+      var payload;
+      try {
+        payload = JSON.parse(remote.payload_json || '{}');
+      } catch (e) {
+        throw new Error('remote_payload_broken');
+      }
+      var remoteKeys = (payload && payload.keys) || {};
+      var backup = { at: Date.now(), device: deviceLabel, keys: {} };
+      var changed = false;
+      var list = currentKeys();
+      list.forEach(function (key) {
+        var current = null;
+        try { current = global.localStorage.getItem(key); } catch (e) { current = null; }
+        var next = remoteKeys[key];
+        if (typeof next !== 'string') next = null;
+        if (next === current) return;
+        changed = true;
+        backup.keys[key] = current;
+        try {
+          if (next === null) global.localStorage.removeItem(key);
+          else global.localStorage.setItem(key, next);
+        } catch (e) {}
+      });
+      if (changed) {
+        try { global.localStorage.setItem(metaKey + '_backup', JSON.stringify(backup)); } catch (e) {}
+      }
+      meta.lastAppliedUpdatedAt = Number(remote.updated_at) || 0;
+      meta.lastAppliedRevision = Number(remote.revision) || 0;
+      meta.account = remote.sync_email || meta.account || '';
+      meta.lastPushedHash = fnvHash(snapshotText());
+      saveMeta();
+      dirty = false;
+      return changed;
+    }
+
+    function pull() {
+      return call('/api/sync/pull', { app_name: app });
+    }
+
+    function flush() {
+      if (running) { queued = true; return Promise.resolve(lastState); }
+      var text = snapshotText();
+      var bytes = utf8Bytes(text);
+      if (bytes > MAX_PAYLOAD_BYTES) {
+        return Promise.resolve(report('too_large', { bytes: bytes, limit: MAX_PAYLOAD_BYTES }));
+      }
+      var hash = fnvHash(text);
+      if (hash === meta.lastPushedHash && !dirty) {
+        return Promise.resolve(report('unchanged'));
+      }
+      running = true;
+      report('pushing');
+      return call('/api/sync/push', {
+        app_name: app,
+        payload_json: text,
+        updated_at: Date.now(),
+        device_label: deviceLabel,
+      }).then(function (data) {
+        running = false;
+        queued = false;
+        if (data && data.conflict) {
+          // 다른 기기가 더 최신 상태를 올렸다. 그쪽을 받아 온다.
+          return pull().then(function (remote) {
+            if (remote && remote.exists) {
+              var changed = applyRemote(remote);
+              report('pulled', { changed: changed, updated_at: remote.updated_at, account: remote.sync_email });
+              if (changed) { try { onApplied(remote); } catch (e) {} }
+            }
+            return lastState;
+          });
+        }
+        meta.account = (data && data.sync_email) || meta.account || '';
+        meta.lastPushedHash = hash;
+        meta.lastPushedUpdatedAt = Number(data && data.updated_at) || Date.now();
+        meta.lastAppliedUpdatedAt = Math.max(Number(meta.lastAppliedUpdatedAt) || 0, meta.lastPushedUpdatedAt);
+        saveMeta();
+        dirty = false;
+        return report('synced', { updated_at: meta.lastPushedUpdatedAt, revision: data && data.revision });
+      }).catch(function (err) {
+        running = false;
+        if (queued) { queued = false; setTimeout(scheduleFlush, 3000); }
+        try { onError(err); } catch (e) {}
+        return report('error', { error: String((err && (err.code || err.message)) || err), status: err && err.status });
+      });
+    }
+
+    function scheduleFlush() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { timer = null; flush(); }, debounceMs);
+    }
+
+    function markDirty() {
+      dirty = true;
+      scheduleFlush();
+    }
+
+    /** 앱을 열 때 한 번. 원격이 더 최신이면 내려받고, 아니면 이 기기 상태를 올립니다. */
+    function boot() {
+      patchStorage();
+      return authToken().then(function () {
+        return pull();
+      }).then(function (remote) {
+        if (!remote || !remote.exists) {
+          dirty = true;
+          return flush().then(function () { return lastState; });
+        }
+        var applied = Number(meta.lastAppliedUpdatedAt) || 0;
+        var remoteTs = Number(remote.updated_at) || 0;
+        if (remoteTs > applied && !dirty) {
+          var changed = applyRemote(remote);
+          report('pulled', { changed: changed, updated_at: remoteTs, account: remote.sync_email });
+          if (changed) { try { onApplied(remote); } catch (e) {} }
+          return lastState;
+        }
+        dirty = true;
+        return flush().then(function () { return lastState; });
+      }).catch(function (err) {
+        try { onError(err); } catch (e) {}
+        return report('error', { error: String((err && (err.code || err.message)) || err), status: err && err.status });
+      });
+    }
+
+    function status() {
+      return authToken().then(function () { return call('/api/sync/status', {}); }).then(function (data) {
+        meta.account = data.sync_email || meta.account || '';
+        saveMeta();
+        return data;
+      });
+    }
+
+    function disconnect() {
+      // 원격 상태는 남기고, 이 기기만 동기화에서 뺍니다.
+      var keep = { deviceId: meta.deviceId };
+      meta = keep;
+      saveMeta();
+      dirty = false;
+      return report('disconnected');
+    }
+
+    var instance = {
+      app: app,
+      version: VERSION,
+      boot: boot,
+      pull: pull,
+      flush: flush,
+      status: status,
+      disconnect: disconnect,
+      markDirty: markDirty,
+      snapshot: snapshot,
+      deviceLabel: deviceLabel,
+      get state() { return lastState; },
+      get meta() { return Object.assign({}, meta); },
+      __onStorageSet: function (key) {
+        if (hasSyncKey(key)) markDirty();
+      },
+    };
+    instances.push(instance);
+    return instance;
+  }
+
+  global.CloudSync = {
+    create: create,
+    VERSION: VERSION,
+    utf8Bytes: utf8Bytes,
+    hash: fnvHash,
+    deviceLabel: guessDeviceLabel,
+  };
+})(typeof window !== 'undefined' ? window : this);
+ </script>
+
  <script>
   (function () {
     "use strict";
@@ -1447,13 +1831,21 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v8";
-    var APP_RELEASE_NOTE = "넓은 화면에서 대화·주제·설정이 좁은 박스 없이 화면 폭을 그대로 씁니다";
+    var APP_VERSION = "v9";
+    var APP_RELEASE_NOTE = "폰과 PC가 같은 학습 기록으로 이어지는 기기 간 클라우드 동기화";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 — 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v9",
+        title: "폰과 PC가 같은 학습 기록으로 · 기기 간 동기화",
+        items: [
+          "구글 로그인 한 번이면 레벨·회차·리포트·학습 메모리가 기기끼리 저절로 맞춰져요.",
+          "클라이언트 ID 발급 없이 로그인만 하면 되고, 앱을 열 때 최신 기록을 받아 옵니다."
+        ]
+      },
       {
         version: "v8",
         title: "넓은 화면 전체 배치 · 사이드바 옆 가득 채우기",
@@ -5717,12 +6109,271 @@
       if (!isCalling) setPhase("idle");
     };
 
+    // =========================================================================
+    // v9: 기기 간 클라우드 동기화 (아이폰 ↔ PC 웹)
+    //   · 구분값은 구글 계정 이메일 하나. [Google 로그인] 한 번이면 그 계정으로 묶입니다.
+    //   · 클라이언트 ID 발급 없이 바로 로그인만 하면 됩니다.
+    //   · 서버(Cloudflare Worker + D1)가 구글 토큰으로 본인임을 확인한 뒤에만 주고받습니다.
+    // =========================================================================
+    var CLOUD_SYNC_APP = "study365";
+    var CLOUD_SYNC_CLIENT_ID = "101735770554-q5t58ta2g67m2hja67ihq5vt8766q5qf.apps.googleusercontent.com";
+    var CLOUD_SYNC_TOKEN_KEY = "study365_sync_token_v1";
+    var CLOUD_SYNC_KEY_PREFIXES = ["s365_", "steady_"];
+    var CLOUD_SYNC_KEY_SKIP = ["study365_seen_version", "s365_sync_token_v1"];
+
+    var studySync = null;
+    var studySyncState = { state: "idle" };
+    var studySyncToken = { token: "", expires: 0 };
+
+    // 학습 기록·설정은 s365_·steady_ 로 시작하는 키에 나뉘어 저장됩니다(언어·단계별 포함).
+    function studySyncKeys() {
+      var out = [];
+      try {
+        for (var i = 0; i < window.localStorage.length; i++) {
+          var k = window.localStorage.key(i);
+          if (!k) continue;
+          if (CLOUD_SYNC_KEY_SKIP.indexOf(k) !== -1) continue;
+          var hit = false;
+          for (var j = 0; j < CLOUD_SYNC_KEY_PREFIXES.length; j++) {
+            if (k.indexOf(CLOUD_SYNC_KEY_PREFIXES[j]) === 0) { hit = true; break; }
+          }
+          if (hit) out.push(k);
+        }
+      } catch (e) {}
+      return out;
+    }
+
+    function loadStudySyncToken() {
+      try {
+        var raw = getStore(CLOUD_SYNC_TOKEN_KEY, "");
+        var parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && typeof parsed.token === "string") {
+          studySyncToken = { token: parsed.token, expires: Number(parsed.expires) || 0 };
+        }
+      } catch (e) { studySyncToken = { token: "", expires: 0 }; }
+      return studySyncToken;
+    }
+
+    function saveStudySyncToken(token, expiresIn) {
+      studySyncToken = { token: String(token || ""), expires: Date.now() + (Number(expiresIn) || 3600) * 1000 };
+      try { setStore(CLOUD_SYNC_TOKEN_KEY, JSON.stringify(studySyncToken)); } catch (e) {}
+    }
+
+    function clearStudySyncToken() {
+      studySyncToken = { token: "", expires: 0 };
+      try { window.localStorage.removeItem(CLOUD_SYNC_TOKEN_KEY); } catch (e) {}
+    }
+
+    function loadStudyGsi() {
+      if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+      if (studyGsiLoading) return studyGsiLoading;
+      studyGsiLoading = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = function () {
+          studyGsiLoading = null;
+          reject(new Error("구글 로그인 기능을 불러오지 못했습니다."));
+        };
+        document.head.appendChild(s);
+      });
+      return studyGsiLoading;
+    }
+    var studyGsiLoading = null;
+
+    function requestStudySyncToken() {
+      return loadStudyGsi().then(function () {
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var client;
+          try {
+            client = google.accounts.oauth2.initTokenClient({
+              client_id: CLOUD_SYNC_CLIENT_ID,
+              scope: "openid email profile",
+              prompt: "consent",
+              callback: function (resp) {
+                if (settled) return;
+                settled = true;
+                if (!resp || !resp.access_token) { reject(new Error("login_failed")); return; }
+                saveStudySyncToken(resp.access_token, resp.expires_in);
+                resolve(resp.access_token);
+              },
+              error_callback: function (e) {
+                if (settled) return;
+                settled = true;
+                reject(new Error((e && e.type) || "login_closed"));
+              }
+            });
+          } catch (e) { reject(e); return; }
+          try { client.requestAccessToken(); } catch (e) { reject(e); }
+        });
+      });
+    }
+
+    function studySyncAccessToken() {
+      var t = studySyncToken && studySyncToken.token;
+      if (t && Date.now() < Number(studySyncToken.expires || 0) - 30000) return Promise.resolve(t);
+      return Promise.resolve("");
+    }
+
+    function studySyncStateText() {
+      var st = studySyncState || {};
+      var name = st.state || "idle";
+      if (name === "pushing") return "이 기기의 학습 기록을 올리는 중...";
+      if (name === "synced") return "방금까지 모두 맞춰 두었습니다.";
+      if (name === "pulled") return "다른 기기의 최신 학습 기록을 받아 왔습니다.";
+      if (name === "unchanged") return "이미 최신입니다.";
+      if (name === "too_large") return "저장할 기록이 너무 큽니다. 오래된 회차 리포트를 정리한 뒤 다시 시도해 주세요.";
+      if (name === "error") {
+        var code = String(st.error || "error");
+        if (code === "no_google_token") return "구글 로그인이 필요합니다. 아래 Google 로그인을 눌러 주세요.";
+        return "동기화하지 못했습니다(" + code + "). 잠시 뒤 다시 시도합니다.";
+      }
+      if (name === "disconnected") return "이 기기는 동기화에서 뺐습니다.";
+      return "앱을 열 때 자동으로 맞추고, 바뀌면 바로 올립니다.";
+    }
+
+    function renderStudySyncCard() {
+      var body = $("cloudSyncBody");
+      if (!body) return;
+      var badge = $("cloudSyncBadge");
+      var st = studySyncState || {};
+      var hasToken = !!(studySyncToken && studySyncToken.token && Date.now() < Number(studySyncToken.expires || 0));
+      var account = (studySync && studySync.meta && studySync.meta.account) || "";
+      if (badge) {
+        badge.textContent = st.state === "error" ? "확인 필요" : (hasToken ? "연결됨" : "미연결");
+        badge.style.color = st.state === "error" ? "#be123c" : (hasToken ? "var(--accent-dark)" : "var(--sub)");
+      }
+      body.innerHTML = "";
+      var note = document.createElement("div");
+      note.style.cssText = "font-size:12px; color:var(--sub); line-height:1.5;";
+      note.textContent = account
+        ? account + " 계정으로 동기화합니다. 같은 구글 계정으로 폰·PC 어디서든 열면 레벨·회차·리포트·학습 메모리가 그대로 이어집니다."
+        : "구글 로그인 한 번이면 폰과 PC가 같은 레벨·회차·리포트·학습 메모리로 이어집니다. 클라이언트 ID 발급도, 동기화 코드 입력도 필요 없습니다.";
+      body.appendChild(note);
+
+      var line = document.createElement("div");
+      line.style.cssText = "font-size:12px; color:var(--sub); line-height:1.5; margin-top:6px;";
+      line.textContent = studySyncStateText();
+      body.appendChild(line);
+
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;";
+
+      var login = document.createElement("button");
+      login.type = "button";
+      login.className = "btn";
+      login.style.cssText = "width:auto; margin:0; padding:8px 14px;";
+      login.textContent = hasToken ? "Google 계정 다시 연결" : "Google 로그인";
+      login.onclick = function () { studySyncConnect(); };
+      row.appendChild(login);
+
+      var now = document.createElement("button");
+      now.type = "button";
+      now.className = "btn ghost";
+      now.style.cssText = "width:auto; margin:0; padding:8px 14px;";
+      now.textContent = "지금 동기화";
+      now.onclick = function () { studySyncNow(); };
+      row.appendChild(now);
+
+      if (hasToken) {
+        var off = document.createElement("button");
+        off.type = "button";
+        off.className = "btn ghost";
+        off.style.cssText = "width:auto; margin:0; padding:8px 14px;";
+        off.textContent = "이 기기 연결 끊기";
+        off.onclick = function () { studySyncDisconnect(); };
+        row.appendChild(off);
+      }
+      body.appendChild(row);
+    }
+
+    function studySyncConnect() {
+      requestStudySyncToken().then(function () {
+        toast("구글 계정으로 기기 간 동기화를 시작합니다.", 3000);
+        renderStudySyncCard();
+        return studySyncBoot();
+      }).catch(function (err) {
+        toast("구글 로그인을 마치지 못했어요. (" + String((err && err.message) || err) + ")", 4000);
+        renderStudySyncCard();
+      });
+    }
+
+    function studySyncBoot() {
+      if (!studySync) return Promise.resolve(studySyncState);
+      return studySyncAccessToken().then(function (token) {
+        if (!token) {
+          studySyncState = { state: "error", error: "no_google_token" };
+          renderStudySyncCard();
+          return studySyncState;
+        }
+        return studySync.boot().then(function (state) {
+          renderStudySyncCard();
+          return state;
+        });
+      });
+    }
+
+    function studySyncNow() {
+      if (!studySync) return;
+      studySyncAccessToken().then(function (token) {
+        if (!token) { toast("먼저 [Google 로그인]을 눌러 주세요.", 3000); return; }
+        toast("기기 간 동기화를 확인합니다.", 2500);
+        return studySync.flush().then(function () { renderStudySyncCard(); });
+      });
+    }
+
+    function studySyncDisconnect() {
+      if (!studySync) return;
+      studySync.disconnect();
+      clearStudySyncToken();
+      studySyncState = { state: "disconnected" };
+      renderStudySyncCard();
+      toast("이 기기를 동기화에서 뺐어요. 다른 기기의 기록은 그대로 남아 있습니다.", 3500);
+    }
+
+    function initStudyCloudSync() {
+      loadStudySyncToken();
+      if (typeof window.CloudSync === "undefined" || !window.CloudSync || typeof window.CloudSync.create !== "function") {
+        renderStudySyncCard();
+        return;
+      }
+      try {
+        studySync = window.CloudSync.create({
+          app: CLOUD_SYNC_APP,
+          keys: studySyncKeys,
+          debounceMs: 2500,
+          getToken: studySyncAccessToken,
+          onStatus: function (state) { studySyncState = state || {}; try { renderStudySyncCard(); } catch (e) {} },
+          onError: function (err) { studySyncState = { state: "error", error: String((err && (err.code || err.message)) || err) }; },
+          onApplied: function (remote) {
+            var stamp = String((remote && remote.updated_at) || "");
+            var done = "";
+            try { done = String(sessionStorage.getItem("study365_sync_applied") || ""); } catch (e) { done = ""; }
+            if (stamp && done === stamp) return;
+            try { sessionStorage.setItem("study365_sync_applied", stamp); } catch (e) {}
+            toast("다른 기기의 최신 학습 기록을 받아 왔어요. 화면을 새로 고칩니다.", 3000);
+            setTimeout(function () { try { location.reload(); } catch (e) {} }, 800);
+          }
+        });
+      } catch (e) {
+        if (window.console && console.warn) console.warn("v9 동기화 초기화 실패:", e);
+      }
+      renderStudySyncCard();
+      if (studySyncToken.token) {
+        setTimeout(function () { studySyncBoot(); }, 1200);
+      }
+    }
+
     /* ---------------- 시작 ---------------- */
     hydrateIcons();
     initGate();
     initVersionBanner();
     if ($("appVersionLabel")) $("appVersionLabel").textContent = APP_VERSION;
     if ($("settingsVersionChip")) $("settingsVersionChip").textContent = APP_VERSION;
+    // v9: 기기 간 동기화 (로그인 전이면 설정 카드에서 Google 로그인만 눌러 주세요)
+    try { initStudyCloudSync(); } catch (e) { if (window.console && console.warn) console.warn("v9 동기화 초기화 실패:", e); }
     if ($("sbVersion")) $("sbVersion").textContent = APP_VERSION;
     // 지난번에 사이드바를 접어 두었으면 그대로 접어 둡니다
     if (getStore("s365_sb_collapsed", "0") === "1") document.body.classList.add("sb-collapsed");
