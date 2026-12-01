@@ -64,6 +64,18 @@
       box-shadow: 0 0 40px rgba(0,0,0,.06);
     }
 
+    /* v10: 어드민 공지 배너 */
+    .remote-banner {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px; background: var(--accent-dark); color: #fff;
+      font-size: 12.5px; font-weight: 800; line-height: 1.45;
+    }
+    .remote-banner a { color: #fff; text-decoration: underline; min-width: 0; }
+    .remote-banner .rb-close {
+      margin-left: auto; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+      border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+
     /* ---------- 상단 바 ---------- */
     .topbar {
       flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -963,6 +975,10 @@
  </aside>
 
  <div class="app" id="appMain">
+<div class="remote-banner" id="remoteBanner" role="status" style="display:none;">
+ <a id="remoteBannerLink" href="#" target="_blank" rel="noopener noreferrer"><span id="remoteBannerText"></span></a>
+ <button type="button" class="rb-close" onclick="window.__dismissRemoteBanner()" aria-label="공지 닫기">✕</button>
+</div>
 <div class="version-banner" id="versionBanner" role="status" aria-live="polite">
  <span class="vb-badge">새 버전</span>
  <span class="vb-text"><b id="vbVersion"></b> · <span id="vbNote"></span></span>
@@ -1181,7 +1197,7 @@
  <div class="panel">
  <div class="panel-title"><span><span data-ic="message"></span>개선 의견 보내기</span></div>
  <div style="font-size:12px; color:var(--sub); line-height:1.5;">불편한 점이나 바라는 기능을 알려 주세요.</div>
- <a class="btn ghost" style="display:block; width:100%; margin-top:10px; text-align:center; text-decoration:none; box-sizing:border-box;" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer"><span data-ic="message"></span>개선 의견 보내기</a>
+ <button type="button" class="btn ghost" style="display:block; width:100%; margin-top:10px; text-align:center;" onclick="window.__openFeedback()"><span data-ic="message"></span>개선 의견 보내기</button>
  </div>
 
 
@@ -1312,6 +1328,43 @@
  </div>
  </div>
 
+ <div class="cl-overlay" id="feedbackSheet" onclick="if(event.target===this)window.__closeFeedback()" role="dialog" aria-modal="true" aria-labelledby="feedbackSheetTitle">
+ <div class="cl-sheet">
+ <div class="cl-head">
+ <div style="min-width:0;">
+ <h2 id="feedbackSheetTitle">개선 의견 보내기</h2>
+ <p>불편한 점이나 바라는 기능을 적어 주세요. 바로 담당자에게 갑니다.</p>
+ </div>
+ <button type="button" class="cl-x" onclick="window.__closeFeedback()" aria-label="의견 창 닫기"><span data-ic="x"></span></button>
+ </div>
+ <div class="cl-body">
+ <div>
+ <div class="lbl" style="font-size:12px; font-weight:900; margin-bottom:6px;">종류</div>
+ <select id="feedbackCategory" class="inp" style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:14px;">
+ <option value="불편">불편한 점</option>
+ <option value="기능 요청">기능 요청</option>
+ <option value="발음">발음 · 채점</option>
+ <option value="칭찬">칭찬</option>
+ <option value="기타">기타</option>
+ </select>
+ </div>
+ <div>
+ <div class="lbl" style="font-size:12px; font-weight:900; margin-bottom:6px;">내용 (2,000자까지)</div>
+ <textarea id="feedbackMessage" rows="5" maxlength="2000" placeholder="예: 복습 단어가 가끔 두 번 나와요." style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:14px; resize:vertical;"></textarea>
+ </div>
+ <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+ <input id="feedbackName" type="text" maxlength="80" placeholder="이름 (선택)" style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:14px;">
+ <input id="feedbackEmail" type="email" maxlength="254" placeholder="회신 이메일 (선택)" style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:14px;">
+ </div>
+ <div style="font-size:11.5px; color:var(--sub); line-height:1.5;">회신 이메일을 적으면 답을 드릴 수 있어요. 비워 두어도 의견은 전달됩니다.</div>
+ </div>
+ <div class="cl-foot">
+ <button type="button" class="btn" id="feedbackSendBtn" style="width:100%;" onclick="window.__sendFeedback()">의견 보내기</button>
+ <a class="btn ghost" style="display:block; width:100%; margin-top:8px; text-align:center; text-decoration:none; box-sizing:border-box; font-size:12px;" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer">보내지지 않으면 예전 설문지로 보내기</a>
+ </div>
+ </div>
+ </div>
+
  <div class="cl-overlay" id="reportSheet" onclick="if(event.target===this)window.__closeReportSheet()" role="dialog" aria-modal="true" aria-labelledby="reportSheetTitle">
  <div class="cl-sheet">
  <div class="cl-head">
@@ -1339,7 +1392,7 @@
  </div>
  <div class="cl-body" id="changelogList"></div>
  <div class="cl-foot">
- <a class="btn ghost" style="display:block; width:100%; margin-bottom:8px; text-align:center; text-decoration:none; box-sizing:border-box;" href="https://docs.google.com/forms/d/e/1FAIpQLSe1pJpEuBEUMu_iBiVx7uh1xyu5qSEHEiPdLVZ7ZsYy3bgnTw/viewform" target="_blank" rel="noopener noreferrer"><span data-ic="message"></span>개선 의견 보내기</a>
+ <button type="button" class="btn ghost" style="display:block; width:100%; margin-bottom:8px;" onclick="window.__closeChangelog(); window.__openFeedback();"><span data-ic="message"></span>개선 의견 보내기</button>
  <button type="button" class="btn" style="width:100%;" onclick="window.__closeChangelog()">닫기</button>
  </div>
  </div>
@@ -1831,13 +1884,22 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v9";
-    var APP_RELEASE_NOTE = "폰과 PC가 같은 학습 기록으로 이어지는 기기 간 클라우드 동기화";
+    var APP_VERSION = "v10";
+    var APP_RELEASE_NOTE = "앱 안에서 바로 보내는 개선 의견 · 어드민 공지·메뉴 설정";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 — 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v10",
+        title: "개선 의견 바로 보내기 · 어드민 공지·메뉴 설정",
+        items: [
+          "설정의 '개선 의견'을 구글 설문 대신 앱 안에서 바로 적어 보냅니다. 종류·이름·회신 이메일을 함께 보내면 담당자 의견함에 바로 쌓입니다.",
+          "어드민에서 공지 배너를 켜면 학습 화면 맨 위에 한 줄로 보이고, 메뉴를 끄면 사이드바에서 그 메뉴가 사라집니다.",
+          "서버에 닿지 않으면 예전처럼 기본 화면 그대로 동작하고, 의견은 예전 설문지로도 보낼 수 있습니다."
+        ]
+      },
       {
         version: "v9",
         title: "폰과 PC가 같은 학습 기록으로 · 기기 간 동기화",
@@ -6366,10 +6428,122 @@
       }
     }
 
+    /* ---------------- v10: 어드민 원격 설정 · 개선 의견 ---------------- */
+    // 어드민(https://yoonlab-app.github.io/hands/admin.html)에서 앱 메뉴·공지를 바꾸면
+    // 앱을 열 때 조용히 읽어 반영합니다. 실패하면 아무것도 바꾸지 않습니다.
+    var S365_ADMIN_API = "https://yoonlab-oauth.kaiserjinta.workers.dev";
+    var S365_REMOTE_BANNER_DISMISS = "s365_remote_banner_dismissed_v10";
+
+    function applyRemoteConfig(cfg) {
+      if (!cfg || typeof cfg !== "object") return;
+      var hidden = Array.isArray(cfg.hidden_menus) ? cfg.hidden_menus : [];
+      var menuIds = ["levels", "review", "vocab"];
+      menuIds.forEach(function (id) {
+        var side = $("nav-" + id);
+        if (side) side.style.display = hidden.indexOf(id) !== -1 ? "none" : "";
+        var tab = $("tabbtn-" + id);
+        if (tab) tab.style.display = hidden.indexOf(id) !== -1 ? "none" : "";
+      });
+      applyRemoteBanner(cfg.banner);
+    }
+
+    function applyRemoteBanner(banner) {
+      var box = $("remoteBanner");
+      var textEl = $("remoteBannerText");
+      var linkEl = $("remoteBannerLink");
+      if (!box || !textEl) return;
+      var text = String((banner && banner.text) || "").trim();
+      if (!banner || banner.enabled !== true || !text) { box.style.display = "none"; return; }
+      var dismissed = "";
+      try { dismissed = sessionStorage.getItem(S365_REMOTE_BANNER_DISMISS) || ""; } catch (e) { dismissed = ""; }
+      if (dismissed === text) { box.style.display = "none"; return; }
+      textEl.textContent = text;
+      var link = String(banner.link || "").trim();
+      if (linkEl) {
+        if (/^https?:\/\//i.test(link)) linkEl.setAttribute("href", link);
+        else linkEl.removeAttribute("href");
+      }
+      box.style.display = "flex";
+    }
+
+    function loadRemoteConfig() {
+      try {
+        fetch(S365_ADMIN_API + "/api/config?app=study365", { cache: "no-store" })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) { if (data && data.config) applyRemoteConfig(data.config); })
+          .catch(function () { /* 기본값으로 그대로 동작 */ });
+      } catch (e) { /* 무시 */ }
+    }
+
+    window.__dismissRemoteBanner = function () {
+      var textEl = $("remoteBannerText");
+      try { sessionStorage.setItem(S365_REMOTE_BANNER_DISMISS, String((textEl && textEl.textContent) || "")); } catch (e) {}
+      var box = $("remoteBanner");
+      if (box) box.style.display = "none";
+    };
+
+    window.__openFeedback = function () {
+      var sheet = $("feedbackSheet");
+      if (!sheet) return;
+      var emailEl = $("feedbackEmail");
+      if (emailEl && !emailEl.value) {
+        try {
+          var acc = (studySync && studySync.meta && studySync.meta.account) || "";
+          if (acc) emailEl.value = acc;
+        } catch (e) { /* 무시 */ }
+      }
+      sheet.classList.add("show");
+      setTimeout(function () { var m = $("feedbackMessage"); if (m) { try { m.focus(); } catch (e) {} } }, 80);
+    };
+
+    window.__closeFeedback = function () {
+      var sheet = $("feedbackSheet");
+      if (sheet) sheet.classList.remove("show");
+    };
+
+    window.__sendFeedback = function () {
+      var msgEl = $("feedbackMessage");
+      var message = String((msgEl && msgEl.value) || "").trim();
+      if (!message) { toast("보낼 의견을 먼저 적어 주세요", 2600); if (msgEl) { try { msgEl.focus(); } catch (e) {} } return; }
+      var btn = $("feedbackSendBtn");
+      var catEl = $("feedbackCategory");
+      var nameEl = $("feedbackName");
+      var emailEl = $("feedbackEmail");
+      var payload = {
+        app_name: "study365",
+        message: message,
+        category: String((catEl && catEl.value) || "불편"),
+        name: String((nameEl && nameEl.value) || "").trim(),
+        email: String((emailEl && emailEl.value) || "").trim()
+      };
+      if (btn) { btn.disabled = true; btn.textContent = "보내는 중"; }
+      fetch(S365_ADMIN_API + "/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          if (!res.ok || !body.ok) throw new Error((body && body.error) || ("HTTP " + res.status));
+          return body;
+        });
+      }).then(function () {
+        if (msgEl) msgEl.value = "";
+        window.__closeFeedback();
+        toast("의견이 전달되었습니다. 감사합니다!", 3000);
+      }).catch(function (err) {
+        var reason = String((err && err.message) || "");
+        toast(reason === "rate_limited" ? "오늘 보낸 의견이 많아요. 잠시 뒤에 다시 보내 주세요." : "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.", 3200);
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = "의견 보내기"; }
+      });
+    };
+
     /* ---------------- 시작 ---------------- */
     hydrateIcons();
     initGate();
     initVersionBanner();
+    // v10: 어드민 원격 설정(공지·메뉴)을 조용히 반영
+    try { loadRemoteConfig(); } catch (e) { /* 무시 */ }
     if ($("appVersionLabel")) $("appVersionLabel").textContent = APP_VERSION;
     if ($("settingsVersionChip")) $("settingsVersionChip").textContent = APP_VERSION;
     // v9: 기기 간 동기화 (로그인 전이면 설정 카드에서 Google 로그인만 눌러 주세요)
