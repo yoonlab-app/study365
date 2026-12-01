@@ -859,6 +859,40 @@
     .topic-item .ti-emoji { display: flex; align-items: center; color: var(--sub); padding-top: 1px; }
     .lang-flag { font-size: 19px; font-weight: 900; letter-spacing: .02em; color: var(--accent-dark); }
     [data-mode="dark"] .lang-flag { color: var(--accent-light); }
+    /* =========================================================================
+       v8 전체화면 반응형 — 좌측 사이드바 옆 메인 영역을 화면 폭만큼 넓게 쓴다
+       (좁은 화면의 980·900px 규칙은 그대로 두고, 넓은 화면에서만 폭을 푼다)
+    ========================================================================= */
+    @media (min-width: 901px) {
+      .page {
+        max-width: none;
+        padding-left: clamp(20px, 2vw, 44px);
+        padding-right: clamp(20px, 2vw, 44px);
+      }
+      .caller-row, .level-bar, .chat, .type-row, .ct-row, .prog-row, .topic-pick { max-width: none; }
+      .msg { max-width: min(86%, 1080px); }
+      .sys-chip { max-width: min(92%, 880px); }
+      .dock-inner { max-width: min(100%, 640px); }
+      .dock-row { max-width: min(100%, 460px); }
+      .panel { padding: 18px; }
+    }
+    /* 레벨 · 리포트 · 설정은 넓은 화면에서 두 칸으로 나눠 한눈에 더 본다 */
+    @media (min-width: 1100px) {
+      #view-levels .page, #view-review .page, #view-settings .page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      #view-levels .page > .page-head,
+      #view-levels .page > .lang-grid,
+      #view-levels .page > .level-go,
+      #view-review .page > .page-title,
+      #view-review .page > .page-sub,
+      #view-review .page > .stats,
+      #view-settings .page > .page-title { grid-column: 1 / -1; }
+      #view-levels .page > .page-head { margin-bottom: 2px; }
+    }
   </style>
 </head>
 <body class="gate-open">
@@ -1410,13 +1444,21 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v7";
-    var APP_RELEASE_NOTE = "웰컴 화면 · 와이드 코칭 시작 · 라인 아이콘 · 화면 정리";
+    var APP_VERSION = "v8";
+    var APP_RELEASE_NOTE = "넓은 화면에서 대화·주제·설정이 좁은 박스 없이 화면 폭을 그대로 씁니다";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 — 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v8",
+        title: "넓은 화면 전체 배치 · 사이드바 옆 가득 채우기",
+        items: [
+          "데스크톱에서 대화창·주제·설정이 가운데 좁은 박스 대신 화면 폭을 그대로 채웁니다.",
+          "레벨·리포트·설정 화면은 두 칸으로 나눠 한 화면에서 더 많이 보입니다."
+        ]
+      },
       {
         version: "v7",
         title: "웰컴 게이트 · 와이드 코칭 시작 · 라인 아이콘",
