@@ -892,6 +892,9 @@
       #view-review .page > .stats,
       #view-settings .page > .page-title { grid-column: 1 / -1; }
       #view-levels .page > .page-head { margin-bottom: 2px; }
+      /* 주제 카드는 폭을 다 쓰고, 넓은 화면에서는 세 칸으로 나눠 본다 */
+      #view-levels .page > #levelTopicPanel { grid-column: 1 / -1; }
+      #levelTopicPanel .topic-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     }
   </style>
 </head>
@@ -1070,7 +1073,7 @@
  <div class="level-list" id="levelList"></div>
  </div>
 
- <div class="panel">
+ <div class="panel" id="levelRoundPanel">
  <div class="panel-title"><span><span data-ic="graduation"></span>이 단계 유효 회차</span><span class="pill" id="roundCountPill">0 / 10</span></div>
  <div class="prog-bar" style="height:8px;"><div class="prog-fill" id="progFill2"></div></div>
  <div id="roundHelp" style="font-size:12px; color:var(--sub); line-height:1.55; margin-top:8px;"></div>
@@ -1081,7 +1084,7 @@
  </div>
  </div>
 
- <div class="panel">
+ <div class="panel" id="levelTopicPanel">
  <div class="panel-title"><span><span data-ic="message"></span>오늘의 주제 <span class="pill" id="topicCount">24개</span></span><span id="topicCur" style="font-size:12px; color:var(--sub); font-weight:700;"></span></div>
  <div class="cat-row" id="topicCats" style="margin-bottom:8px;"></div>
  <div class="topic-list" id="topicChips"></div>
