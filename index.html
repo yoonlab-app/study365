@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <script>
-    /* 첫 방문 / 재방문 판정 — 앱이 기본값을 저장하기 전에 먼저 봅니다. */
+    /* 첫 방문 / 재방문 판정 · 앱이 기본값을 저장하기 전에 먼저 봅니다. */
     (function () {
       var returning = false;
       try {
@@ -91,7 +91,7 @@
     }
     .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(var(--accent-rgb), .3); }
     .topbar-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
-    /* 헤더 우측 새로고침 — 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다 */
+    /* 헤더 우측 새로고침 · 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다 */
     .refresh-app {
       width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; cursor: pointer; padding: 0;
       border: 1px solid var(--border); background: var(--surface2); color: var(--accent);
@@ -119,7 +119,7 @@
       background: #fff; color: var(--accent-dark); font-size: 11px; font-weight: 900; white-space: nowrap;
     }
     .version-banner .vb-close:active { transform: scale(.96); }
-    /* 배너 안 '이력 보기' — 확인을 눌러 닫아도 업데이트 이력을 다시 열 수 있습니다 */
+    /* 배너 안 '이력 보기' · 확인을 눌러 닫아도 업데이트 이력을 다시 열 수 있습니다 */
     .version-banner .vb-more {
       flex-shrink: 0; cursor: pointer; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; padding: 4px 9px;
       background: rgba(255,255,255,.18); color: #fff; font-size: 11px; font-weight: 900; white-space: nowrap;
@@ -409,7 +409,7 @@
     .cl-foot { padding: 10px 16px calc(12px + var(--safe-b)); border-top: 1px solid var(--border); }
 
     /* ---------- 모바일 보정 ---------- */
-    /* 아이폰 Safari는 입력칸 글자가 16px보다 작으면 포커스 순간 화면을 자동 확대합니다 — 모바일에서만 16px로 고정 */
+    /* 아이폰 Safari는 입력칸 글자가 16px보다 작으면 포커스 순간 화면을 자동 확대합니다 · 모바일에서만 16px로 고정 */
     @media (max-width: 768px) {
       input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
       textarea, select { font-size: 16px !important; }
@@ -421,7 +421,7 @@
       .lang-btn { padding: 6px 6px; font-size: 11.5px; }
     }
     /* =========================================================================
-       🌿 민트 리뉴얼 — B2B SaaS 레이아웃 (좌측 사이드바 · 넓은 작업 영역)
+       🌿 민트 리뉴얼 · B2B SaaS 레이아웃 (좌측 사이드바 · 넓은 작업 영역)
     ========================================================================= */
     body { display: block; background: var(--bg); }
     .app {
@@ -593,7 +593,7 @@
 
 
     /* =========================================================================
-       🚀 v6 — 언어 1탭 전환 · 주제 피커 · 유효 회차 진행 · 승급 시험
+       🚀 v6 · 언어 1탭 전환 · 주제 피커 · 유효 회차 진행 · 승급 시험
     ========================================================================= */
     .call-top {
       flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px;
@@ -634,7 +634,7 @@
     }
     [data-mode="dark"] .boost-mini { background: #2A2412; border-color: #5C4A1A; color: #FCD34D; }
 
-    /* 주제 피커 — 통화 화면 (카테고리 탭 + 가로 스크롤 칩) */
+    /* 주제 피커 · 통화 화면 (카테고리 탭 + 가로 스크롤 칩) */
     .topic-pick { display: flex; flex-direction: column; gap: 5px; width: 100%; max-width: 900px; margin: 0 auto; }
     .cat-row { display: flex; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px; }
     .cat-row::-webkit-scrollbar { display: none; }
@@ -720,7 +720,7 @@
     }
 
     /* =========================================================================
-       🔤 v6 타입 스케일 — 18(페이지 제목) · 16(섹션/카드 제목) · 14(본문·카드) · 12(캡션·배지)
+       🔤 v6 타입 스케일 · 18(페이지 제목) · 16(섹션/카드 제목) · 14(본문·카드) · 12(캡션·배지)
           입력창은 iOS 자동 확대를 막기 위해 16px 고정
     ========================================================================= */
     .page-title { font-size: 18px; letter-spacing: -.3px; }
@@ -793,6 +793,8 @@
     }
     .gate-cta:active { transform: scale(.985); }
     .gate-cta .gate-arrow { width: 18px; height: 18px; opacity: .9; }
+    .gate-google { margin-top: 14px; display: flex; justify-content: center; min-height: 0; }
+    .gate-google-note { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--sub); text-align: center; }
     .gate-note {
       margin-top: 22px; display: flex; align-items: flex-start; gap: 7px; text-align: left;
       font-size: 12px; line-height: 1.55; color: var(--sub);
@@ -839,7 +841,7 @@
     [data-mode="dark"] .key-steps-line { color: var(--accent-light); }
 
     /* =========================================================================
-       v7 타입 규칙 — 입력창·텍스트영역은 데스크톱 14px, 모바일에서만 16px
+       v7 타입 규칙 · 입력창·텍스트영역은 데스크톱 14px, 모바일에서만 16px
           (아이폰 Safari 자동 확대는 아래 @media(max-width:768px) 16px 규칙이 막습니다)
     ========================================================================= */
     .text-input, .type-row input, textarea, select, .stage-select,
@@ -851,7 +853,7 @@
     .gate-note, .gate-sub, .page-sub, .row .desc, .cl-list li, .rep-line, .key-note, .empty { word-break: keep-all; }
     .page-head .page-sub, .page-title + .page-sub { margin-top: 4px; }
 
-    /* 아이콘 크기 — 쓰이는 자리마다 조금씩 다릅니다 */
+    /* 아이콘 크기 · 쓰이는 자리마다 조금씩 다릅니다 */
     .sb-ico[data-ic] { width: 20px; height: 20px; }
     .sb-mark { width: 20px; flex-shrink: 0; text-align: center; font-size: 12px; font-weight: 900; color: #7DF0C6; letter-spacing: .02em; }
     .panel-title > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
@@ -872,7 +874,7 @@
     .lang-flag { font-size: 19px; font-weight: 900; letter-spacing: .02em; color: var(--accent-dark); }
     [data-mode="dark"] .lang-flag { color: var(--accent-light); }
     /* =========================================================================
-       v8 전체화면 반응형 — 좌측 사이드바 옆 메인 영역을 화면 폭만큼 넓게 쓴다
+       v8 전체화면 반응형 · 좌측 사이드바 옆 메인 영역을 화면 폭만큼 넓게 쓴다
        (좁은 화면의 980·900px 규칙은 그대로 두고, 넓은 화면에서만 폭을 푼다)
     ========================================================================= */
     @media (min-width: 901px) {
@@ -920,6 +922,8 @@
  <span>시작하기</span>
  <span class="gate-arrow" data-ic="arrow-right"></span>
  </button>
+ <div class="gate-google" id="gateGoogleBox"></div>
+ <p class="gate-google-note">API 키 없이 Google 로그인만 하면 무료로 시작합니다</p>
  <p class="gate-note" id="gateNote" style="display:none">
  <span data-ic="lock"></span>
  <span>기존 학습 기록·수업 메모리는 안전하게 보관되며 유실되지 않습니다</span>
@@ -1262,8 +1266,18 @@
  <button type="button" class="btn ghost" style="width:100%; margin-top:8px;" onclick="window.__copyDiag()"><span data-ic="clipboard"></span>진단 정보 복사</button>
  </div>
 
+ <div class="panel" id="trialPanel">
+ <div class="panel-title"><span><span data-ic="zap"></span>무료 체험</span><span class="pill" id="trialPill">로그인 전</span></div>
+ <div id="trialBody" style="font-size:12px; color:var(--sub); line-height:1.6;">구글 로그인만 하면 API 키 없이 바로 1:1 회화를 연습할 수 있어요.</div>
+ <div id="trialGoogleBox" style="margin-top:10px; display:flex; justify-content:center;"></div>
+ <div class="btn-row" id="trialBtnRow" style="display:none;">
+ <button type="button" class="btn ghost" onclick="window.__s365TrialSignOut()">로그아웃</button>
+ </div>
+ </div>
+
  <div class="panel" id="aiPanel">
- <div class="panel-title"><span><span data-ic="key"></span>AI 대화 연결</span><span class="pill" id="aiKeyPill">30초</span></div>
+ <div class="panel-title"><span><span data-ic="key"></span>내 API 키 (선택)</span><span class="pill" id="aiKeyPill">선택</span></div>
+ <div style="font-size:12px; color:var(--sub); line-height:1.5; margin-bottom:8px;">무료 체험만 쓸 때는 비워 두세요. 내 키를 넣으면 하루 횟수 제한 없이 쓰고, Claude도 고를 수 있어요.</div>
  <div class="key-steps-line"><b>1</b> Google AI 키 받기 <i>→</i> <b>2</b> 붙여넣기 <i>→</i> <b>3</b> 완료</div>
  <div class="seg" id="providerSeg" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
  <button type="button" class="btn ghost" id="prov-claude" onclick="window.__setProvider('claude')">Claude (빠름·추천)</button>
@@ -1325,6 +1339,28 @@
  </div>
  <div class="cl-body" id="examSheetBody"></div>
  <div class="cl-foot" id="examFoot"></div>
+ </div>
+ </div>
+
+ <div class="cl-overlay" id="trialSheet" onclick="if(event.target===this)window.__s365CloseTrial()" role="dialog" aria-modal="true" aria-labelledby="trialSheetTitle">
+ <div class="cl-sheet">
+ <div class="cl-head">
+ <div style="min-width:0;">
+ <h2 id="trialSheetTitle">Google 로그인하고 바로 시작</h2>
+ <p>API 키를 발급받지 않아도 무료로 1:1 회화를 연습할 수 있어요.</p>
+ </div>
+ <button type="button" class="cl-x" onclick="window.__s365CloseTrial()" aria-label="무료 체험 창 닫기"><span data-ic="x"></span></button>
+ </div>
+ <div class="cl-body">
+ <div id="trialSheetBox" style="display:flex; justify-content:center; margin:4px 0 10px;"></div>
+ <div style="font-size:12px; color:var(--sub); line-height:1.6;">
+ 서버는 구글 계정 이메일과 오늘 남은 체험 횟수만 확인합니다. 대화 내용은 이 브라우저에만 저장되고, 구글 비밀번호나 메일·일정은 보지 않습니다.
+ </div>
+ <div style="font-size:12px; color:var(--sub); line-height:1.6; margin-top:8px;">
+ 하루 무료 횟수를 다 쓰면 설정에서 내 Gemini 키를 넣어 계속 연습할 수 있어요.
+ </div>
+ <div id="trialSheetStatus" style="font-size:12px; color:var(--accent-dark); line-height:1.6; margin-top:10px; font-weight:800;"></div>
+ </div>
  </div>
  </div>
 
@@ -1426,7 +1462,7 @@
  <!-- v9: 기기 간 클라우드 동기화 클라이언트 (Cloudflare Worker /api/sync/* 전용) -->
  <script>
 /* =============================================================================
-   ☁️ 기기 간 클라우드 동기화 — 세 앱(Hands · AI 커리어 스튜디오 · Study 365) 공통 클라이언트
+   ☁️ 기기 간 클라우드 동기화 · 세 앱(Hands · AI 커리어 스튜디오 · Study 365) 공통 클라이언트
    Cloudflare Worker(yoonlab-oauth) + D1(yoonlab-hands-db) 의 /api/sync/* 를 씁니다.
 
    구분값은 언제나 "구글 계정 이메일"이고, 그 이메일은 서버가 구글 액세스 토큰으로
@@ -1441,7 +1477,7 @@
        onApplied: () => location.reload(),    // 원격 값을 이 기기에 내려받은 직후
      });
      await sync.boot();       // 앱을 열 때 한 번
-     sync.pushNow();          // (선택) 저장 직후 바로 밀어 올리기 — 보통은 자동
+     sync.pushNow();          // (선택) 저장 직후 바로 밀어 올리기 · 보통은 자동
    저장은 자동입니다. keys 에 들어 있는 localStorage 키가 바뀌면 debounce 후 push 합니다.
    ============================================================================= */
 (function (global) {
@@ -1884,13 +1920,22 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v10";
-    var APP_RELEASE_NOTE = "앱 안에서 바로 보내는 개선 의견 · 어드민 공지·메뉴 설정";
+    var APP_VERSION = "v11";
+    var APP_RELEASE_NOTE = "구글 로그인만 하면 API 키 없이 바로 무료 체험으로 대화";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
-    // 버전별 업데이트 이력 — 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
+    // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v11",
+        title: "구글 로그인만 하면 무료 체험으로 바로 대화",
+        items: [
+          "API 키를 발급받지 않아도 Google 로그인만 하면 1:1 회화를 바로 연습합니다. 설정의 무료 체험에서 로그인하거나, 시작 안내의 Google 버튼을 누르세요.",
+          "하루 무료 횟수와 남은 횟수가 설정에 나오고, 다 쓰면 내일 자정에 다시 채워집니다. 내 Gemini 키를 넣으면 제한 없이 이어서 쓸 수 있어요.",
+          "로그인은 구글 ID 확인 한 번으로 끝나고 구글 비밀번호·메일·일정은 보지 않습니다. 대화 내용은 이 브라우저에만 저장되고, 로그인 세션과 API 키는 기기 간 동기화에 실리지 않습니다."
+        ]
+      },
       {
         version: "v10",
         title: "개선 의견 바로 보내기 · 어드민 공지·메뉴 설정",
@@ -1994,6 +2039,391 @@
       toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 3200);
     }
 
+    /* ================= 무료 체험 · Google 로그인 (v11) =================
+       구글 로그인(ID token) 을 워커 /api/auth/google 에 확인받아 hns_ 세션을 받고,
+       그 세션으로 /api/ai/trial 을 부릅니다. 워커에는 구글 액세스 토큰을 보내지 않습니다.
+       · 세션은 이 브라우저 localStorage 에만 두고, 기기 간 동기화(s365_·steady_) 대상에서 뺍니다.
+       · 워커가 아직 로그인 개편 전 판이면(404) 전환용으로만 액세스 토큰을 메모리에 두고 씁니다.
+       · 내 API 키를 넣은 사용자는 그 키로 직접 부르고, 이 경로를 쓰지 않습니다. */
+    var S365_API = "https://yoonlab-oauth.kaiserjinta.workers.dev";
+    var S365_GOOGLE_CLIENT_ID = "101735770554-q5t58ta2g67m2hja67ihq5vt8766q5qf.apps.googleusercontent.com";
+    var S365_AUTH_KEY = "s365_auth_session_v1";
+    var S365_TRIAL_MODEL = "gemini-3.5-flash-lite";
+
+    var s365Auth = { token: "", email: "", hd: "", expires: 0, absolute: 0, reauthDue: 0 };
+    var s365Trial = { limit: 0, remaining: null, unlimited: false, resetsAt: "", checked: false, note: "" };
+    var s365Legacy = { token: "", expires: 0 };
+    var s365GsiLoading = null, s365GsiInit = false, s365RenewWaiter = null;
+
+    function s365LoadAuth() {
+      var raw = getStore(S365_AUTH_KEY, "");
+      if (!raw) return;
+      try {
+        var d = JSON.parse(raw);
+        if (d && typeof d.token === "string") {
+          s365Auth = {
+            token: d.token, email: String(d.email || ""), hd: String(d.hd || ""),
+            expires: Number(d.expires) || 0, absolute: Number(d.absolute) || 0, reauthDue: Number(d.reauthDue) || 0
+          };
+        }
+      } catch (e) { s365Auth = { token: "", email: "", hd: "", expires: 0, absolute: 0, reauthDue: 0 }; }
+    }
+    function s365SaveAuth(token, email, hd, sessionExpiresAt, absoluteExpiresAt, reauthDueAt) {
+      s365Auth = {
+        token: String(token || ""), email: String(email || ""), hd: String(hd || ""),
+        expires: Date.parse(String(sessionExpiresAt || "")) || (Date.now() + 30 * 24 * 3600 * 1000),
+        absolute: Date.parse(String(absoluteExpiresAt || "")) || 0,
+        reauthDue: Date.parse(String(reauthDueAt || "")) || 0
+      };
+      try { setStore(S365_AUTH_KEY, JSON.stringify(s365Auth)); } catch (e) {}
+    }
+    function s365ClearAuth() {
+      s365Auth = { token: "", email: "", hd: "", expires: 0, absolute: 0, reauthDue: 0 };
+      s365Legacy = { token: "", expires: 0 };
+      s365Trial.checked = false;
+      s365Trial.remaining = null;
+      s365Trial.unlimited = false;
+      try { window.localStorage.removeItem(S365_AUTH_KEY); } catch (e) {}
+    }
+    function s365SessionToken() {
+      if (!s365Auth.token) return "";
+      if (s365Auth.expires && Date.now() > s365Auth.expires) return "";
+      return s365Auth.token;
+    }
+    function s365AuthToken() {
+      var t = s365SessionToken();
+      if (t) return t;
+      if (s365Legacy.token && Date.now() < s365Legacy.expires - 30000) return s365Legacy.token;
+      return "";
+    }
+    function s365IsSignedIn() { return !!s365AuthToken(); }
+    function s365TrialReady() { return !!s365AuthToken() && s365Trial.remaining !== 0; }
+    function s365AIReady() { return hasApiKey() || s365TrialReady(); }
+
+    function s365AuthErrorText(code) {
+      if (code === "invalid_id_token") return "구글 로그인 정보를 확인하지 못했어요. 한 번 더 눌러 주세요.";
+      if (code === "identity_conflict") return "이 이메일에 다른 구글 계정이 연결되어 있어요. 담당자에게 알려 주세요.";
+      if (code === "trial_limit_exceeded") return "오늘 무료 체험 횟수를 다 썼어요. 내 API 키를 넣으면 계속할 수 있어요.";
+      if (code === "trial_not_configured" || code === "db_not_bound") return "무료 체험을 지금 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.";
+      if (code === "auth_temporarily_unavailable") return "구글 확인이 잠시 안 돼요. 조금 뒤 다시 시도해 주세요.";
+      if (code === "rate_limited") return "요청이 잠시 많았어요. 1분 뒤 다시 시도해 주세요.";
+      if (code === "invalid_session" || code === "session_expired") return "로그인이 만료됐어요. 한 번 더 눌러 주세요.";
+      if (code === "reauth_required") return "보안 확인이 필요해요. 구글 로그인을 한 번 더 눌러 주세요.";
+      if (code === "login_required") return "Google 로그인이 필요해요.";
+      return "로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+    }
+
+    function s365ApiJson(path, opts, timeoutMs) {
+      opts = opts || {};
+      var headers = opts.headers || {};
+      var init = { method: opts.method || "GET", cache: "no-store", headers: headers };
+      if (opts.body !== undefined) {
+        init.body = typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body);
+        headers["Content-Type"] = "application/json";
+      }
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 20000) : null;
+      if (ctrl) init.signal = ctrl.signal;
+      return fetch(S365_API + path, init).then(function (res) {
+        return res.text().then(function (t) {
+          var j = {};
+          try { j = t ? JSON.parse(t) : {}; } catch (e) { j = { error: "bad_response" }; }
+          var out = { ok: !!res.ok, status: Number(res.status) || 0, j: j };
+          try {
+            if (res.headers && res.headers.get) {
+              out.trialRemaining = res.headers.get("X-Trial-Remaining");
+              out.trialLimit = res.headers.get("X-Trial-Limit");
+              out.trialAdmin = res.headers.get("X-Trial-Admin");
+            }
+          } catch (e) {}
+          return out;
+        });
+      }).then(function (out) {
+        if (timer) clearTimeout(timer);
+        return out;
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        var e2 = new Error((err && err.name === "AbortError") ? "timeout" : "network");
+        e2.network = true;
+        throw e2;
+      });
+    }
+
+    function s365LoadGsi() {
+      if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(true);
+      if (s365GsiLoading) return s365GsiLoading;
+      s365GsiLoading = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true;
+        s.defer = true;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { s365GsiLoading = null; reject(new Error("gsi_load_failed")); };
+        document.head.appendChild(s);
+      });
+      return s365GsiLoading;
+    }
+    function s365InitGoogle() {
+      return s365LoadGsi().then(function () {
+        var g = window.google;
+        if (!g || !g.accounts || !g.accounts.id) throw new Error("gsi_unavailable");
+        if (!s365GsiInit) {
+          g.accounts.id.initialize({
+            client_id: S365_GOOGLE_CLIENT_ID,
+            callback: s365OnGoogleCredential,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            ux_mode: "popup",
+            context: "signin",
+            use_fedcm_for_prompt: true
+          });
+          s365GsiInit = true;
+        }
+        return true;
+      });
+    }
+    function s365OnGoogleCredential(resp) {
+      var cred = String((resp && resp.credential) || "");
+      if (!cred) return;
+      if (s365RenewWaiter) { var w = s365RenewWaiter; s365RenewWaiter = null; w(cred); return; }
+      s365ExchangeIdToken(cred);
+    }
+    function s365RenderGoogleButton(box) {
+      if (!box) return Promise.resolve(false);
+      if (s365IsSignedIn()) { box.innerHTML = ""; return Promise.resolve(false); }
+      return s365InitGoogle().then(function () {
+        box.innerHTML = "";
+        window.google.accounts.id.renderButton(box, {
+          theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: 300
+        });
+        return true;
+      }).catch(function () {
+        box.innerHTML = '<button type="button" class="btn ghost" style="width:auto; padding:9px 14px;" onclick="window.__s365TrialStart()">Google 로그인 다시 시도</button>';
+        return false;
+      });
+    }
+    function s365EnsureGoogleButtons() {
+      if (s365IsSignedIn()) return;
+      s365RenderGoogleButton($("trialGoogleBox"));
+      s365RenderGoogleButton($("gateGoogleBox"));
+    }
+
+    function s365ExchangeIdToken(idToken) {
+      return s365ApiJson("/api/auth/google", { method: "POST", body: { id_token: idToken } }, 20000)
+      .then(function (r) {
+        if (r.ok && r.j && r.j.token) {
+          s365SaveAuth(r.j.token, r.j.email, r.j.hd, r.j.session_expires_at, r.j.absolute_expires_at, r.j.reauth_due_at);
+          s365Trial.note = "";
+          s365AfterSignIn();
+          return true;
+        }
+        if (r.status === 404 || (r.j && r.j.error === "not_found")) return s365LegacySignIn();
+        s365Trial.note = s365AuthErrorText((r.j && r.j.error) || ("HTTP " + r.status));
+        renderTrialCard();
+        return false;
+      })
+      .catch(function () {
+        s365Trial.note = "로그인 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+        renderTrialCard();
+        return false;
+      });
+    }
+
+    // 워커가 로그인 개편 전 판(v1.2.0)일 때만 쓰는 전환용 경로입니다.
+    // 구글 액세스 토큰은 메모리에만 두고 저장하지 않습니다.
+    function s365LegacySignIn() {
+      return s365LoadGsi().then(function () {
+        var oauth2 = window.google && window.google.accounts && window.google.accounts.oauth2;
+        if (!oauth2) throw new Error("gsi_unavailable");
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var client = oauth2.initTokenClient({
+            client_id: S365_GOOGLE_CLIENT_ID,
+            scope: "openid email profile",
+            prompt: "consent",
+            callback: function (resp) {
+              if (settled) return;
+              settled = true;
+              if (!resp || !resp.access_token) { reject(new Error("login_failed")); return; }
+              resolve(resp);
+            },
+            error_callback: function (e) {
+              if (settled) return;
+              settled = true;
+              reject(new Error((e && e.type) || "login_closed"));
+            }
+          });
+          try { client.requestAccessToken(); } catch (e) { reject(e); }
+        });
+      }).then(function (resp) {
+        s365Legacy = { token: String(resp.access_token || ""), expires: Date.now() + (Number(resp.expires_in) || 3600) * 1000 };
+        return s365RefreshTrial().then(function (ok) {
+          if (!ok) {
+            s365Legacy = { token: "", expires: 0 };
+            renderTrialCard();
+            return false;
+          }
+          s365AfterSignIn();
+          return true;
+        });
+      }).catch(function () {
+        s365Trial.note = "구글 로그인을 마치지 못했어요. 다시 시도해 주세요.";
+        renderTrialCard();
+        return false;
+      });
+    }
+
+    function s365RefreshTrial() {
+      var token = s365AuthToken();
+      if (!token) return Promise.resolve(false);
+      return s365ApiJson("/api/ai/trial", { headers: { Authorization: "Bearer " + token } }, 15000).then(function (r) {
+        if (r.ok && r.j && r.j.ok) {
+          s365Trial.checked = true;
+          s365Trial.limit = Number(r.j.limit) || 0;
+          s365Trial.remaining = (r.j.remaining === null || r.j.remaining === undefined) ? null : Number(r.j.remaining);
+          s365Trial.unlimited = !!r.j.unlimited;
+          s365Trial.resetsAt = r.j.resets_at || "";
+          if (r.j.email && !s365Auth.email) s365Auth.email = r.j.email;
+          s365Trial.note = s365Trial.remaining === 0 ? s365AuthErrorText("trial_limit_exceeded") : "";
+          renderTrialCard();
+          return true;
+        }
+        if (r.status === 401) {
+          var code = (r.j && r.j.error) || "";
+          if (code === "reauth_required") {
+            return s365Renew().then(function (ok) { return ok ? s365RefreshTrial() : false; });
+          }
+          s365ClearAuth();
+          s365Trial.note = "로그인이 만료됐어요. Google 로그인을 한 번 더 눌러 주세요.";
+          renderTrialCard();
+          return false;
+        }
+        s365Trial.note = s365AuthErrorText((r.j && r.j.error) || ("HTTP " + r.status));
+        renderTrialCard();
+        return false;
+      }).catch(function () { return false; });
+    }
+
+    // 하루 한 번 다시 구글에게 확인받는 자리입니다. 새 ID token 이 필요할 때만 조용히 시도합니다.
+    function s365Renew() {
+      var token = s365SessionToken();
+      if (!token) return Promise.resolve(false);
+      return s365InitGoogle().then(function () {
+        return new Promise(function (resolve) {
+          s365RenewWaiter = resolve;
+          try { window.google.accounts.id.prompt(); } catch (e) { s365RenewWaiter = null; resolve(""); }
+          setTimeout(function () { if (s365RenewWaiter === resolve) { s365RenewWaiter = null; resolve(""); } }, 4000);
+        });
+      }).then(function (idToken) {
+        if (!idToken) return false;
+        return s365ApiJson("/api/auth/google/renew", {
+          method: "POST", headers: { Authorization: "Bearer " + token }, body: { id_token: idToken }
+        }, 20000).then(function (r) {
+          if (r.ok && r.j && r.j.ok) {
+            s365Auth.reauthDue = Date.parse(String(r.j.reauth_due_at || "")) || 0;
+            s365Auth.expires = Date.parse(String(r.j.session_expires_at || "")) || s365Auth.expires;
+            if (r.j.absolute_expires_at) s365Auth.absolute = Date.parse(String(r.j.absolute_expires_at)) || s365Auth.absolute;
+            try { setStore(S365_AUTH_KEY, JSON.stringify(s365Auth)); } catch (e) {}
+            return true;
+          }
+          return false;
+        });
+      }).catch(function () { return false; });
+    }
+
+    function s365TrialCall(payload, gen) {
+      var token = s365AuthToken();
+      if (!token) return Promise.reject(new Error("login_required"));
+      var body = JSON.parse(JSON.stringify(payload || {}));
+      var g = JSON.parse(JSON.stringify(gen || {}));
+      delete g.thinkingConfig;
+      if (!g.maxOutputTokens) g.maxOutputTokens = 700;
+      body.generationConfig = g;
+      return s365ApiJson("/api/ai/trial?model=" + encodeURIComponent(S365_TRIAL_MODEL), {
+        method: "POST", headers: { Authorization: "Bearer " + token }, body: body
+      }, 30000).then(function (res) {
+        res.model = S365_TRIAL_MODEL;
+        s365NoteTrial(res);
+        return res;
+      });
+    }
+    function s365NoteTrial(res) {
+      if (!res) return;
+      if (res.trialAdmin === "1") { s365Trial.unlimited = true; s365Trial.remaining = null; }
+      else if (res.trialRemaining !== undefined && res.trialRemaining !== null && res.trialRemaining !== "") {
+        s365Trial.checked = true;
+        s365Trial.remaining = Number(res.trialRemaining);
+      }
+      if (res.trialLimit) s365Trial.limit = Number(res.trialLimit);
+      renderTrialCard();
+    }
+
+    function s365TrialStatusText() {
+      if (!s365IsSignedIn()) return "구글 로그인만 하면 API 키 없이 바로 1:1 회화를 연습할 수 있어요.";
+      var who = s365Auth.email ? (s365Auth.email + " 계정") : "구글 계정";
+      if (s365Trial.unlimited) return who + "으로 무료 체험 중이에요. 오늘은 횟수 제한 없이 쓸 수 있어요.";
+      if (s365Trial.remaining === null) return who + "으로 로그인됐어요. 무료 체험으로 대화를 이어갑니다.";
+      if (s365Trial.remaining <= 0) return "오늘 무료 체험 " + s365Trial.limit + "회를 다 썼어요. 내일 자정에 다시 채워지고, 내 API 키를 넣으면 바로 이어갈 수 있어요.";
+      return who + " · 오늘 남은 무료 체험 " + s365Trial.remaining + "회" + (s365Trial.limit ? " (하루 " + s365Trial.limit + "회)" : "") + " · 자정에 다시 채워져요.";
+    }
+    function renderTrialCard() {
+      var body = $("trialBody"), pill = $("trialPill"), row = $("trialBtnRow");
+      if (body) body.textContent = (s365Trial.note ? s365Trial.note + " " : "") + s365TrialStatusText();
+      if (pill) {
+        pill.textContent = !s365IsSignedIn() ? "로그인 전" : (s365Trial.remaining === 0 ? "오늘 다 씀" : "사용 중");
+        pill.style.color = (!s365IsSignedIn() || s365Trial.remaining === 0) ? "var(--sub)" : "var(--accent-dark)";
+      }
+      if (row) row.style.display = s365IsSignedIn() ? "flex" : "none";
+      if (s365IsSignedIn()) {
+        if ($("trialGoogleBox")) $("trialGoogleBox").innerHTML = "";
+        if ($("gateGoogleBox")) $("gateGoogleBox").innerHTML = "";
+      }
+      var st = $("trialSheetStatus");
+      if (st) st.textContent = s365IsSignedIn() ? s365Trial.note || "로그인됐어요." : "";
+    }
+    function s365AfterSignIn() {
+      s365CloseTrialSheet();
+      renderTrialCard();
+      s365RefreshTrial();
+      // 같은 계정이면 기기 간 동기화도 이어서 맞춥니다. (세션이 그대로 증명이 됩니다)
+      try { if (studySync) studySyncBoot(); } catch (e) {}
+      try { if (window.__gateStart) window.__gateStart(); } catch (e) {}
+      toast("Google 로그인됐어요. 이제 무료로 대화할 수 있어요.", 3500);
+    }
+    function s365SignOut() {
+      var token = s365AuthToken();
+      s365ClearAuth();
+      s365Trial.note = "";
+      renderTrialCard();
+      s365EnsureGoogleButtons();
+      toast("로그아웃했어요. 기록은 이 기기에 그대로 남아 있어요.", 3000);
+      if (!token) return;
+      s365ApiJson("/api/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }, 8000).catch(function () {});
+    }
+    function s365OpenTrialSheet() {
+      var sh = $("trialSheet");
+      if (!sh) { s365EnsureGoogleButtons(); return; }
+      sh.classList.add("show");
+      renderTrialCard();
+      s365RenderGoogleButton($("trialSheetBox"));
+      try { if (window.google && window.google.accounts && window.google.accounts.id) window.google.accounts.id.prompt(); } catch (e) {}
+    }
+    function s365CloseTrialSheet() { var sh = $("trialSheet"); if (sh) sh.classList.remove("show"); }
+    window.__s365TrialStart = s365OpenTrialSheet;
+    window.__s365CloseTrial = s365CloseTrialSheet;
+    window.__s365TrialSignOut = s365SignOut;
+    window.__s365Trial = {
+      state: function () { return { signedIn: s365IsSignedIn(), email: s365Auth.email, remaining: s365Trial.remaining, limit: s365Trial.limit, note: s365Trial.note }; },
+      signIn: function () { s365OpenTrialSheet(); },
+      signOut: s365SignOut
+    };
+    function initTrial() {
+      s365LoadAuth();
+      renderTrialCard();
+      if (s365IsSignedIn()) s365RefreshTrial();
+      else s365EnsureGoogleButtons();
+    }
+
     /* ---------------- 새 버전 배너 · 새로고침 ---------------- */
     // 이 브라우저에서 아직 확인하지 않은 버전이면 앱 맨 위에 한 줄 띄웁니다.
     function initVersionBanner() {
@@ -2057,7 +2487,7 @@
       if (e.key === "Escape") window.__closeChangelog();
     });
 
-    // 헤더 오른쪽 '' — localStorage에 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다.
+    // 헤더 오른쪽 '' · localStorage에 저장된 학습 기록·설정은 그대로 두고 앱만 다시 엽니다.
     window.__reloadApp = function () {
       // 통화 중에 새로고침하면 말하던 통화가 끊기므로 한 번 더 물어봅니다.
       if (isCalling) {
@@ -2217,7 +2647,7 @@
     var LANG_MARK = { zh: "中", en: "EN", ja: "日" };
 
     /* ---------------- 5단계 레벨 (언어 공통) ----------------
-       기초 · 초급 · 중급 · 고급 · 원어민 — 고른 단계의 설명이 코치 프롬프트에 그대로 들어가고,
+       기초 · 초급 · 중급 · 고급 · 원어민 · 고른 단계의 설명이 코치 프롬프트에 그대로 들어가고,
        언어마다 따로 저장됩니다(s365_prof_<lang>). */
     var PROF_LEVELS = [
       {
@@ -2252,7 +2682,7 @@
     }
     function profLevel(lang) { return PROF_LEVELS[profIdx(lang) - 1]; }
     function profName(lang) { return profLevel(lang).ko; }
-    // 주제는 언어별 24개(6개 카테고리)에서 고릅니다 — 자세한 데이터는 아래 TOPIC_GROUPS.
+    // 주제는 언어별 24개(6개 카테고리)에서 고릅니다 · 자세한 데이터는 아래 TOPIC_GROUPS.
     function topicOf(lang) { var d = topicDetail(lang); return d ? d.t.n : ""; }
 
     /* ---------------- 상태 ---------------- */
@@ -2426,7 +2856,7 @@
     function topicPrompt(lang) {
       var d = topicDetail(lang);
       if (!d) return "";
-      return d.g.label + " · " + d.t.n + " — " + d.t.d + (d.t.h ? " | Scenario: " + d.t.h : "");
+      return d.g.label + " · " + d.t.n + " · " + d.t.d + (d.t.h ? " | Scenario: " + d.t.h : "");
     }
     function topicCount(lang) { return flatTopics(lang).length; }
     function fitLabel(fit) {
@@ -2475,7 +2905,7 @@
     function memoryPrompt(lang) {
       if (!hasMemory(lang)) return "";
       var m = loadMemory(lang), L = [];
-      L.push("STUDENT MEMORY — from earlier lessons with this same learner (use it naturally; never read it out or mention that you keep notes):");
+      L.push("STUDENT MEMORY · from earlier lessons with this same learner (use it naturally; never read it out or mention that you keep notes):");
       if (m.goals_or_job) L.push("- Their work / goal: " + m.goals_or_job);
       if (m.recent_topics.length) L.push("- Topics you already talked about: " + m.recent_topics.slice(0, 6).join(" / "));
       if (m.recurring_mistakes.length) L.push("- Patterns they keep getting wrong (watch for these; correct them naturally, do not list them): " + m.recurring_mistakes.slice(0, 5).join(" / "));
@@ -2703,8 +3133,8 @@
     function setClinic(lang, c) { setStore("s365_clinic_" + (lang || currentLang), c ? JSON.stringify(c) : ""); }
     function policyPrompt(lang) {
       var out = [], b = boostInfo(lang), c = clinicInfo(lang), lv = profIdx(lang);
-      if (b && b.level === lv) out.push("FOCUSED WEAK-POINT TRACK — the learner failed the level-up test and has " + b.remaining + " sessions of focused repair. Build each session around: " + ((b.weak && b.weak.length) ? b.weak.join(" / ") : "accuracy and fluency at this level") + ". Recycle them naturally and check them again near the end.");
-      if (c && c.level === lv) out.push("INTENSIVE CLINIC — after many sessions at this level the learner still has not passed the level-up test. Diagnose the root cause (pronunciation, listening, grammar habits, confidence), slow down, rebuild the basics of this level, and near the end say honestly whether stepping down one level to consolidate would help.");
+      if (b && b.level === lv) out.push("FOCUSED WEAK-POINT TRACK · the learner failed the level-up test and has " + b.remaining + " sessions of focused repair. Build each session around: " + ((b.weak && b.weak.length) ? b.weak.join(" / ") : "accuracy and fluency at this level") + ". Recycle them naturally and check them again near the end.");
+      if (c && c.level === lv) out.push("INTENSIVE CLINIC · after many sessions at this level the learner still has not passed the level-up test. Diagnose the root cause (pronunciation, listening, grammar habits, confidence), slow down, rebuild the basics of this level, and near the end say honestly whether stepping down one level to consolidate would help.");
       return out.join("\n");
     }
     function examPrompt() {
@@ -2937,7 +3367,7 @@
       var res = recordSession({ lang: lang, level: sessionLevel, seconds: callSeconds, turns: sessionTurns, texts: texts, coach: coach, corrections: corr, topic: sessionTopic, ended: !!ended });
       if (chats[lang]) {
         if (!res.valid) {
-          chats[lang].push({ sender: "sys", target: Math.floor(callSeconds / 60) + "분 " + (callSeconds % 60) + "초 연습 — " + Math.round(res.needed / 60) + "분을 넘겨야 유효 회차(+1)와 회차 리포트가 생겨요. 지금은 기록에만 남겼어요." });
+          chats[lang].push({ sender: "sys", target: Math.floor(callSeconds / 60) + "분 " + (callSeconds % 60) + "초 연습 · " + Math.round(res.needed / 60) + "분을 넘겨야 유효 회차(+1)와 회차 리포트가 생겨요. 지금은 기록에만 남겼어요." });
         } else {
           chats[lang].push({ sender: "sys", target: "유효 회차 +1 · " + LANGS[lang].label + " " + sessionLevel + "단계 " + levelCount(lang, sessionLevel) + "/" + EXAM_NEED + "회 · 회차 리포트를 만들었어요." });
         }
@@ -3241,7 +3671,7 @@
       if (isCalling && live) { window.__hangup(); return; }
       window.__mic();
     };
-    // 넓은 '1:1 코칭 시작' 버튼 — 키가 없으면 한 번만 부드럽게 안내하고, 연습 모드로도 이어 갈 수 있게 합니다.
+    // 넓은 '1:1 코칭 시작' 버튼 · 키가 없으면 한 번만 부드럽게 안내하고, 연습 모드로도 이어 갈 수 있게 합니다.
     var keyNoticeShown = false;
     function openKeySheet() { var el = $("keySheet"); if (el) el.classList.add("show"); }
     function closeKeySheet() { var el = $("keySheet"); if (el) el.classList.remove("show"); }
@@ -4036,7 +4466,7 @@
       return null;
     }
 
-    // ⌨️ 키보드 받아쓰기: 아이폰 자체 받아쓰기(키보드 🎤)를 사용 — 브라우저 음성인식 버그와 무관하고 실시간·수정 가능
+    // ⌨️ 키보드 받아쓰기: 아이폰 자체 받아쓰기(키보드 🎤)를 사용 · 브라우저 음성인식 버그와 무관하고 실시간·수정 가능
     function kbdMode() { return getStore("s365_kbd2", "0") === "1"; }
     function openKeyboard() {
       wantListen = false;
@@ -4243,13 +4673,13 @@
         "You are " + info.persona + ", on a live 1:1 PHONE CALL lesson with a Korean adult learner.",
         topic ? "Today's topic, chosen by the learner: " + topic + "." : "No fixed topic today: let the learner's day and work life lead.",
         "",
-        "LEARNER LEVEL — fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + ").",
+        "LEARNER LEVEL · fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + ").",
         pv.prompt,
         lv ? "For reference only: past calls suggest their speaking is around " + lv.toFixed(1) + "/5. Stay inside the fixed level above." : "",
         memoryPrompt(currentLang),
         policyPrompt(currentLang),
         examPrompt(),
-        korVisible() ? "" : "PRONUNCIATION HINTS: this learner is at an advanced level — never spell out pronunciations or transliterate; let them rely on their ear.",
+        korVisible() ? "" : "PRONUNCIATION HINTS: this learner is at an advanced level · never spell out pronunciations or transliterate; let them rely on their ear.",
         "",
         "BE RESPONSIVE, NOT ONE-SIDED:",
         "- The learner should talk most of the time. Keep each of your turns to 1-2 short sentences, then stop and let them answer. Never give long monologues or explanations.",
@@ -4716,7 +5146,7 @@
       if (useAISTT()) getACtx();   // 아이폰: 오디오 장치는 터치 순간에 깨워 둬야 함
       isCalling = true;
       // 기억이 있으면 AI가 첫인사를 만들므로, 준비된 기본 인사말은 먼저 지웁니다.
-      var aiOpening = hasApiKey() && hasMemory(currentLang);
+      var aiOpening = s365AIReady() && hasMemory(currentLang);
       if (aiOpening) { dropPlaceholderGreeting(currentLang); renderChat(); }
       startSession();
       syncCallButtons();
@@ -4810,8 +5240,8 @@
       asked = asked.slice(-12);
       return [
         "You are " + info.persona + ", having a live 1:1 PHONE conversation lesson with a Korean adult learner.",
-        topic ? "Today's topic, chosen by the learner: " + topic + "." : "Today's topic: the learner's everyday and work life — let them lead.",
-        "LEARNER LEVEL — fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + "). " + pv.prompt,
+        topic ? "Today's topic, chosen by the learner: " + topic + "." : "Today's topic: the learner's everyday and work life · let them lead.",
+        "LEARNER LEVEL · fixed by the learner, do not change it on your own: " + profIdx() + " of 5 (" + pv.ko + " / " + pv.en + "). " + pv.prompt,
         memoryPrompt(currentLang),
         policyPrompt(currentLang),
         examPrompt(),
@@ -4825,7 +5255,7 @@
         "4. 'reading': " + info.readingRule + ".",
         "5. 'ko': a natural Korean translation of 'target'.",
         korVisible()
-          ? "5b. 'kor': how 'target' SOUNDS, written in Korean Hangul letters (한글 발음 표기) so a Korean beginner can read it aloud. Example: " + KOR_EXAMPLE[currentLang] + " Always fill this in — never leave it empty."
+          ? "5b. 'kor': how 'target' SOUNDS, written in Korean Hangul letters (한글 발음 표기) so a Korean beginner can read it aloud. Example: " + KOR_EXAMPLE[currentLang] + " Always fill this in · never leave it empty."
           : "5b. This learner is at an advanced level: set 'kor' to an empty string \"\" (no Korean pronunciation hints at all). Never transliterate.",
         "6. 'correction': if the learner's LAST message has a grammar mistake, wrong word, or unnatural expression, return {\"original\": learner's text, \"fixed\": natural native expression, \"reason\": short reason in Korean}. If the learner wrote/spoke in Korean, put how to say it in " + info.langName + " in 'fixed'. If it was already natural, return null.",
         "7. The learner's text comes from speech recognition, so ignore small recognition errors when understanding meaning.",
@@ -5038,9 +5468,16 @@
     }
     function requestAI(userText, isRetry) {
       var key = providerKey();
-      if (!key) { coachSay(offlineReply()); return; }
       aiRetried = !!isRetry;
-      if (getProvider() === "claude") requestClaude(userText, key); else requestGemini(userText, key);
+      if (key) {
+        if (getProvider() === "claude") requestClaude(userText, key); else requestGemini(userText, key);
+        return;
+      }
+      if (s365IsSignedIn() && s365Trial.remaining !== 0) { requestTrial(userText); return; }
+      coachSay(offlineReply());
+      if (s365IsSignedIn()) toast("오늘 무료 체험을 다 썼어요. 내 API 키를 넣으면 계속할 수 있어요.", 4200);
+      else toast("Google 로그인만 하면 무료로 대화할 수 있어요.", 3500);
+      if (!s365IsSignedIn()) s365OpenTrialSheet();
     }
     var aiRetried = false, lastAIError = "", openingRequest = false;
     function failAI(msg) {
@@ -5113,27 +5550,57 @@
         contents: buildContents()
       }, { responseMimeType: "application/json", temperature: pendingAudioMsg() ? 0.3 : 0.8, maxOutputTokens: 700 })
       .then(function (res) {
-        if (langAtRequest !== currentLang) return;
-        lastLatency = ((Date.now() - reqStart) / 1000).toFixed(1) + "초 · " + res.model;
-        logSR("AI 응답 " + res.status + " " + lastLatency + (res.attempts && res.attempts.length > 1 ? " (시도 " + res.attempts.length + "회)" : ""));
-        if (!res.ok || res.j.error) {
-          var msg = res.j.error && res.j.error.message ? res.j.error.message : ("HTTP " + res.status);
-          if (res.status === 400 && /API key/i.test(msg)) msg = "API 키가 올바르지 않아요";
-          else if (res.status === 429) msg = "무료 사용량 한도 초과(1분 정도 뒤 다시) · " + msg;
-          else if (res.status >= 500) msg = "구글 서버 혼잡(잠시 후 다시) · " + msg;
-          else if (res.status === 401 || res.status === 403) msg = "API 키 인증 문제 · " + msg;
-          else if (res.timeout) msg = "응답 시간 초과(25초). 네트워크가 느리거나 모델이 바빠요";
-          else if (isModelError(res)) msg = "이 키로 쓸 수 있는 모델을 찾지 못했어요";
-          throw new Error(msg);
-        }
-        var ex = extractText(res);
-        if (!ex.text) throw new Error(ex.blocked ? "안전 필터에 막힘(" + ex.blocked + ")" : "빈 응답(" + (ex.reason || "?") + ")");
-        useAIText(ex.text, userText);
+        applyGeminiRes(res, userText, reqStart, langAtRequest, false);
       })
       .catch(function (err) {
         if (langAtRequest !== currentLang) return;
         failAI((err && err.message) || "네트워크 오류");
       });
+    }
+
+    // 무료 체험 모드: 워커가 운영자 키로 대신 부릅니다. 응답 모양은 Gemini 와 같습니다.
+    function requestTrial(userText) {
+      var langAtRequest = currentLang, reqStart = Date.now();
+      logSR("무료 체험 요청" + (pendingAudioMsg() ? "(음성)" : ""));
+      startThinkClock();
+      s365TrialCall({
+        systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+        contents: buildContents()
+      }, { responseMimeType: "application/json", temperature: pendingAudioMsg() ? 0.3 : 0.8, maxOutputTokens: 700 })
+      .then(function (res) {
+        applyGeminiRes(res, userText, reqStart, langAtRequest, true);
+      })
+      .catch(function (err) {
+        if (langAtRequest !== currentLang) return;
+        var msg = (err && err.message) || "네트워크 오류";
+        if (err && err.network) msg = "체험 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요";
+        else if (msg === "login_required") msg = s365AuthErrorText("login_required");
+        else if (/로그인이 만료|로그인이 필요|한 번 더/.test(msg)) s365OpenTrialSheet();
+        failAI(msg);
+      });
+    }
+
+    function applyGeminiRes(res, userText, reqStart, langAtRequest, isTrial) {
+      if (langAtRequest !== currentLang) return;
+      lastLatency = ((Date.now() - reqStart) / 1000).toFixed(1) + "초 · " + res.model;
+      logSR("AI 응답 " + res.status + " " + lastLatency + (res.attempts && res.attempts.length > 1 ? " (시도 " + res.attempts.length + "회)" : ""));
+      if (!res.ok || res.j.error) {
+        var e = res.j.error || {};
+        var code = typeof e === "string" ? e : "";
+        var emsg = (e && typeof e === "object" && e.message) ? e.message : "";
+        if (isTrial && code) throw new Error(s365AuthErrorText(code));
+        var msg = emsg || ("HTTP " + res.status);
+        if (res.status === 400 && /API key/i.test(msg)) msg = "API 키가 올바르지 않아요";
+        else if (res.status === 429) msg = "무료 사용량 한도 초과(1분 정도 뒤 다시) · " + msg;
+        else if (res.status >= 500) msg = "구글 서버 혼잡(잠시 후 다시) · " + msg;
+        else if (res.status === 401 || res.status === 403) msg = "API 키 인증 문제 · " + msg;
+        else if (res.timeout) msg = "응답 시간 초과(25초). 네트워크가 느리거나 모델이 바빠요";
+        else if (isModelError(res)) msg = "이 키로 쓸 수 있는 모델을 찾지 못했어요";
+        throw new Error(msg);
+      }
+      var ex = extractText(res);
+      if (!ex.text) throw new Error(ex.blocked ? "안전 필터에 막힘(" + ex.blocked + ")" : "빈 응답(" + (ex.reason || "?") + ")");
+      useAIText(ex.text, userText);
     }
 
     /* ---------------- Claude ---------------- */
@@ -5233,10 +5700,10 @@
       $("callerAvatar").textContent = info.avatar;
       $("callerName").textContent = info.name;
       refreshRole();
-      // 통화 화면의 레벨 선택 — 언어마다 따로 저장됩니다 (기본 중급)
+      // 통화 화면의 레벨 선택 · 언어마다 따로 저장됩니다 (기본 중급)
       var opts = "";
       for (var j = 0; j < PROF_LEVELS.length; j++) {
-        opts += '<option value="' + (j + 1) + '">' + (j + 1) + '단계 · ' + esc(PROF_LEVELS[j].ko) + " — " + esc(PROF_LEVELS[j].tag) + '</option>';
+        opts += '<option value="' + (j + 1) + '">' + (j + 1) + '단계 · ' + esc(PROF_LEVELS[j].ko) + " · " + esc(PROF_LEVELS[j].tag) + '</option>';
       }
       $("stageSelect").innerHTML = opts;
       $("stageSelect").value = String(profIdx(lang));
@@ -5635,7 +6102,7 @@
         avoid.length ? "Do NOT include any of these already-studied items: " + JSON.stringify(avoid) : "",
         corr.length ? "Include 1-2 items related to these expressions the learner recently needed: " + JSON.stringify(corr) : "",
         "For each item give: word (in " + info.langName + (lang === "zh" ? ", simplified Chinese" : "") + "), read (" + (lang === "zh" ? "pinyin with tone marks" : lang === "ja" ? "hiragana reading" : "empty string") + "), kor (pronunciation in Korean Hangul letters), meaning (Korean), example (one short natural example sentence in " + info.langName + "), exampleKo (Korean translation of the example).",
-        korVisible(lang) ? "" : "Set every kor field to an empty string — this learner is at an advanced level and does not use pronunciation hints.",
+        korVisible(lang) ? "" : "Set every kor field to an empty string · this learner is at an advanced level and does not use pronunciation hints.",
         "Return JSON only: {\"theme\":\"오늘의 주제(한국어, 짧게)\",\"items\":[{\"word\":\"\",\"read\":\"\",\"kor\":\"\",\"meaning\":\"\",\"example\":\"\",\"exampleKo\":\"\"}]}"
       ].filter(Boolean).join("\n");
       // 빠르고 가벼운 lite 모델 우선
@@ -5960,7 +6427,7 @@
       var sr = !!getSR(), tts = "speechSynthesis" in window;
       var lines = [];
       lines.push("음성인식: <b>" + (sr ? "지원 " : "미지원 ") + "</b> · 음성출력: <b>" + (tts ? "지원 " : "미지원 ") + "</b>");
-      lines.push("보안 연결(HTTPS): <b>" + (secure ? "OK " : "아님 — 마이크가 막힐 수 있어요") + "</b>");
+      lines.push("보안 연결(HTTPS): <b>" + (secure ? "OK " : "아님 · 마이크가 막힐 수 있어요") + "</b>");
       if (inAppBrowser()) lines.push("<b>앱 내 브라우저</b>로 열려 있어요. 크롬/사파리로 열어야 음성인식이 됩니다.");
       if (!sr) lines.push("안드로이드는 <b>크롬</b>, 아이폰은 <b>사파리</b>에서 열어주세요.");
       if (srLog.length) lines.push("<span style='font-size:11px'>최근 음성인식 기록: " + srLog.slice(-8).map(esc).join(" · ") + "</span>");
@@ -5976,6 +6443,7 @@
       $("rateRange").value = baseRate;
       $("rateLabel").textContent = "×" + baseRate.toFixed(2);
       renderProvider(getProvider());
+      renderTrialCard();
       renderSwatches();
       renderDiag();
       if ($("validShortToggle")) $("validShortToggle").checked = getStore("s365_valid_short", "0") === "1";
@@ -6181,7 +6649,7 @@
     var CLOUD_SYNC_CLIENT_ID = "101735770554-q5t58ta2g67m2hja67ihq5vt8766q5qf.apps.googleusercontent.com";
     var CLOUD_SYNC_TOKEN_KEY = "study365_sync_token_v1";
     var CLOUD_SYNC_KEY_PREFIXES = ["s365_", "steady_"];
-    var CLOUD_SYNC_KEY_SKIP = ["study365_seen_version", "s365_sync_token_v1"];
+    var CLOUD_SYNC_KEY_SKIP = ["study365_seen_version", "s365_sync_token_v1", "s365_auth_session_v1", "steady_api_key", "s365_claude_key"];
 
     var studySync = null;
     var studySyncState = { state: "idle" };
@@ -6274,6 +6742,9 @@
     }
 
     function studySyncAccessToken() {
+      // 로그인 세션(hns_)이 있으면 그걸로 워커를 부릅니다. 구글 액세스 토큰은 없을 때만 씁니다.
+      var sso = s365AuthToken();
+      if (sso) return Promise.resolve(sso);
       var t = studySyncToken && studySyncToken.token;
       if (t && Date.now() < Number(studySyncToken.expires || 0) - 30000) return Promise.resolve(t);
       return Promise.resolve("");
@@ -6548,6 +7019,8 @@
     if ($("settingsVersionChip")) $("settingsVersionChip").textContent = APP_VERSION;
     // v9: 기기 간 동기화 (로그인 전이면 설정 카드에서 Google 로그인만 눌러 주세요)
     try { initStudyCloudSync(); } catch (e) { if (window.console && console.warn) console.warn("v9 동기화 초기화 실패:", e); }
+    // v11: 무료 체험 (구글 로그인만 하면 API 키 없이 대화)
+    try { initTrial(); } catch (e) { if (window.console && console.warn) console.warn("v11 무료 체험 초기화 실패:", e); }
     if ($("sbVersion")) $("sbVersion").textContent = APP_VERSION;
     // 지난번에 사이드바를 접어 두었으면 그대로 접어 둡니다
     if (getStore("s365_sb_collapsed", "0") === "1") document.body.classList.add("sb-collapsed");
