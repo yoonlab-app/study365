@@ -89,7 +89,6 @@ Study 365는 AI를 **브라우저에서 직접** 호출합니다. 서버가 없�
 - 빌드 도구가 없습니다. `index.html` 한 파일에 화면(HTML) · 스타일(CSS) · 동작(JS)이 모두 들어 있습니다.
 - `docs/screenshot.png`, `docs/screenshot-settings.png` · 이 README에 쓰는 화면 캡처
 - `.github/workflows/js-check.yml` · `main` 에 push 하거나 pull request를 열 때마다 `index.html` 안의 `<script>` 코드를 뽑아 `node --check` 로 문법 오류를 잡습니다. 오류가 있으면 Actions가 빨간색으로 알려 줍니다.
-- `tests/test_v11_trial.py` · 무료 체험 로그인·체험 호출·내 키 분기·동기화 제외를 QuickJS로 확인합니다. `python3 tests/test_v11_trial.py` 로 실행합니다.
 - 배포: `main` 브랜치에 push 하면 GitHub Pages(<https://yoonlab-app.github.io/study365/>)가 자동으로 새 버전을 올립니다.
 
 ### 로컬에서 확인하기
