@@ -1444,13 +1444,12 @@
  <button type="button" class="cl-x" onclick="window.__closeKeySheet()" aria-label="닫기"><span data-ic="x"></span></button>
  </div>
  <div class="cl-body">
- <p class="key-note">한 번 로그인하면 다음부터는 바로 시작합니다. 하루 무료 횟수는 자정에 다시 채워집니다.</p>
- <div id="keySheetGoogleBox" style="display:flex; justify-content:center; margin:10px 0 6px;"></div>
- <p class="key-note">내 Gemini 키를 넣으면 횟수 제한 없이 쓸 수 있어요.</p>
+ <div id="keySheetGoogleBox" style="display:flex; justify-content:center; margin:2px 0 8px;"></div>
+ <p class="key-note">하루 무료 횟수는 자정에 다시 채워집니다. 내 Gemini 키를 넣으면 제한 없이 쓸 수 있어요.</p>
  </div>
- <div class="cl-foot">
- <button type="button" class="btn ghost" style="width:100%;" onclick="window.__keySheetContinue()">연습 모드로 계속</button>
- <button type="button" class="btn ghost" style="width:100%; margin-top:8px;" onclick="window.__keySheetSetup()">내 API 키 넣기 (선택)</button>
+ <div class="cl-foot" style="display:flex; gap:8px;">
+ <button type="button" class="btn ghost" style="flex:1;" onclick="window.__keySheetContinue()">연습 모드로 계속</button>
+ <button type="button" class="btn ghost" style="flex:1;" onclick="window.__keySheetSetup()">내 API 키 넣기</button>
  </div>
  </div>
  </div>
