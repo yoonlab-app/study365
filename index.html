@@ -1439,21 +1439,18 @@
  <div class="cl-head">
  <div style="min-width:0;">
  <h2 id="keySheetTitle">AI 코치와 대화를 켜 볼까요?</h2>
- <p>한 번만 연결하면 코치가 내 말에 맞춰 답해요.</p>
+ <p>Google 로그인만 하면 API 키 없이 바로 대화할 수 있어요.</p>
  </div>
  <button type="button" class="cl-x" onclick="window.__closeKeySheet()" aria-label="닫기"><span data-ic="x"></span></button>
  </div>
  <div class="cl-body">
- <ol class="key-steps">
- <li><b>1</b><span>Google AI 키를 무료로 받아요</span></li>
- <li><b>2</b><span>복사해서 앱 설정에 붙여넣어요</span></li>
- <li><b>3</b><span>저장을 누르면 끝이에요</span></li>
- </ol>
- <p class="key-note">지금 연결하지 않아도 연습은 그대로 할 수 있어요.</p>
+ <p class="key-note">한 번 로그인하면 다음부터는 바로 시작합니다. 하루 무료 횟수는 자정에 다시 채워집니다.</p>
+ <div id="keySheetGoogleBox" style="display:flex; justify-content:center; margin:10px 0 6px;"></div>
+ <p class="key-note">내 Gemini 키를 넣으면 횟수 제한 없이 쓸 수 있어요.</p>
  </div>
  <div class="cl-foot">
- <button type="button" class="btn" style="width:100%;" onclick="window.__keySheetSetup()">30초 설정하기</button>
- <button type="button" class="btn ghost" style="width:100%; margin-top:8px;" onclick="window.__keySheetContinue()">연습 모드로 계속</button>
+ <button type="button" class="btn ghost" style="width:100%;" onclick="window.__keySheetContinue()">연습 모드로 계속</button>
+ <button type="button" class="btn ghost" style="width:100%; margin-top:8px;" onclick="window.__keySheetSetup()">내 API 키 넣기 (선택)</button>
  </div>
  </div>
  </div>
@@ -2377,12 +2374,14 @@
       if (s365IsSignedIn()) {
         if ($("trialGoogleBox")) $("trialGoogleBox").innerHTML = "";
         if ($("gateGoogleBox")) $("gateGoogleBox").innerHTML = "";
+        if ($("keySheetGoogleBox")) $("keySheetGoogleBox").innerHTML = "";
       }
       var st = $("trialSheetStatus");
       if (st) st.textContent = s365IsSignedIn() ? s365Trial.note || "로그인됐어요." : "";
     }
     function s365AfterSignIn() {
       s365CloseTrialSheet();
+      closeKeySheet();
       renderTrialCard();
       s365RefreshTrial();
       // 같은 계정이면 기기 간 동기화도 이어서 맞춥니다. (세션이 그대로 증명이 됩니다)
@@ -3671,15 +3670,19 @@
       if (isCalling && live) { window.__hangup(); return; }
       window.__mic();
     };
-    // 넓은 '1:1 코칭 시작' 버튼 · 키가 없으면 한 번만 부드럽게 안내하고, 연습 모드로도 이어 갈 수 있게 합니다.
-    var keyNoticeShown = false;
-    function openKeySheet() { var el = $("keySheet"); if (el) el.classList.add("show"); }
+    // 넓은 '1:1 코칭 시작' 버튼 · AI 가 아직 없으면 Google 로그인(무료 체험)을 먼저 안내합니다.
+    function openKeySheet() {
+      var el = $("keySheet");
+      if (!el) return;
+      el.classList.add("show");
+      if (!s365IsSignedIn()) s365RenderGoogleButton($("keySheetGoogleBox"));
+    }
     function closeKeySheet() { var el = $("keySheet"); if (el) el.classList.remove("show"); }
     window.__openKeySheet = openKeySheet;
     window.__closeKeySheet = function () { closeKeySheet(); };
     window.__startCoaching = function () {
       if (isCalling) { window.__mic(); return; }
-      if (!hasApiKey() && !keyNoticeShown) { keyNoticeShown = true; openKeySheet(); return; }
+      if (!s365AIReady()) { openKeySheet(); return; }
       window.__mic();
     };
     window.__keySheetContinue = function () { closeKeySheet(); window.__mic(); };
