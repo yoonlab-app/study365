@@ -8124,7 +8124,7 @@
       body += '<div class="sc-line sub" style="margin-top:4px;">이 복습 카드는 저장돼서 다음에 첫 화면에서 바로 다시 볼 수 있어요.' + (card.engine === "ai" ? "" : (s365AIReady() ? " (AI 채점이 끝나면 점수가 다듬어져요)" : " (AI가 연결되지 않아 대화 길이로 어림한 간이 점수예요)")) + "</div>";
       var foot = (card.reportId ? '<button type="button" class="btn ghost" style="width:100%; margin-bottom:6px;" onclick="window.__closeModeSheet(); window.__openReportSheet(\'' + esc(card.reportId) + '\')">회차 리포트 보기</button>' : "") +
         (card.reviewed ? '<div class="sc-line sub" style="text-align:center; margin-bottom:6px;">✅ 복습 완료한 카드예요</div>'
-          : '<button type="button" class="btn ghost" style="width:100%; margin-bottom:6px;" onclick="window.__completeReview(\'' + esc(card.id) + '\')">✅ 3줄 소리 내어 복습했어요 · +' + XP_RULE.review + ' XP</button>') +
+          : '<button type="button" class="btn ghost" style="width:100%; margin-bottom:6px;" onclick="window.__completeReview(\'' + String(card.id).replace(/[^\w-]/g, "") + '\')">✅ 3줄 소리 내어 복습했어요 · +' + XP_RULE.review + ' XP</button>') +
         '<button type="button" class="btn" style="width:100%;" onclick="window.__closeModeSheet()">' + (kids ? "고마워요! 닫기" : "확인") + "</button>";
       openModeSheet(kids ? "⭐ 오늘의 성적표" : "📋 통화 성적표", LANGS[card.lang].label + " · " + esc(card.topic) + " · " + card.date, body, foot);
       var sh = $("modeSheet"); if (sh) sh.setAttribute("data-card", card.id);
@@ -8178,7 +8178,10 @@
         }
         saveGrowth(mode, g);
       }
-      if (!g.badges) g.badges = {};
+      // 동기화로 받은 값도 숫자·짧은 날짜 글자로만 다룹니다 (화면에 그대로 넣기 전에 정리)
+      ["xp", "sec", "calls", "full20", "reviews", "tests"].forEach(function (k) { var n = Number(g[k]); g[k] = isFinite(n) && n > 0 ? Math.floor(n) : 0; });
+      if (!g.badges || typeof g.badges !== "object") g.badges = {};
+      Object.keys(g.badges).forEach(function (k) { g.badges[k] = String(g.badges[k]).replace(/[^0-9-]/g, "").slice(0, 10) || "1"; });
       return g;
     }
     function saveGrowth(mode, g) { setStore(growthKey(mode), JSON.stringify(g)); }
@@ -8311,8 +8314,8 @@
         '<div class="gr-stats">' +
         '<div class="gr-stat"><div class="l">🔥 연속 학습일</div><div class="v">' + days + "<small>일</small></div><div class=\"d\">" + (days ? "오늘도 이어가 봐요" : "오늘 첫 통화로 시작!") + "</div></div>" +
         '<div class="gr-stat"><div class="l">⏱️ 누적 통화</div><div class="v">' + Math.floor((g.sec || 0) / 60) + "<small>분</small></div><div class=\"d\">통화 " + (g.calls || 0) + "번 · 완주 " + (g.full20 || 0) + "번</div></div>" +
-        '<div class="gr-stat"><div class="l">🎯 레벨 테스트</div><div class="v">' + (lt ? lt.score + "<small>점</small>" : "–") + "</div><div class=\"d" + (lt && ltPrev && lt.score > ltPrev.score ? " gr-up" : "") + "\">" +
-        (lt ? (ltPrev ? (lt.score >= ltPrev.score ? "지난번보다 +" + (lt.score - ltPrev.score) + "점" : "지난번 " + ltPrev.score + "점") : esc(lt.label) + " · " + esc(LANGS[lt.lang] ? LANGS[lt.lang].label : "")) : "아직 안 봤어요") + "</div></div>" +
+        '<div class="gr-stat"><div class="l">🎯 레벨 테스트</div><div class="v">' + (lt ? (Number(lt.score) || 0) + "<small>점</small>" : "–") + "</div><div class=\"d" + (lt && ltPrev && lt.score > ltPrev.score ? " gr-up" : "") + "\">" +
+        (lt ? (ltPrev ? (Number(lt.score) >= Number(ltPrev.score) ? "지난번보다 +" + ((Number(lt.score) || 0) - (Number(ltPrev.score) || 0)) + "점" : "지난번 " + (Number(ltPrev.score) || 0) + "점") : esc(lt.label) + " · " + esc(LANGS[lt.lang] ? LANGS[lt.lang].label : "")) : "아직 안 봤어요") + "</div></div>" +
         '<div class="gr-stat"><div class="l">🏅 달성 배지</div><div class="v">' + nBadges + "<small>/ " + GROWTH_BADGES.length + "</small></div><div class=\"d\">복습 완료 " + (g.reviews || 0) + "번</div></div>" +
         "</div>" +
         '<div class="gr-sec"><div class="t">🎯 레벨 테스트 점수 변화 · 발음 · 유창성 · 어휘</div>' +
@@ -8320,7 +8323,7 @@
           var p = tests[i + 1] || null, samelang = p && p.lang === r.lang ? p : null;
           var sk = r.skills || {}, ps = (samelang && samelang.skills) || {};
           var rows = skillRow("발음", sk.pron, ps.pron) + skillRow("유창성", sk.fluency, ps.fluency) + skillRow("어휘", sk.vocab, ps.vocab);
-          return '<div class="gr-test"><div class="h"><span>' + esc(r.date) + " · " + esc(LANGS[r.lang] ? LANGS[r.lang].label : r.lang) + "</span><span><b>" + r.score + "점</b> · " + esc(r.label) + "</span></div>" +
+          return '<div class="gr-test"><div class="h"><span>' + esc(r.date) + " · " + esc(LANGS[r.lang] ? LANGS[r.lang].label : r.lang) + "</span><span><b>" + (Number(r.score) || 0) + "점</b> · " + esc(r.label) + "</span></div>" +
             (rows || '<div class="sc-line sub">이 기록은 세부 점수 없이 종합 점수만 있어요.</div>') + "</div>";
         }).join("") : '<div class="gr-empty">1분 레벨 테스트를 보면 발음·유창성·어휘 점수가 여기에 쌓여요.</div>') + "</div>" +
         '<div class="gr-sec"><div class="t">🏅 달성 배지</div><div class="gr-badges">' + GROWTH_BADGES.map(function (b) {
