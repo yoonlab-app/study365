@@ -526,6 +526,19 @@
     .brand b { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand em { font-style: normal; color: var(--accent-dark); }
     .refresh-app { width: 36px; height: 36px; font-size: 15px; }
+    .topbar { grid-template-columns: auto 1fr auto auto; }
+    .brand { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 10px; }
+    .brand:active { opacity: .7; }
+    .brand:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    /* 상단 성장 칩: 등급 아이콘 + 이름 + XP 게이지 */
+    .grow-chip { display: flex; align-items: center; gap: 7px; height: 38px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; box-shadow: 0 3px 0 var(--border); }
+    .grow-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+    .gc-av { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 17px; flex: 0 0 auto; }
+    .gc-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .gc-meta b { font-size: 11.5px; font-weight: 900; line-height: 1; white-space: nowrap; }
+    .gc-bar { width: 58px; height: 6px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+    .gc-bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%); transition: width .5s ease; }
+    @media (max-width: 360px) { .gc-meta { display: none; } .grow-chip { padding-right: 3px; } }
 
     /* ---------- 작업 영역 ---------- */
     .page { width: 100%; max-width: 980px; margin: 0 auto; padding: 20px 18px calc(26px + var(--tabbar-h) + var(--safe-b)); gap: 14px; }
@@ -1098,6 +1111,64 @@
     .home-sub-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
     .home-sub-btn.empty { color: var(--sub); }
 
+    /* v13.2 내 성장 · 씨앗 → 거목 */
+    .gr-head { display: flex; align-items: center; gap: 14px; }
+    .gr-av { width: 68px; height: 68px; border-radius: 50%; flex: 0 0 auto; background: var(--accent-soft); border: 3px solid var(--accent-border); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+    .gr-who { min-width: 0; flex: 1 1 auto; }
+    .gr-name { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 900; color: var(--text); }
+    .gr-name button { border: none; background: transparent; color: var(--sub); font-size: 12px; font-weight: 800; cursor: pointer; padding: 2px 4px; }
+    .gr-grade { margin-top: 3px; font-size: 14px; font-weight: 900; color: var(--accent-dark); }
+    .gr-grade small { color: var(--sub); font-weight: 700; margin-left: 4px; }
+    .gr-xp { margin-top: 14px; }
+    .gr-xp-bar { height: 16px; border-radius: 999px; background: var(--surface2); border: 2px solid var(--border); overflow: hidden; }
+    .gr-xp-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.08); }
+    .gr-xp-t { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12.5px; font-weight: 800; color: var(--sub); }
+    .gr-xp-t b { color: var(--text); }
+    .gr-ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; }
+    .gr-step { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); opacity: .5; }
+    .gr-step .e { font-size: 22px; line-height: 1.1; }
+    .gr-step b { font-size: 11.5px; font-weight: 900; color: var(--text); white-space: nowrap; }
+    .gr-step small { font-size: 10.5px; font-weight: 800; color: var(--sub); }
+    .gr-step.done { opacity: .85; }
+    .gr-step.on { opacity: 1; border-color: var(--accent-light); background: var(--accent-soft); box-shadow: 0 3px 0 var(--accent-light); }
+    .gr-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .gr-stat { border: 2px solid var(--border); border-radius: 18px; padding: 12px 12px 10px; background: var(--surface); box-shadow: 0 3px 0 var(--border); }
+    .gr-stat .l { font-size: 12px; font-weight: 800; color: var(--sub); }
+    .gr-stat .v { margin-top: 4px; font-size: 24px; font-weight: 900; color: var(--text); letter-spacing: -.5px; }
+    .gr-stat .v small { font-size: 13px; font-weight: 800; color: var(--sub); margin-left: 2px; }
+    .gr-stat .d { margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+    .gr-up { color: var(--accent-dark) !important; }
+    .gr-sec { margin-top: 18px; }
+    .gr-sec > .t { font-size: 14.5px; font-weight: 900; color: var(--text); margin-bottom: 8px; }
+    .gr-test { border: 2px solid var(--border); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; }
+    .gr-test .h { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: var(--sub); margin-bottom: 6px; }
+    .gr-test .h b { color: var(--text); }
+    .gr-sk { display: grid; grid-template-columns: 52px 1fr 64px; align-items: center; gap: 8px; margin-top: 4px; font-size: 12.5px; font-weight: 800; color: var(--sub); }
+    .gr-sk .bar { height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+    .gr-sk .bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+    .gr-sk b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+    .gr-sk b em { font-style: normal; font-size: 11px; margin-left: 3px; color: var(--sub); }
+    .gr-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .gr-badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 16px; border: 2px solid var(--border); text-align: center; }
+    .gr-badge .e { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 21px; }
+    .gr-badge b { font-size: 11px; font-weight: 900; color: var(--text); line-height: 1.25; }
+    .gr-badge.off { opacity: .42; }
+    .gr-badge.off .e { background: var(--surface2); filter: grayscale(1); }
+    .gr-empty { font-size: 13px; font-weight: 700; color: var(--sub); padding: 10px 2px; }
+    /* +XP 획득 연출 */
+    .xp-pop { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 300; width: min(340px, calc(100% - 32px)); transform: translate(-50%, -140%); opacity: 0; pointer-events: none;
+      background: var(--navy); color: #fff; border-radius: 20px; padding: 12px 16px 12px; box-shadow: 0 12px 30px -10px rgba(15,23,42,.6); transition: transform .35s cubic-bezier(.2,1.3,.4,1), opacity .25s ease; }
+    .xp-pop.show { transform: translate(-50%, 0); opacity: 1; }
+    .xp-top { display: flex; align-items: center; gap: 10px; }
+    .xp-av { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .xp-plus { font-size: 22px; font-weight: 900; color: #7DD3FC; letter-spacing: -.4px; }
+    .xp-pop.up .xp-plus { color: #fff; }
+    .xp-why { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #CBD5E1; }
+    .xp-bar { margin-top: 8px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+    .xp-bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%); transition: width .9s cubic-bezier(.3,.8,.3,1); }
+    .xp-next { margin-top: 5px; font-size: 12px; font-weight: 800; color: #E2E8F0; }
+    [data-mode="dark"] .xp-pop { background: #1E293B; border: 1px solid #334155; }
+
     /* v13.1 키즈 모드: 부드러운 파스텔 블루 (글자는 네이비로 또렷하게) */
     body[data-umode="kids"] #view-call .call-top { background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 70%); }
     body[data-umode="kids"] .mode-switch { background: #F0F9FF; border-color: #BAE6FD; }
@@ -1185,6 +1256,9 @@
  <button type="button" class="sb-nav-item sb-sub" id="nav-vocab" onclick="window.__tab('vocab')">
  <span class="sb-ico" data-ic="book"></span><span class="sb-text">단어장</span>
  </button>
+ <button type="button" class="sb-nav-item" id="nav-growth" onclick="window.__closeDrawer && window.__closeDrawer(); window.__openGrowth()">
+ <span class="sb-ico">🌱</span><span class="sb-text">내 성장</span>
+ </button>
  </nav>
 
  <div class="sb-section">앱</div>
@@ -1220,10 +1294,14 @@
 
  <header class="topbar">
  <button type="button" class="icon-btn" id="btnDrawer" onclick="window.__toggleNav()" aria-label="메뉴 열기"><span data-ic="menu"></span></button>
- <div class="brand">
+ <div class="brand" id="brandHome" role="button" tabindex="0" title="눌러서 새로고침" aria-label="Study 365 · 눌러서 새로고침" onclick="window.__reloadApp()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.__reloadApp();}">
  <img class="brand-ico" src="icon-round.png?v=20261203" alt="" />
  <b>Study<em>365</em></b>
  </div>
+ <button type="button" class="grow-chip" id="growChip" onclick="window.__openGrowth()" aria-label="내 성장 보기">
+ <span class="gc-av" id="gcAvatar">🌰</span>
+ <span class="gc-meta"><b id="gcName">씨앗 · A1</b><span class="gc-bar"><i id="gcFill"></i></span></span>
+ </button>
  <button type="button" class="refresh-app" id="btnReloadApp" onclick="window.__reloadApp()" title="앱 새로고침 (학습 기록·설정은 그대로 유지됩니다)" aria-label="새로고침"><span data-ic="refresh"></span></button>
  </header>
 
@@ -1670,7 +1748,13 @@
  </div>
  </div>
 
- <div class="cl-overlay" id="modeSheet" onclick="if(event.target===this)window.__closeModeSheet()" role="dialog" aria-modal="true" aria-labelledby="modeSheetTitle">
+ <div class="xp-pop" id="xpPop" role="status" aria-live="polite">
+ <div class="xp-top"><span class="xp-av" id="xpAv">🌱</span><b class="xp-plus" id="xpPlus">+0 XP</b></div>
+ <div class="xp-why" id="xpWhy"></div>
+ <div class="xp-bar"><i id="xpFill"></i></div>
+ <div class="xp-next" id="xpNext"></div>
+ </div>
+<div class="cl-overlay" id="modeSheet" onclick="if(event.target===this)window.__closeModeSheet()" role="dialog" aria-modal="true" aria-labelledby="modeSheetTitle">
  <div class="cl-sheet">
  <div class="cl-head">
  <div style="min-width:0;">
@@ -2199,13 +2283,24 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.1";
-    var APP_RELEASE_NOTE = "로그인한 분은 시작 카드 없이 바로 학습 · 키즈 모드 파스텔 블루";
+    var APP_VERSION = "v13.2";
+    var APP_RELEASE_NOTE = "내 성장 · 씨앗→거목 등급과 XP · 로고를 누르면 새로고침";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v13.2",
+        title: "내 성장 · 씨앗 → 거목",
+        items: [
+          "상단에 내 등급 아이콘과 XP 게이지가 보여요. 누르면 '내 성장' 화면이 열려요.",
+          "등급은 🌰 씨앗(A1) → 🌱 새싹(A2) → 🌿 잎새(B1) → 🌷 꽃봉오리(B2) → 🌳 거목(C1) 순서로 자라요.",
+          "내 성장 화면에서 연속 학습일, 누적 통화 시간, 레벨 테스트 발음·유창성·어휘 점수 변화, 달성 배지를 볼 수 있어요.",
+          "통화·레벨 테스트·복습을 마칠 때마다 +XP와 다음 등급까지 남은 게이지가 떠요. 직장인과 키즈 등급은 따로 쌓여요.",
+          "상단 Study365 로고를 누르면 새로고침돼요."
+        ]
+      },
       {
         version: "v13.1",
         title: "바로 시작 · 키즈 파스텔 블루",
@@ -3702,6 +3797,7 @@
         else if (m.sender === "coach") coach.push(m.target);
       }
       var res = recordSession({ lang: lang, level: sessionLevel, seconds: callSeconds, turns: sessionTurns, texts: texts, coach: coach, corrections: corr, topic: sessionTopic, ended: !!ended });
+      try { res.growth = growthOnCall({ mode: userMode(), seconds: callSeconds, turns: sessionTurns }); } catch (e) {}
       if (chats[lang]) {
         if (!res.valid) {
           chats[lang].push({ sender: "sys", target: Math.floor(callSeconds / 60) + "분 " + (callSeconds % 60) + "초 연습 · " + Math.round(res.needed / 60) + "분을 넘겨야 유효 회차(+1)와 회차 리포트가 생겨요. 지금은 기록에만 남겼어요." });
@@ -3836,6 +3932,10 @@
     /* ---------- 테스트·진단용 (앱 화면에서는 쓰지 않습니다) ---------- */
     window.__s365debug = {
       version: APP_VERSION,
+      growth: function (m) { return loadGrowth(m); },
+      grade: function (m) { var g = loadGrowth(m); return gradeOf(g.xp); },
+      addXP: function (m, n, why) { return addXP(m, n, why || "테스트"); },
+      growthOnCall: function (o) { return growthOnCall(o); },
       ico: function (n, sz) { return ico(n, sz); },
       icons: function () { return Object.keys(ICONS); },
       korVisible: function (l) { return korVisible(l); },
@@ -7811,6 +7911,9 @@
           summary: cleanSnippet(p.summary || "", 90), strengths: cleanSnippet(p.strengths || "", 70), focus: cleanSnippet(p.focus || "", 70),
           advice: LT_ADVICE[mode][band], engine: "ai", answered: answers.length, created: Date.now()
         };
+        var sk = {};
+        ["pron", "fluency", "vocab"].forEach(function (k) { if (p[k] !== undefined && p[k] !== null && p[k] !== "" && isFinite(Number(p[k]))) sk[k] = clampN(p[k], 0, 100); });
+        if (Object.keys(sk).length) rec.skills = sk;
         var arr = [];
         try { arr = JSON.parse(getStore(levelTestKey(lang, mode), "[]")) || []; } catch (e) {}
         arr.unshift(rec);
@@ -7824,6 +7927,7 @@
         }
         renderModeHome();
         openLevelTestSheet(rec);
+        try { growthOnTest(rec); } catch (e) {}
       }
       if (!s365AIReady()) { failed("AI 연결이 끊겼어요 · Google 로그인(무료 체험)이나 API 키를 연결한 뒤 다시 채점해 주세요."); return; }
       openModeSheet("🎯 채점 중…", LANGS[lang].label + " · 답변 " + answers.length + "개", '<div class="sc-line">AI가 답변을 채점하고 있어요 <span class="typing"><i></i><i></i><i></i></span></div>', "");
@@ -7831,7 +7935,8 @@
       var sys = [
         "You are a fair speaking-level examiner for a " + (mode === "kids" ? "Korean elementary-school child" : "Korean adult office worker") + " learning " + info.langName + ".",
         "They just took a 1-minute level test (up to " + LT_TURNS + " short questions; they answered " + answers.length + "). Judge sentence length, vocabulary range, grammar accuracy and whether they answered in " + info.langName + " (Korean answers = lower level).",
-        "Return JSON only: {\"band\":\"beginner|intermediate|advanced\",\"score\":0,\"summary\":\"\",\"strengths\":\"\",\"focus\":\"\"}",
+        "Return JSON only: {\"band\":\"beginner|intermediate|advanced\",\"score\":0,\"pron\":0,\"fluency\":0,\"vocab\":0,\"summary\":\"\",\"strengths\":\"\",\"focus\":\"\"}",
+        "pron = pronunciation estimated from how clearly the speech-recognition transcript came out (garbled or mis-recognized words = lower), fluency = sentence length and flow, vocab = range and accuracy of words. Each 0-100.",
         "score 0-100. summary, strengths, focus: one short KOREAN sentence each" + (mode === "kids" ? ", warm and encouraging for a child" : ", practical") + "."
       ].join("\n");
       var transcript = t.answers.map(function (x, i) { return "Q" + (i + 1) + ": " + x.q + "\nA: " + x.a; }).join("\n");
@@ -7849,6 +7954,7 @@
       openModeSheet("🎯 1분 레벨 테스트 결과", LANGS[rec.lang].label + " · " + (kids ? "🐥 키즈" : "💼 직장인") + " · " + rec.date,
         '<div class="lt-result"><div class="lt-band band-' + rec.band + '">' + esc(rec.label) + "</div>" +
         '<div class="lt-score">' + rec.score + "<small>점</small></div></div>" +
+        (rec.skills ? '<div class="sc-sec">' + skillRow("발음", rec.skills.pron) + skillRow("유창성", rec.skills.fluency) + skillRow("어휘", rec.skills.vocab) + "</div>" : "") +
         '<div class="sc-sec"><div class="t">추천 난이도 · ' + (kids ? "🐥 키즈" : "💼 직장인") + ' 단계로 자동 저장됨</div><div class="sc-line"><b>' + rec.stage + "단계 · " + esc(PROF_LEVELS[rec.stage - 1].ko) + "</b> — " + esc(rec.advice) + "</div></div>" +
         (rec.summary ? '<div class="sc-line sub">' + esc(rec.summary) + "</div>" : "") +
         (rec.strengths ? '<div class="sc-sec"><div class="t">잘한 점</div><div class="sc-line">' + esc(rec.strengths) + "</div></div>" : "") +
@@ -8017,6 +8123,8 @@
       }
       body += '<div class="sc-line sub" style="margin-top:4px;">이 복습 카드는 저장돼서 다음에 첫 화면에서 바로 다시 볼 수 있어요.' + (card.engine === "ai" ? "" : (s365AIReady() ? " (AI 채점이 끝나면 점수가 다듬어져요)" : " (AI가 연결되지 않아 대화 길이로 어림한 간이 점수예요)")) + "</div>";
       var foot = (card.reportId ? '<button type="button" class="btn ghost" style="width:100%; margin-bottom:6px;" onclick="window.__closeModeSheet(); window.__openReportSheet(\'' + esc(card.reportId) + '\')">회차 리포트 보기</button>' : "") +
+        (card.reviewed ? '<div class="sc-line sub" style="text-align:center; margin-bottom:6px;">✅ 복습 완료한 카드예요</div>'
+          : '<button type="button" class="btn ghost" style="width:100%; margin-bottom:6px;" onclick="window.__completeReview(\'' + esc(card.id) + '\')">✅ 3줄 소리 내어 복습했어요 · +' + XP_RULE.review + ' XP</button>') +
         '<button type="button" class="btn" style="width:100%;" onclick="window.__closeModeSheet()">' + (kids ? "고마워요! 닫기" : "확인") + "</button>";
       openModeSheet(kids ? "⭐ 오늘의 성적표" : "📋 통화 성적표", LANGS[card.lang].label + " · " + esc(card.topic) + " · " + card.date, body, foot);
       var sh = $("modeSheet"); if (sh) sh.setAttribute("data-card", card.id);
@@ -8032,11 +8140,214 @@
       for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { openScorecard(arr[i]); return; }
     };
 
+    /* ---------- 🌱 내 성장 · 씨앗 → 거목 (v13.2) ----------
+       직장인/키즈 모드마다 따로 저장: s365_growth_work / s365_growth_kids (s365_ 접두어라 기기 간 동기화에 그대로 실림)
+       XP: 통화 10 + 1분당 2 (최대 40) + 20분 완주 50 · 레벨 테스트 30 · 복습 완료 20 */
+    var GROWTH_GRADES = [
+      { id: "seed", e: "🌰", n: "씨앗", cefr: "A1", xp: 0 },
+      { id: "sprout", e: "🌱", n: "새싹", cefr: "A2", xp: 300 },
+      { id: "leaf", e: "🌿", n: "잎새", cefr: "B1", xp: 900 },
+      { id: "bud", e: "🌷", n: "꽃봉오리", cefr: "B2", xp: 2000 },
+      { id: "tree", e: "🌳", n: "거목", cefr: "C1", xp: 4000 }
+    ];
+    var GROWTH_BADGES = [
+      { id: "first_call", e: "📞", n: "첫 통화" },
+      { id: "full20", e: "⏱️", n: "첫 20분 완주" },
+      { id: "streak3", e: "🔥", n: "3일 연속" },
+      { id: "streak7", e: "🗓️", n: "7일 연속" },
+      { id: "first_test", e: "🎯", n: "첫 레벨 테스트" },
+      { id: "review5", e: "📝", n: "복습 5번" },
+      { id: "min100", e: "💯", n: "누적 100분" },
+      { id: "calls10", e: "🏆", n: "통화 10번" }
+    ];
+    var XP_RULE = { callBase: 10, perMin: 2, perMinCap: 40, full20: 50, test: 30, review: 20 };
+    function growthKey(mode) { return "s365_growth_" + ((mode || userMode()) === "kids" ? "kids" : "work"); }
+    function loadGrowth(mode) {
+      mode = mode === "kids" || mode === "work" ? mode : userMode();
+      var g = null;
+      try { g = JSON.parse(getStore(growthKey(mode), "")); } catch (e) { g = null; }
+      if (!g || typeof g !== "object") {
+        g = { xp: 0, sec: 0, calls: 0, full20: 0, reviews: 0, tests: 0, badges: {}, created: Date.now() };
+        // 예전부터 쓰던 분(직장인 모드)은 그동안의 통화 시간을 한 번 옮겨 와서 시작합니다
+        if (mode === "work") {
+          try {
+            var st = getStats(), sec = 0;
+            Object.keys(st).forEach(function (k) { sec += (st[k] && st[k].sec) || 0; });
+            if (sec >= 60) { g.sec = sec; g.xp = Math.min(3000, Math.floor(sec / 60) * XP_RULE.perMin); g.seeded = true; }
+          } catch (e) {}
+        }
+        saveGrowth(mode, g);
+      }
+      if (!g.badges) g.badges = {};
+      return g;
+    }
+    function saveGrowth(mode, g) { setStore(growthKey(mode), JSON.stringify(g)); }
+    function gradeOf(xp) {
+      var i = 0;
+      for (var k = 0; k < GROWTH_GRADES.length; k++) if (xp >= GROWTH_GRADES[k].xp) i = k;
+      var cur = GROWTH_GRADES[i], next = GROWTH_GRADES[i + 1] || null;
+      var pct = next ? Math.max(0, Math.min(100, Math.round((xp - cur.xp) / (next.xp - cur.xp) * 100))) : 100;
+      return { idx: i, cur: cur, next: next, pct: pct, left: next ? next.xp - xp : 0 };
+    }
+    function growthName(mode) {
+      var nick = getStore("s365_nickname", "");
+      if (nick) return nick;
+      var em = "";
+      try { em = s365Auth && s365Auth.email ? String(s365Auth.email).split("@")[0] : ""; } catch (e) {}
+      if (em) return em;
+      return (mode || userMode()) === "kids" ? "꼬마 학습자" : "나";
+    }
+    function checkBadges(mode, g) {
+      var got = [], days = 0;
+      try { days = streakDays(getStats()); } catch (e) {}
+      var rules = {
+        first_call: g.calls >= 1, full20: g.full20 >= 1, streak3: days >= 3, streak7: days >= 7,
+        first_test: g.tests >= 1, review5: g.reviews >= 5, min100: g.sec >= 6000, calls10: g.calls >= 10
+      };
+      GROWTH_BADGES.forEach(function (b) {
+        if (rules[b.id] && !g.badges[b.id]) { g.badges[b.id] = dayKey(new Date()); got.push(b); }
+      });
+      return got;
+    }
+    // XP 를 더하고 획득 연출을 띄웁니다. mode 를 넘기지 않으면 지금 모드에 쌓입니다.
+    function addXP(mode, amount, why, mutate) {
+      mode = mode === "kids" || mode === "work" ? mode : userMode();
+      var g = loadGrowth(mode), before = gradeOf(g.xp);
+      if (mutate) mutate(g);
+      g.xp = Math.max(0, (g.xp || 0) + Math.max(0, Math.round(amount || 0)));
+      var badges = checkBadges(mode, g);
+      saveGrowth(mode, g);
+      var after = gradeOf(g.xp);
+      renderGrowthChip();
+      if (amount > 0) showXPPop(amount, why, before, after, badges, mode);
+      return { xp: g.xp, gained: amount, before: before.cur.id, after: after.cur.id, levelUp: after.idx > before.idx, badges: badges.map(function (b) { return b.id; }) };
+    }
+    var xpPopTimer = null;
+    function showXPPop(amount, why, before, after, badges, mode) {
+      var el = $("xpPop");
+      if (!el) return;
+      var up = after.idx > before.idx;
+      setTxt("xpAv", after.cur.e);
+      setTxt("xpPlus", up ? "🎉 " + after.cur.n + "(으)로 성장했어요!" : "+" + amount + " XP");
+      setTxt("xpWhy", (up ? "+" + amount + " XP · " : "") + why + (badges && badges.length ? " · 🏅 새 배지: " + badges.map(function (b) { return b.n; }).join(", ") : ""));
+      setTxt("xpNext", after.next ? "다음 " + after.next.e + " " + after.next.n + "(" + after.next.cefr + ")까지 " + after.left + " XP" : "최고 등급 🌳 거목이에요!");
+      el.classList.toggle("up", up);
+      var fill = $("xpFill");
+      if (fill) {
+        fill.style.transition = "none";
+        fill.style.width = (up ? 0 : before.pct) + "%";
+        void fill.offsetWidth;
+        fill.style.transition = "";
+      }
+      el.classList.add("show");
+      setTimeout(function () { if (fill) fill.style.width = after.pct + "%"; }, 120);
+      clearTimeout(xpPopTimer);
+      xpPopTimer = setTimeout(function () { el.classList.remove("show"); }, up || (badges && badges.length) ? 3800 : 2800);
+    }
+    function renderGrowthChip() {
+      var g = loadGrowth(userMode()), gr = gradeOf(g.xp);
+      setTxt("gcAvatar", gr.cur.e);
+      setTxt("gcName", gr.cur.n + " · " + gr.cur.cefr);
+      var f = $("gcFill"); if (f) f.style.width = gr.pct + "%";
+      var c = $("growChip"); if (c) c.setAttribute("aria-label", "내 성장 · " + gr.cur.n + " " + gr.cur.cefr + " · " + g.xp + " XP");
+    }
+    // 통화가 끝났을 때 (레벨 테스트는 따로)
+    function growthOnCall(o) {
+      if (!o || !((o.seconds || 0) >= 30 || (o.turns || 0) > 0)) return null;
+      var min = Math.floor((o.seconds || 0) / 60);
+      var full = (o.seconds || 0) >= 1200;
+      var xp = XP_RULE.callBase + Math.min(XP_RULE.perMinCap, min * XP_RULE.perMin) + (full ? XP_RULE.full20 : 0);
+      var why = (full ? "20분 통화 완주!" : min + "분 통화 완료") + (full ? " (완주 보너스 +" + XP_RULE.full20 + ")" : "");
+      return addXP(o.mode, xp, why, function (g) {
+        g.sec = (g.sec || 0) + (o.seconds || 0);
+        g.calls = (g.calls || 0) + 1;
+        if (full) g.full20 = (g.full20 || 0) + 1;
+      });
+    }
+    function growthOnTest(rec) {
+      return addXP(rec.mode, XP_RULE.test, "1분 레벨 테스트 완료", function (g) { g.tests = (g.tests || 0) + 1; });
+    }
+    window.__completeReview = function (id) {
+      var arr = loadReviewCards(), card = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === id) card = arr[i];
+      if (!card) return null;
+      if (card.reviewed) { toast("이미 복습을 마친 카드예요", 1800); return null; }
+      card.reviewed = Date.now();
+      saveReviewCard(card);
+      var r = addXP(card.mode, XP_RULE.review, "복습 카드 3줄 복습 완료", function (g) { g.reviews = (g.reviews || 0) + 1; });
+      openScorecard(card);
+      return r;
+    };
+    function skillRow(label, v, prev) {
+      if (v === undefined || v === null || !isFinite(Number(v))) return "";
+      var d = (prev !== undefined && prev !== null && isFinite(Number(prev))) ? Number(v) - Number(prev) : null;
+      return '<div class="gr-sk"><span>' + label + '</span><span class="bar"><i style="width:' + clampN(v, 0, 100) + '%"></i></span><b>' + Number(v) +
+        (d === null ? "" : '<em class="' + (d > 0 ? "gr-up" : "") + '">' + (d > 0 ? "▲" + d : d < 0 ? "▼" + (-d) : "–") + "</em>") + "</b></div>";
+    }
+    function levelTestHistory(mode) {
+      var out = [];
+      Object.keys(LANGS).forEach(function (l) {
+        try { (JSON.parse(getStore(levelTestKey(l, mode), "[]")) || []).forEach(function (r) { out.push(r); }); } catch (e) {}
+      });
+      out.sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
+      return out;
+    }
+    function openGrowthSheet() {
+      var mode = userMode(), kids = mode === "kids", g = loadGrowth(mode), gr = gradeOf(g.xp);
+      checkBadges(mode, g) && saveGrowth(mode, g);
+      var days = 0;
+      try { days = streakDays(getStats()); } catch (e) {}
+      var tests = levelTestHistory(mode);
+      var lt = tests[0], ltPrev = tests[1];
+      var nBadges = GROWTH_BADGES.filter(function (b) { return g.badges[b.id]; }).length;
+      var body = '<div class="gr-head"><div class="gr-av">' + gr.cur.e + '</div><div class="gr-who">' +
+        '<div class="gr-name">' + esc(growthName(mode)) + '<button type="button" onclick="window.__renameGrowth()">이름 바꾸기</button></div>' +
+        '<div class="gr-grade">' + gr.cur.e + " " + esc(gr.cur.n) + " · " + gr.cur.cefr + "<small>" + (kids ? "🐥 키즈" : "💼 직장인") + " 등급</small></div></div></div>" +
+        '<div class="gr-xp"><div class="gr-xp-bar"><i style="width:' + gr.pct + '%"></i></div><div class="gr-xp-t"><span><b>' + g.xp + " XP</b></span><span>" +
+        (gr.next ? "다음 " + gr.next.e + " " + esc(gr.next.n) + "(" + gr.next.cefr + ")까지 <b>" + gr.left + " XP</b>" : "최고 등급이에요 🌳") + "</span></div></div>" +
+        '<div class="gr-ladder">' + GROWTH_GRADES.map(function (x, i) {
+          return '<div class="gr-step' + (i === gr.idx ? " on" : i < gr.idx ? " done" : "") + '"><span class="e">' + x.e + "</span><b>" + esc(x.n) + "</b><small>" + x.cefr + "</small></div>";
+        }).join("") + "</div>" +
+        '<div class="gr-stats">' +
+        '<div class="gr-stat"><div class="l">🔥 연속 학습일</div><div class="v">' + days + "<small>일</small></div><div class=\"d\">" + (days ? "오늘도 이어가 봐요" : "오늘 첫 통화로 시작!") + "</div></div>" +
+        '<div class="gr-stat"><div class="l">⏱️ 누적 통화</div><div class="v">' + Math.floor((g.sec || 0) / 60) + "<small>분</small></div><div class=\"d\">통화 " + (g.calls || 0) + "번 · 완주 " + (g.full20 || 0) + "번</div></div>" +
+        '<div class="gr-stat"><div class="l">🎯 레벨 테스트</div><div class="v">' + (lt ? lt.score + "<small>점</small>" : "–") + "</div><div class=\"d" + (lt && ltPrev && lt.score > ltPrev.score ? " gr-up" : "") + "\">" +
+        (lt ? (ltPrev ? (lt.score >= ltPrev.score ? "지난번보다 +" + (lt.score - ltPrev.score) + "점" : "지난번 " + ltPrev.score + "점") : esc(lt.label) + " · " + esc(LANGS[lt.lang] ? LANGS[lt.lang].label : "")) : "아직 안 봤어요") + "</div></div>" +
+        '<div class="gr-stat"><div class="l">🏅 달성 배지</div><div class="v">' + nBadges + "<small>/ " + GROWTH_BADGES.length + "</small></div><div class=\"d\">복습 완료 " + (g.reviews || 0) + "번</div></div>" +
+        "</div>" +
+        '<div class="gr-sec"><div class="t">🎯 레벨 테스트 점수 변화 · 발음 · 유창성 · 어휘</div>' +
+        (tests.length ? tests.slice(0, 4).map(function (r, i) {
+          var p = tests[i + 1] || null, samelang = p && p.lang === r.lang ? p : null;
+          var sk = r.skills || {}, ps = (samelang && samelang.skills) || {};
+          var rows = skillRow("발음", sk.pron, ps.pron) + skillRow("유창성", sk.fluency, ps.fluency) + skillRow("어휘", sk.vocab, ps.vocab);
+          return '<div class="gr-test"><div class="h"><span>' + esc(r.date) + " · " + esc(LANGS[r.lang] ? LANGS[r.lang].label : r.lang) + "</span><span><b>" + r.score + "점</b> · " + esc(r.label) + "</span></div>" +
+            (rows || '<div class="sc-line sub">이 기록은 세부 점수 없이 종합 점수만 있어요.</div>') + "</div>";
+        }).join("") : '<div class="gr-empty">1분 레벨 테스트를 보면 발음·유창성·어휘 점수가 여기에 쌓여요.</div>') + "</div>" +
+        '<div class="gr-sec"><div class="t">🏅 달성 배지</div><div class="gr-badges">' + GROWTH_BADGES.map(function (b) {
+          var on = !!g.badges[b.id];
+          return '<div class="gr-badge' + (on ? "" : " off") + '" title="' + esc(on ? b.n + " · " + g.badges[b.id] : b.n + " · 아직") + '"><span class="e">' + b.e + "</span><b>" + esc(b.n) + "</b></div>";
+        }).join("") + "</div></div>" +
+        '<div class="sc-line sub" style="margin-top:12px;">XP: 통화 ' + XP_RULE.callBase + " + 1분당 " + XP_RULE.perMin + " · 20분 완주 +" + XP_RULE.full20 + " · 레벨 테스트 +" + XP_RULE.test + " · 복습 완료 +" + XP_RULE.review + ". 💼 직장인과 🐥 키즈 등급은 따로 쌓여요.</div>";
+      openModeSheet("🌱 내 성장", (kids ? "🐥 키즈" : "💼 직장인") + " · " + gr.cur.n + " " + gr.cur.cefr, body,
+        '<button type="button" class="btn" style="width:100%;" onclick="window.__closeModeSheet(); window.__startCoaching()">오늘의 20분 통화 시작</button>' +
+        '<button type="button" class="btn ghost" style="width:100%; margin-top:6px;" onclick="window.__closeModeSheet()">닫기</button>');
+      var sh = $("modeSheet"); if (sh) sh.setAttribute("data-growth", "1");
+    }
+    window.__openGrowth = function () { openGrowthSheet(); };
+    window.__renameGrowth = function () {
+      var cur = getStore("s365_nickname", ""), v = null;
+      try { v = window.prompt("내 이름(별명)을 적어 주세요", cur || growthName()); } catch (e) { v = null; }
+      if (v === null) return;
+      v = String(v).replace(/[<>]/g, "").trim().slice(0, 16);
+      setStore("s365_nickname", v);
+      openGrowthSheet();
+    };
+
     /* ---------- 공용 시트 ---------- */
     function openModeSheet(title, sub, body, foot) {
       setTxt("modeSheetTitle", title); setTxt("modeSheetSub", sub);
       setHTML("modeSheetBody", body); setHTML("modeSheetFoot", foot);
-      var sh = $("modeSheet"); if (sh) { sh.removeAttribute("data-card"); sh.classList.add("show"); }
+      var sh = $("modeSheet"); if (sh) { sh.removeAttribute("data-card"); sh.removeAttribute("data-growth"); sh.classList.add("show"); }
       document.body.classList.add("sheet-open");
     }
     window.__closeModeSheet = function () {
@@ -8048,6 +8359,7 @@
     function renderModeHome() {
       var mode = userMode(), kids = mode === "kids";
       document.body.setAttribute("data-umode", mode);
+      try { renderGrowthChip(); } catch (e) {}
       var sw = $("modeSwitch");
       if (sw) {
         var bs = sw.querySelectorAll("button");
