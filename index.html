@@ -29,6 +29,13 @@
         }
       } catch (e) { returning = false; }
       window.__S365_RETURNING = returning;
+      // v13.1: 로그인 세션이나 내 API 키가 있으면 첫 그리기부터 진입 카드를 숨깁니다 (앱이 나중에 다시 확인)
+      try {
+        var ls2 = window.localStorage;
+        if (ls2.getItem("s365_auth_session_v1") || ls2.getItem("steady_api_key") || ls2.getItem("s365_claude_key")) {
+          document.documentElement.classList.add("gate-skip");
+        }
+      } catch (e) {}
     })();
   </script>
   <style>
@@ -118,7 +125,7 @@
     .version-banner .vb-text b { font-weight: 900; }
     .version-banner .vb-close {
       flex-shrink: 0; cursor: pointer; border: none; border-radius: 8px; padding: 4px 9px;
-      background: #fff; color: var(--accent-dark); font-size: 11px; font-weight: 900; white-space: nowrap;
+      background: #fff; color: #0369A1; font-size: 11px; font-weight: 900; white-space: nowrap;
     }
     .version-banner .vb-close:active { transform: scale(.96); }
     /* 배너 안 '이력 보기' · 확인을 눌러 닫아도 업데이트 이력을 다시 열 수 있습니다 */
@@ -779,6 +786,7 @@
       transition: opacity .3s ease, visibility .3s ease;
     }
     .gate.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    html.gate-skip .gate { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
     .gate-inner { width: 100%; max-width: 332px; display: flex; flex-direction: column; align-items: center; text-align: center; }
     .gate-logo {
       width: 96px; height: 96px; border-radius: 28px; object-fit: contain; background: #fff;
@@ -1089,6 +1097,27 @@
     .home-sub-btn small { font-size: 11.5px; font-weight: 700; color: var(--sub); }
     .home-sub-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
     .home-sub-btn.empty { color: var(--sub); }
+
+    /* v13.1 키즈 모드: 부드러운 파스텔 블루 (글자는 네이비로 또렷하게) */
+    body[data-umode="kids"] #view-call .call-top { background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 70%); }
+    body[data-umode="kids"] .mode-switch { background: #F0F9FF; border-color: #BAE6FD; }
+    body[data-umode="kids"] .mode-switch button.on { background: #BAE6FD; color: var(--navy); box-shadow: 0 4px 0 #7DD3FC; }
+    body[data-umode="kids"] .home-cta { background: #7DD3FC; color: var(--navy); border-radius: 26px; box-shadow: 0 6px 0 #38BDF8; }
+    body[data-umode="kids"] .home-cta:active { box-shadow: 0 2px 0 #38BDF8; }
+    body[data-umode="kids"] .hc-ic { background: rgba(255,255,255,.55); border-radius: 50%; }
+    body[data-umode="kids"] .sit-card { background: #F0F9FF; border-color: #BAE6FD; box-shadow: 0 4px 0 #BAE6FD; border-radius: 24px; }
+    body[data-umode="kids"] .sit-card.on { background: #E0F2FE; border-color: #38BDF8; box-shadow: 0 4px 0 #38BDF8; }
+    body[data-umode="kids"] .sit-e { background: #FFFFFF; border-radius: 50%; }
+    body[data-umode="kids"] .sit-card.on .sit-check { background: #38BDF8; border-color: #38BDF8; }
+    body[data-umode="kids"] .home-sub-btn { background: #F8FBFF; border-color: #BAE6FD; box-shadow: 0 4px 0 #BAE6FD; border-radius: 22px; }
+    [data-mode="dark"] body[data-umode="kids"] #view-call .call-top { background: linear-gradient(180deg, #0C2238 0%, var(--bg) 70%); }
+    [data-mode="dark"] body[data-umode="kids"] .mode-switch { background: #0C2238; border-color: #164E73; }
+    [data-mode="dark"] body[data-umode="kids"] .mode-switch button.on { background: #7DD3FC; color: var(--navy); box-shadow: 0 4px 0 #0284C7; }
+    [data-mode="dark"] body[data-umode="kids"] .home-cta { background: #7DD3FC; color: #0F172A; box-shadow: 0 6px 0 #0284C7; }
+    [data-mode="dark"] body[data-umode="kids"] .sit-card { background: #0C2238; border-color: #164E73; box-shadow: 0 4px 0 #164E73; }
+    [data-mode="dark"] body[data-umode="kids"] .sit-card.on { background: #0F2E4A; border-color: #38BDF8; box-shadow: 0 4px 0 #38BDF8; }
+    [data-mode="dark"] body[data-umode="kids"] .sit-e { background: #13314D; }
+    [data-mode="dark"] body[data-umode="kids"] .home-sub-btn { background: #0C2238; border-color: #164E73; box-shadow: 0 4px 0 #164E73; }
 
     /* 통화·레벨 테스트 진행 바 */
     .call-progress { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 900px; margin: 0 auto; }
@@ -2170,13 +2199,21 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13";
-    var APP_RELEASE_NOTE = "한눈에 쉬운 새 화면 · 딥 네이비와 스카이블루 · 통화 진행 바";
+    var APP_VERSION = "v13.1";
+    var APP_RELEASE_NOTE = "로그인한 분은 시작 카드 없이 바로 학습 · 키즈 모드 파스텔 블루";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v13.1",
+        title: "바로 시작 · 키즈 파스텔 블루",
+        items: [
+          "이미 로그인했거나 내 AI 키가 있으면 앱을 열 때마다 시작 카드가 다시 뜨던 문제를 고쳤어요. 이제 바로 첫 화면으로 들어가요.",
+          "키즈 모드의 첫 화면을 부드러운 파스텔 블루 카드와 버튼으로 바꿨어요."
+        ]
+      },
       {
         version: "v13",
         title: "한눈에 쉬운 새 화면 · 딥 네이비와 스카이블루",
@@ -2281,15 +2318,28 @@
     /* ---------------- 웰컴 게이트 ---------------- */
     // 앱을 열거나 새로고침할 때마다 한 번 보여 줍니다. 저장된 기록이 있는 분에게만 보관 안내를 덧붙입니다.
     var GATE_RETURNING = !!window.__S365_RETURNING;
+    // v13.1: 이미 로그인했거나 내 API 키가 있으면 진입 카드를 띄우지 않고 바로 첫 화면으로 들어갑니다.
+    // (initGate 는 initTrial 보다 먼저 돌기 때문에 여기서 저장된 로그인 세션을 먼저 읽어 둡니다)
+    var gatePassed = false;
+    function gateSkippable() {
+      try { if (!s365IsSignedIn()) s365LoadAuth(); } catch (e) {}
+      var ok = false;
+      try { ok = s365IsSignedIn(); } catch (e) {}
+      try { ok = ok || hasApiKey(); } catch (e) {}
+      return ok;
+    }
     function initGate() {
       var g = $("welcomeGate"), note = $("gateNote");
       if (!g) return;
+      if (gatePassed || gateSkippable()) { window.__gateStart(); return; }
+      document.documentElement.classList.remove("gate-skip");
       if (note) note.style.display = GATE_RETURNING ? "flex" : "none";
       g.classList.remove("hide");
       document.body.classList.add("gate-open");
     }
     window.__gateStart = function () {
       var g = $("welcomeGate");
+      gatePassed = true;
       if (g) g.classList.add("hide");
       document.body.classList.remove("gate-open");
       if ($("chatList")) setTimeout(function () { try { $("chatList").scrollTop = $("chatList").scrollHeight; } catch (e) {} }, 340);
@@ -2301,7 +2351,8 @@
     };
     window.__s365gate = {
       isReturning: function () { return GATE_RETURNING; },
-      isOpen: function () { var g = $("welcomeGate"); return !!g && !g.classList.contains("hide"); },
+      isOpen: function () { var g = $("welcomeGate"); return !!g && !g.classList.contains("hide") && !document.documentElement.classList.contains("gate-skip"); },
+      reinit: function () { gatePassed = false; initGate(); },
       noteShown: function () { var n = $("gateNote"); return !!n && n.style.display !== "none"; }
     };
 
