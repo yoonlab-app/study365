@@ -2283,7 +2283,7 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.4";
+    var APP_VERSION = "v13.5";
     var APP_RELEASE_NOTE = "내 성장 · 씨앗→거목 등급과 XP · 로고를 누르면 새로고침";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
@@ -2291,7 +2291,7 @@
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
       {
-        version: "v13.4",
+        version: "v13.5",
         title: "내 성장 · 씨앗 → 거목",
         items: [
           "상단에 내 등급 아이콘과 XP 게이지가 보여요. 누르면 '내 성장' 화면이 열려요.",
@@ -5389,7 +5389,10 @@
       var learner = ui >= 0 && chats[currentLang][ui] ? chats[currentLang][ui].target : "";
       s.coachIdx = -1; s.userIdx = -1; s.userText = "";
       queueRender();
-      if (ci >= 0) enrichLive(ci, ui, learner);
+      if (ci >= 0) {
+        try { maybeEarlyTip(ci, ui, true); } catch (e) {}
+        enrichLive(ci, ui, learner);
+      }
       // 코치 음성이 다 끝나면 듣기 상태로
       var wait = Math.max(0, (s.nextTime - s.ctx.currentTime) * 1000) + 200;
       setTimeout(function () { if (live === s && s.coachIdx < 0) liveSetListen(s); }, wait);
@@ -5525,6 +5528,7 @@
       if (s.stream) s.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
       try { if (s.capCtx) s.capCtx.close(); } catch (e) {}
       liveStopPlayback(s);
+      setAudioSession("auto");
       showLive("");
       if (live === s) live = null;
     }
@@ -5549,12 +5553,13 @@
       return true;
     }
 
-    // 💡 코치가 질문하는 순간 '어떻게 답하면 좋을지' 팁을 바로 만들기
-    function maybeEarlyTip(ci, ui) {
+    // 💡 코치가 말하는 도중 12자 이상이거나 턴 종료 시 '어떻게 답하면 좋을지' 팁을 초고속으로 만들기
+    function maybeEarlyTip(ci, ui, force) {
       var cm = chats[currentLang][ci];
       if (!cm || cm.tipAsked) return;
-      var t = cm.target || "";
-      if (!/[?？]/.test(t) && !/[吗呢か]\s*[。.]?$/.test(t)) return;     // 질문이 나오면 바로
+      var t = (cm.target || "").trim();
+      if (!force && t.length < 12 && !/[?？。!！]/.test(t)) return;
+      if (!t) return;
       cm.tipAsked = true;
       cm.tipLoading = true;
       queueRender();
@@ -5562,31 +5567,28 @@
       if (!key) { cm.tipLoading = false; return; }
       var info = LANGS[currentLang], lang = currentLang;
       var learner = ui >= 0 && chats[currentLang][ui] ? chats[currentLang][ui].target : "";
-      var lv = parseFloat(getStore("s365_level_" + currentLang, "")) || 0;
       var sys = [
-        "A Korean learner of " + info.langName + " is on a phone call. The COACH just asked a question. Help the learner answer RIGHT NOW. Return JSON only:",
+        "Korean learner of " + info.langName + " (level " + profIdx() + "/5 " + profName() + ") is on a phone call. Give an instant reply hint in JSON only:",
         "{\"tip\":\"\",\"keys\":[{\"w\":\"\",\"kor\":\"\",\"ko\":\"\"}],\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"}}",
-        "tip: ONE short, practical tip in Korean on how to answer this question (what to say + a useful pattern). Max 40 Korean characters.",
-        "keys: 2-3 useful words or phrases in " + info.langName + " for answering (w), with Korean Hangul pronunciation (kor) and Korean meaning (ko).",
-        "suggest: one natural model answer in " + info.langName + " (1-2 short sentences) the learner can say for their fixed level " + profIdx() + "/5 (" + profName() + "), just above it" + (lv ? " (their past speaking was estimated " + lv.toFixed(1) + "/5)" : "") + ", with kor (Korean Hangul pronunciation) and ko (Korean meaning).",
-        korVisible() ? "" : "This learner is at an advanced level: set every kor field (keys[].kor and suggest.kor) to an empty string."
+        "tip: 1 short Korean tip (max 28 chars). keys: 2 key phrases. suggest: 1 short natural answer sentence.",
+        korVisible() ? "" : "Advanced learner: set all kor fields to \"\"."
       ].join("\n");
       callGemini(key, {
         systemInstruction: { parts: [{ text: sys }] },
-        contents: [{ role: "user", parts: [{ text: "COACH: " + t + "\nLEARNER'S PREVIOUS MESSAGE: " + (learner || "(none)") }] }]
-      }, { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 600 }, null, 3)
+        contents: [{ role: "user", parts: [{ text: "COACH: " + t + "\nPREV: " + (learner || "") }] }]
+      }, { responseMimeType: "application/json", temperature: 0.3, maxOutputTokens: 320 }, null, 2)
       .then(function (res) {
         cm.tipLoading = false;
-        if (lang !== currentLang || !res.ok) { queueRender(); return; }
+        if (lang !== currentLang || !res.ok) { renderChat(); return; }
         var p = parseJsonLoose(extractText(res).text);
         if (p) {
           if (p.tip) cm.tip = String(p.tip);
-          if (p.keys && p.keys.length) cm.keys = p.keys.filter(function (k) { return k && k.w; }).slice(0, 3);
+          if (p.keys && p.keys.length) cm.keys = p.keys.filter(function (k) { return k && k.w; }).slice(0, 2);
           if (p.suggest && p.suggest.text) cm.suggest = { text: p.suggest.text, kor: p.suggest.kor || "", ko: p.suggest.ko || "" };
         }
-        queueRender();
+        renderChat();
       })
-      .catch(function () { cm.tipLoading = false; queueRender(); });
+      .catch(function () { cm.tipLoading = false; renderChat(); });
     }
 
     // 코치 말에 병음·한글 발음·뜻, 내 말에 교정을 붙이기 (빠른 일반 모델로 따로 요청)
