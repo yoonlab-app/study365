@@ -11,7 +11,7 @@
   <title>Study 365 · 1:1 AI 전화외국어</title>
 
   <!-- 앱 아이콘 (파비콘 · iOS 홈 화면) -->
-  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon-round.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <!-- Pretendard: 앱 전체 공통 글꼴 (없으면 시스템 글꼴로 자연스럽게 대체) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -444,7 +444,7 @@
       transition: transform .24s ease, width .2s ease;
     }
     .sb-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; }
-    .sb-logo { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; background: #fff; object-fit: contain; }
+    .sb-logo { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; object-fit: contain; }
     .sb-brand-text b { display: block; font-size: 15px; font-weight: 900; letter-spacing: -.3px; color: #fff; }
     .sb-brand-text span { display: block; font-size: 10.5px; color: #94A3B8; font-weight: 700; margin-top: 2px; }
     .sb-section { font-size: 9.5px; font-weight: 900; letter-spacing: .1em; color: #64748B; padding: 14px 10px 6px; text-transform: uppercase; }
@@ -1106,7 +1106,7 @@
     /* 첫 진입 카드 */
     .gate { background: var(--bg); }
     .gate-card { width: 100%; max-width: 360px; background: var(--surface); border: 2px solid var(--border); border-radius: 28px; padding: 34px 26px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 6px 0 var(--border); }
-    .gate-logo { width: 108px; height: 108px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 6px var(--border); }
+    .gate-logo { width: 108px; height: 108px; border-radius: 24px; object-fit: cover; background: transparent; box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 6px var(--border); }
     .gate-title { margin-top: 20px; font-size: 30px; }
     .gate-sub { font-size: 14px; }
     .gate-cta { margin-top: 30px; height: 60px; border-radius: 18px; font-size: 17px; background: var(--accent); box-shadow: 0 5px 0 var(--accent-dark); }
@@ -1118,7 +1118,7 @@
 <body class="gate-open">
  <div class="gate" id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
  <div class="gate-card">
- <img class="gate-logo" src="icon.png" alt="Study 365" />
+ <img class="gate-logo" src="icon-round.png" alt="Study 365" />
  <h1 class="gate-title" id="gateTitle">Study<em>365</em></h1>
  <p class="gate-sub">하루 20분, AI 선생님과 전화 외국어</p>
  <button type="button" class="gate-cta" id="gateStart" onclick="window.__gateEmailStart()">이메일로 시작하기</button>
@@ -1133,7 +1133,7 @@
 
  <aside class="sidebar" id="appSidebar" aria-label="주 메뉴">
  <div class="sb-brand">
- <img class="sb-logo" src="icon.png" alt="Study 365" />
+ <img class="sb-logo" src="icon-round.png" alt="Study 365" />
  <div class="sb-brand-text">
  <b>Study 365</b>
  <span>1:1 AI 전화외국어</span>
@@ -1191,7 +1191,7 @@
  <header class="topbar">
  <button type="button" class="icon-btn" id="btnDrawer" onclick="window.__toggleNav()" aria-label="메뉴 열기"><span data-ic="menu"></span></button>
  <div class="brand">
- <img class="brand-ico" src="icon.png" alt="" />
+ <img class="brand-ico" src="icon-round.png" alt="" />
  <b>Study<em>365</em></b>
  </div>
  <button type="button" class="refresh-app" id="btnReloadApp" onclick="window.__reloadApp()" title="앱 새로고침 (학습 기록·설정은 그대로 유지됩니다)" aria-label="새로고침"><span data-ic="refresh"></span></button>
