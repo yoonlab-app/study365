@@ -1513,39 +1513,33 @@
  <!-- 설정 -->
  <section class="view scroll" id="view-settings">
  <div class="page">
- <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v7</span></div>
+ <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v13.5</span></div>
 
- <div class="panel soft">
- <div class="panel-title" style="margin-bottom:6px;"><span><span data-ic="clipboard"></span>업데이트 이력</span>
- <span id="settingsVersionChip" style="font-size:12px; font-weight:900; color:var(--accent-dark); background:var(--surface); border:1px solid var(--accent-border); border-radius:999px; padding:2px 8px;">버전</span>
- </div>
- <div style="font-size:12px; color:var(--sub); line-height:1.5;">버전별 변경 내용을 모아 두었어요.</div>
- <button type="button" class="btn ghost" style="width:100%; margin-top:10px;" onclick="window.__openChangelog()"><span data-ic="clipboard"></span>업데이트 이력 보기</button>
- </div>
-
+ <!-- 1. 화면 · 통화 -->
  <div class="panel">
- <div class="panel-title"><span><span data-ic="refresh"></span>기기 간 동기화</span>
- <span id="cloudSyncBadge" class="pill">미연결</span></div>
- <div id="cloudSyncBody" style="font-size:12px; color:var(--sub); line-height:1.5;"></div>
- </div>
-
- <div class="panel">
- <div class="panel-title"><span><span data-ic="message"></span>개선 의견 보내기</span></div>
- <div style="font-size:12px; color:var(--sub); line-height:1.5;">불편한 점이나 바라는 기능을 알려 주세요.</div>
- <button type="button" class="btn ghost" style="display:block; width:100%; margin-top:10px; text-align:center;" onclick="window.__openFeedback()"><span data-ic="message"></span>개선 의견 보내기</button>
- </div>
-
-
- <div class="panel">
- <div class="panel-title"><span><span data-ic="graduation"></span>회차 · 승급 정책</span></div>
+ <div class="panel-title"><span><span data-ic="headphones"></span>화면 · 통화</span></div>
  <div class="row">
- <div><div class="lbl">유효 회차 기준</div><div class="desc" id="validSecDesc">10분 이상 대화해야 유효 회차 1회로 셉니다.</div></div>
- <label class="switch"><input type="checkbox" id="validShortToggle" onchange="window.__setValidShort(this.checked)"><span></span></label>
+ <div><div class="lbl">다크 모드</div><div class="desc">어두운 배경으로 전환</div></div>
+ <label class="switch"><input type="checkbox" id="darkToggle" onchange="window.__setDark(this.checked)"><span></span></label>
  </div>
  <div class="row">
- <div><div class="lbl">한글 발음 표기</div><div class="desc">기초~중급은 발음을 보여주고, 고급·원어민은 숨겨요.</div></div>
- <span class="pill" id="korRulePill">표시</span>
+ <div style="flex:1;">
+ <div class="lbl">코치 말하기 속도 <span id="rateLabel" style="color:var(--accent);"></span></div>
+ <input type="range" id="rateRange" min="0.6" max="1.2" step="0.05" oninput="window.__setRate(this.value)">
  </div>
+ </div>
+ <div class="row">
+ <div><div class="lbl">실시간 통화 (추천)</div><div class="desc">진짜 전화처럼 바로 대답해요 · 이어폰 권장</div></div>
+ <label class="switch"><input type="checkbox" id="liveToggle" onchange="window.__setLive(this.checked)"><span></span></label>
+ </div>
+ </div>
+
+ <!-- 2. 계정 · 학습 -->
+ <div class="panel">
+ <div class="panel-title"><span><span data-ic="refresh"></span>계정 · 학습</span>
+ <span id="cloudSyncBadge" class="pill">미연결</span>
+ </div>
+ <div id="cloudSyncBody" style="font-size:12px; color:var(--sub); line-height:1.5; margin-bottom:8px;"></div>
  <div class="row">
  <div><div class="lbl">수업 메모리</div><div class="desc" id="memRuleDesc">지난 통화의 목표·약점을 기억해 이어가요.</div></div>
  <button type="button" class="top-btn" onclick="window.__clearMemory()">비우기</button>
@@ -1554,31 +1548,37 @@
  <div><div class="lbl">회차 카운트 초기화</div><div class="desc">이 언어·단계의 회차를 0으로 되돌려요.</div></div>
  <button type="button" class="top-btn" onclick="window.__resetRound()">초기화</button>
  </div>
+ <div class="row">
+ <div><div class="lbl">업데이트 이력</div><div class="desc">현재 <span id="settingsVersionChip" style="font-weight:800; color:var(--accent-dark);">버전</span> 변경 내용</div></div>
+ <button type="button" class="top-btn" onclick="window.__openChangelog()">보기</button>
  </div>
-
- <div style="display:none" aria-hidden="true" class="panel">
- <div class="panel-title"><span><span data-ic="palette"></span>테마 색상</span></div>
- <div class="swatches" id="swatches"></div>
- </div>
- <div class="panel">
- <div class="row" style="margin-top:8px;">
- <div><div class="lbl">다크 모드</div><div class="desc">어두운 배경으로 전환</div></div>
- <label class="switch"><input type="checkbox" id="darkToggle" onchange="window.__setDark(this.checked)"><span></span></label>
+ <div class="row">
+ <div><div class="lbl">개선 의견 보내기</div><div class="desc">불편한 점이나 바라는 기능을 알려 주세요.</div></div>
+ <button type="button" class="top-btn" onclick="window.__openFeedback()">보내기</button>
  </div>
  </div>
 
- <div class="panel">
- <div class="panel-title"><span><span data-ic="headphones"></span>음성 설정</span></div>
+ <!-- 3. 고급 설정 (접기) -->
+ <details class="panel" style="padding:14px 16px;">
+ <summary style="cursor:pointer; font-size:14px; font-weight:800; color:var(--ink); display:flex; align-items:center; justify-content:space-between; list-style:none;">
+ <span>⚙️ 고급 설정 · API 키 · 진단</span>
+ <span style="font-size:12px; color:var(--sub); font-weight:600;">눌러서 열기 ▾</span>
+ </summary>
+
+ <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
+ <div class="panel-title" style="margin-bottom:6px;"><span><span data-ic="graduation"></span>학습 세부 정책</span></div>
  <div class="row">
- <div style="flex:1;">
- <div class="lbl">코치 말하기 속도 <span id="rateLabel" style="color:var(--accent);"></span></div>
- <input type="range" id="rateRange" min="0.6" max="1.2" step="0.05" oninput="window.__setRate(this.value)">
- </div>
+ <div><div class="lbl">유효 회차 기준</div><div class="desc" id="validSecDesc">10분 이상 대화해야 유효 회차 1회로 셉니다.</div></div>
+ <label class="switch"><input type="checkbox" id="validShortToggle" onchange="window.__setValidShort(this.checked)"><span></span></label>
  </div>
  <div class="row">
- <div><div class="lbl">실시간 통화 (Gemini Live · 추천)</div><div class="desc">진짜 전화처럼 바로 대답해요 · 이어폰 권장</div></div>
- <label class="switch"><input type="checkbox" id="liveToggle" onchange="window.__setLive(this.checked)"><span></span></label>
+ <div><div class="lbl">한글 발음 표기</div><div class="desc">기초~중급은 발음을 보여주고, 고급·원어민은 숨겨요.</div></div>
+ <span class="pill" id="korRulePill">표시</span>
  </div>
+ </div>
+
+ <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
+ <div class="panel-title" style="margin-bottom:6px;"><span><span data-ic="mic"></span>세부 음성 옵션</span></div>
  <div class="row">
  <div><div class="lbl">AI 음성인식 (Gemini)</div><div class="desc">녹음해서 알아들어요 · 아이폰 인식 멈춤을 피해요</div></div>
  <label class="switch"><input type="checkbox" id="sttToggle" onchange="window.__setStt(this.checked)"><span></span></label>
@@ -1599,7 +1599,7 @@
  <button type="button" class="btn ghost" style="width:100%; margin-top:8px;" onclick="window.__copyDiag()"><span data-ic="clipboard"></span>진단 정보 복사</button>
  </div>
 
- <div class="panel" id="trialPanel">
+ <div id="trialPanel" style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
  <div class="panel-title"><span><span data-ic="zap"></span>무료 체험</span><span class="pill" id="trialPill">로그인 전</span></div>
  <div id="trialBody" style="font-size:12px; color:var(--sub); line-height:1.6;">구글 로그인만 하면 API 키 없이 바로 1:1 회화를 연습할 수 있어요.</div>
  <div id="trialGoogleBox" style="margin-top:10px; display:flex; justify-content:center;"></div>
@@ -1608,7 +1608,7 @@
  </div>
  </div>
 
- <div class="panel" id="aiPanel">
+ <div id="aiPanel" style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
  <div class="panel-title"><span><span data-ic="key"></span>내 API 키 (선택)</span><span class="pill" id="aiKeyPill">선택</span></div>
  <div style="font-size:12px; color:var(--sub); line-height:1.5; margin-bottom:8px;">무료 체험만 쓸 때는 비워 두세요. 내 키를 넣으면 하루 횟수 제한 없이 쓰고, Claude도 고를 수 있어요.</div>
  <div class="key-steps-line"><b>1</b> Google AI 키 받기 <i>→</i> <b>2</b> 붙여넣기 <i>→</i> <b>3</b> 완료</div>
@@ -1629,6 +1629,12 @@
  <button type="button" class="btn ghost" onclick="window.__clearApi()">키 삭제</button>
  </div>
  <div class="diag" id="apiTestResult" style="margin-top:8px; word-break:break-all;"></div>
+ </div>
+ </details>
+
+ <div style="display:none" aria-hidden="true" class="panel">
+ <div class="panel-title"><span><span data-ic="palette"></span>테마 색상</span></div>
+ <div class="swatches" id="swatches"></div>
  </div>
  </div>
  </section>
@@ -2283,7 +2289,7 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.5";
+    var APP_VERSION = "v13.6";
     var APP_RELEASE_NOTE = "내 성장 · 씨앗→거목 등급과 XP · 로고를 누르면 새로고침";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
@@ -2291,7 +2297,7 @@
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
       {
-        version: "v13.5",
+        version: "v13.6",
         title: "내 성장 · 씨앗 → 거목",
         items: [
           "상단에 내 등급 아이콘과 XP 게이지가 보여요. 누르면 '내 성장' 화면이 열려요.",
