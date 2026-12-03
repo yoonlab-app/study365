@@ -1,0 +1,27 @@
+{
+  "name": "Study 365 · 1:1 AI 전화외국어",
+  "short_name": "Study365",
+  "description": "중국어·영어·일본어 1:1 AI 전화 회화 연습. 직장인·키즈 모드, 1분 레벨 테스트, 통화 후 성적표와 3줄 복습 카드.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-round.png?v=20261203",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png?v=20261203",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

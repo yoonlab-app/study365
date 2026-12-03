@@ -7,12 +7,13 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Study365" />
-  <meta name="theme-color" id="metaTheme" content="#0E1B2A" />
+  <meta name="theme-color" id="metaTheme" content="#ffffff" />
   <title>Study 365 · 1:1 AI 전화외국어</title>
 
-  <!-- 앱 아이콘 (파비콘 · iOS 홈 화면) -->
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <!-- 앱 아이콘 (파비콘 · iOS 홈 화면 · PWA) -->
+  <link rel="icon" type="image/png" href="icon-round.png?v=20261203" />
+  <link rel="apple-touch-icon" href="icon.png?v=20261203" />
+  <link rel="manifest" href="manifest.json?v=20261203" />
   <!-- Pretendard: 앱 전체 공통 글꼴 (없으면 시스템 글꼴로 자연스럽게 대체) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -3741,7 +3742,7 @@
       root.style.setProperty("--accent-border", mix(themeColor, surface, darkMode ? 0.55 : 0.68));
       root.style.setProperty("--accent-light", mix(themeColor, "#FFFFFF", 0.42));
       root.style.setProperty("--accent-rgb", hexToRgb(themeColor).join(", "));
-      $("metaTheme").setAttribute("content", darkMode ? "#16181D" : themeColor);
+      $("metaTheme").setAttribute("content", darkMode ? "#16181D" : "#FFFFFF");
       renderSwatches();
     }
     function renderSwatches() {
