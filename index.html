@@ -2289,7 +2289,7 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.7";
+    var APP_VERSION = "v13.8";
     var APP_RELEASE_NOTE = "내 성장 · 씨앗→거목 등급과 XP · 로고를 누르면 새로고침";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
@@ -2297,7 +2297,7 @@
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
       {
-        version: "v13.7",
+        version: "v13.8",
         title: "내 성장 · 씨앗 → 거목",
         items: [
           "상단에 내 등급 아이콘과 XP 게이지가 보여요. 누르면 '내 성장' 화면이 열려요.",
@@ -5437,7 +5437,7 @@
           s.gotAudio = true;
           if (live !== s || !s.ready || s.muted || !s.ws || s.ws.readyState !== 1) return;
           // 코치 목소리가 나오는 동안은 마이크를 보내지 않음 (스피커 소리가 다시 들어가는 것 방지)
-          if (phase === "coach" || s.ctx.currentTime < s.nextTime + 0.25) return;
+          if (s.ctx.currentTime < s.nextTime + 0.25) return;
           var d = e.inputBuffer.getChannelData(0);
           var sum = 0;
           for (var i = 0; i < d.length; i += 8) sum += d[i] * d[i];
