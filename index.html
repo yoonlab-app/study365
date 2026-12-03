@@ -2283,7 +2283,7 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.3";
+    var APP_VERSION = "v13.4";
     var APP_RELEASE_NOTE = "내 성장 · 씨앗→거목 등급과 XP · 로고를 누르면 새로고침";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
@@ -2291,7 +2291,7 @@
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
       {
-        version: "v13.3",
+        version: "v13.4",
         title: "내 성장 · 씨앗 → 거목",
         items: [
           "상단에 내 등급 아이콘과 XP 게이지가 보여요. 누르면 '내 성장' 화면이 열려요.",
@@ -3086,9 +3086,9 @@
         prompt: "The learner is at level 2 of 5 (Beginner / 초급). Speak slightly slower than natural in short everyday sentences of 12-20 words. Keep vocabulary high-frequency and avoid idioms. Correct gently and briefly: say the natural version back inside your own reply, then continue; never lecture about grammar. When the learner is stuck, offer a sentence starter they can complete."
       },
       {
-        key: "intermediate", ko: "중급", en: "INTERMEDIATE", tag: "자연스러운 대화", rate: 0.95,
-        desc: "직장·일상 대화를 자연스러운 속도로, 표현을 한 번씩 다듬어요.",
-        prompt: "The learner is at level 3 of 5 (Intermediate / 중급). Speak at a near-natural pace on everyday and workplace topics. Expect full answers: ask why and how, and invite examples. In each turn polish at most one thing in the learner's phrasing (word choice, connector or nuance) by modelling the better version naturally, then keep the conversation moving. Introduce one useful expression per turn without slowing the pace."
+        key: "intermediate", ko: "중급", en: "INTERMEDIATE", tag: "또박또박 · 자연스러운 대화", rate: 0.9,
+        desc: "직장·일상 대화를 적당한 속도로, 표현을 한 번씩 다듬어요.",
+        prompt: "The learner is at level 3 of 5 (Intermediate / 중급). Speak at a comfortable, clear learner pace (about 75-85% of natural native speed), enunciating clearly with brief pauses between phrases so a non-native learner can follow comfortably without rushing. Expect full answers: ask why and how, and invite examples. In each turn polish at most one thing in the learner's phrasing (word choice, connector or nuance) by modelling the better version naturally, then keep the conversation moving. Introduce one useful expression per turn."
       },
       {
         key: "advanced", ko: "고급", en: "ADVANCED", tag: "비즈니스 · 협상", rate: 1.0,
@@ -5182,6 +5182,7 @@
         "- Never answer for the learner, and never repeat a question you already asked.",
         "",
         "Speak ONLY in " + info.langName + ", warmly, like a real phone call. Match the pace set by the level instructions above.",
+        profIdx() <= 3 ? "PACING RULE (CRITICAL): The learner is NOT native. Speak noticeably slower and clearer than native speed (around " + Math.round(Math.min(0.85, curRate()) * 100) + "% speed), keep sentences short, pause briefly between clauses, and NEVER rush or swallow syllables. Wait patiently until the learner finishes their thought." : "",
         liveOpeningText() ? liveOpeningText() : hasMemory(currentLang)
           ? "Start the call: greet in one short sentence, pick up ONE specific thing from the student memory above, and ask a fresh follow-up. Never open with a generic 'how have you been lately?'."
           : "Start the call: greet the learner and ask how they have been lately."
@@ -5273,6 +5274,17 @@
           contextWindowCompression: { slidingWindow: {} },
           sessionResumption: s.handle ? { handle: s.handle } : {}
         };
+        if (!s.noVadCfg) {
+          setup.realtimeInputConfig = {
+            automaticActivityDetection: {
+              disabled: false,
+              startOfSpeechSensitivity: "START_SENSITIVITY_LOW",
+              endOfSpeechSensitivity: "END_SENSITIVITY_LOW",
+              prefixPaddingMs: 250,
+              silenceDurationMs: 1400
+            }
+          };
+        }
         ws.send(JSON.stringify({ setup: setup }));
       };
       ws.onmessage = function (ev) {
@@ -5289,8 +5301,11 @@
         if (live !== s || s.closedByUs) return;
         var reason = String(ev.reason || "");
         if (!s.ready || !s.gotAnything) {
-          // 설정 단계나 첫 응답 전 끊김: 모델 문제면 캐시를 비우고 다음 모델로
+          // 설정 단계나 첫 응답 전 끊김: VAD 설정이 거부(1007)됐으면 빼고 재시도, 모델 문제면 다음 모델로
           if (/API key|permission|unauth|invalid.*key/i.test(reason)) { liveGiveUp(s, "API 키 인증 실패 · " + reason); return; }
+          if (!s.ready && !s.noVadCfg && (ev.code === 1007 || /realtimeInputConfig|automaticActivityDetection|silenceDuration/i.test(reason))) {
+            s.noVadCfg = true; liveConnect(s); return;
+          }
           s.handle = "";
           if (getStore("s365_live_model", "") === s.models[s.modelIdx]) setStore("s365_live_model", "");
           if (s.modelIdx < s.models.length - 1 && s.modelIdx < 6) { s.modelIdx++; liveConnect(s); return; }
@@ -5415,7 +5430,7 @@
           s.gotAudio = true;
           if (live !== s || !s.ready || s.muted || !s.ws || s.ws.readyState !== 1) return;
           // 코치 목소리가 나오는 동안은 마이크를 보내지 않음 (스피커 소리가 다시 들어가는 것 방지)
-          if (s.ctx.currentTime < s.nextTime + 0.25) return;
+          if (phase === "coach" || s.ctx.currentTime < s.nextTime + 0.65) return;
           var d = e.inputBuffer.getChannelData(0);
           var sum = 0;
           for (var i = 0; i < d.length; i += 8) sum += d[i] * d[i];
@@ -5627,7 +5642,7 @@
 
     window.__call = function () {
       if (isCalling) { playTone(440, 330); endSession(true); stopCall(); return; }
-      if (liveMode()) { playTone(523, 659); startSession(); startLiveCall(); return; }
+      if (liveMode()) { playTone(523, 659); dropPlaceholderGreeting(currentLang); renderChat(); startSession(); startLiveCall(); return; }
       // 마이크를 미리 여는 코드는 휴대폰 소리를 '통화 모드(작은 수화기 소리)'로 바꿔버려서 제거.
       // 코치 음성은 터치 직후 바로 재생해야 아이폰에서도 소리가 남.
       if (useAISTT()) getACtx();   // 아이폰: 오디오 장치는 터치 순간에 깨워 둬야 함
@@ -6204,8 +6219,10 @@
 
       chats[lang] = [];
       resetQuestionOrder(lang);
-      var q = modeGreeting(lang);
-      chats[lang].push({ sender: "coach", target: q.t, reading: q.r, kor: q.p, ko: q.k });
+      if (!s365AIReady()) {
+        var q = modeGreeting(lang);
+        chats[lang].push({ sender: "coach", target: q.t, reading: q.r, kor: q.p, ko: q.k });
+      }
       speakingIdx = -1;
       renderChat();
       refreshCorrBanner();
