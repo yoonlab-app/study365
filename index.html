@@ -966,7 +966,7 @@
     /* 켜짐 · 직장인 라이트: 딥 네이비 바탕 + 흰 글자 */
     .feyn-toggle.on { background: var(--navy, #0F172A); border-color: var(--navy, #0F172A); color: #fff; box-shadow: 0 3px 0 #020617; }
     .feyn-toggle.on .ft-b small { color: rgba(255,255,255,.78); }
-    .feyn-toggle.on .ft-sw { background: rgba(255,255,255,.28); border-color: rgba(255,255,255,.35); }
+    .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
     .feyn-toggle.on .ft-sw i { left: 16px; background: #fff; }
     /* 직장인 다크: 밝은 하늘색 바탕 + 딥 네이비 글자 (어두운 바탕 위에서도 또렷하게) */
     [data-mode="dark"] .feyn-toggle { background: #0B1526; border-color: #1E293B; }
@@ -984,16 +984,16 @@
     [data-umode="kids"] .feyn-toggle.on .ft-b small { color: #1E293B; }
     [data-umode="kids"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
     [data-umode="kids"] .feyn-toggle.on .ft-sw i { background: #fff; }
-    /* 키즈 다크 · 꺼짐 */
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle { background: #0C2238; border-color: #164E73; }
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle .ft-b small { color: #94A3B8; }
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle .ft-sw { background: #1E293B; border-color: #334155; }
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle .ft-sw i { background: #94A3B8; }
+    /* 키즈 다크 · 꺼짐 (다크는 html, 키즈는 body에 붙으므로 자손 선택자로 씁니다) */
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle { background: #0C2238; border-color: #164E73; color: #F8FAFC; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-b small { color: #94A3B8; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-sw { background: #1E293B; border-color: #334155; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-sw i { background: #94A3B8; }
     /* 키즈 다크 · 켜짐: 어두운 화면에서도 같은 하늘색 + 딥 네이비 */
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on { background: #7DD3FC; border-color: #38BDF8; color: #0F172A; box-shadow: 0 4px 0 #0284C7; }
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on .ft-b small { color: #1E293B; }
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
-    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on .ft-sw i { background: #fff; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle.on { background: #7DD3FC; border-color: #38BDF8; color: #0F172A; box-shadow: 0 4px 0 #0284C7; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle.on .ft-b small { color: #1E293B; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle.on .ft-sw i { background: #fff; }
     body.s365-calling .feyn-toggle { display: none !important; }
     @media (max-width: 560px) {
       .feyn-toggle { padding: 11px 13px; border-radius: 16px; border-width: 2px; }
