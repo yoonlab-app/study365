@@ -950,7 +950,7 @@
     [data-umode="kids"] .mode-switch button.on { background: #38BDF8; color: #fff; box-shadow: 0 3px 10px rgba(56,189,248,.35); }
     [data-mode="dark"] .mode-switch button.on { background: var(--accent); color: #0F172A; }
     [data-mode="dark"][data-umode="kids"] .mode-switch button.on { background: #38BDF8; color: #0F172A; }
-    /* v13.9 · 🧠 파인만 설명 연습 토글 (딥 네이비 · 화이트) */
+    /* v13.9.1 · 🧠 파인만 설명 연습 토글 (직장인·키즈 × 라이트·다크 4조합 대비 점검) */
     .feyn-toggle {
       display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -963,17 +963,37 @@
     .feyn-toggle .ft-b small { font-size: 10.5px; color: var(--sub); line-height: 1.35; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .feyn-toggle .ft-sw { flex: 0 0 auto; width: 34px; height: 20px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); position: relative; transition: background .15s, border-color .15s; }
     .feyn-toggle .ft-sw i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #94A3B8; transition: left .15s, background .15s; }
+    /* 켜짐 · 직장인 라이트: 딥 네이비 바탕 + 흰 글자 */
     .feyn-toggle.on { background: var(--navy, #0F172A); border-color: var(--navy, #0F172A); color: #fff; box-shadow: 0 3px 0 #020617; }
     .feyn-toggle.on .ft-b small { color: rgba(255,255,255,.78); }
     .feyn-toggle.on .ft-sw { background: rgba(255,255,255,.28); border-color: rgba(255,255,255,.35); }
     .feyn-toggle.on .ft-sw i { left: 16px; background: #fff; }
+    /* 직장인 다크: 밝은 하늘색 바탕 + 딥 네이비 글자 (어두운 바탕 위에서도 또렷하게) */
     [data-mode="dark"] .feyn-toggle { background: #0B1526; border-color: #1E293B; }
-    [data-mode="dark"] .feyn-toggle.on { background: var(--accent); border-color: var(--accent); color: #0F172A; }
-    [data-mode="dark"] .feyn-toggle.on .ft-b small { color: rgba(15,23,42,.72); }
-    [data-mode="dark"] .feyn-toggle.on .ft-sw { background: rgba(15,23,42,.25); border-color: rgba(15,23,42,.3); }
-    [data-mode="dark"] .feyn-toggle.on .ft-sw i { background: #0F172A; }
+    [data-mode="dark"] .feyn-toggle.on { background: var(--accent-light, #38BDF8); border-color: var(--accent-light, #38BDF8); color: #0F172A; box-shadow: 0 3px 0 #0284C7; }
+    [data-mode="dark"] .feyn-toggle.on .ft-b small { color: rgba(15,23,42,.78); }
+    [data-mode="dark"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
+    [data-mode="dark"] .feyn-toggle.on .ft-sw i { background: #fff; }
+    /* 키즈 라이트 · 꺼짐: 흰 바탕 + 딥 네이비 글자 */
     [data-umode="kids"] .feyn-toggle { border-radius: 16px; border-color: #BAE6FD; background: #F8FBFF; }
+    [data-umode="kids"] .feyn-toggle .ft-b small { color: #475569; }
+    [data-umode="kids"] .feyn-toggle .ft-sw { background: #E2E8F0; border-color: #CBD5E1; }
+    [data-umode="kids"] .feyn-toggle .ft-sw i { background: #64748B; }
+    /* 키즈 · 켜짐: 키즈 CTA와 같은 선명한 하늘색 바탕 + 딥 네이비 글자 + 파란 트랙/흰 볼 */
+    [data-umode="kids"] .feyn-toggle.on { background: #7DD3FC; border-color: #38BDF8; color: #0F172A; box-shadow: 0 4px 0 #38BDF8; }
+    [data-umode="kids"] .feyn-toggle.on .ft-b small { color: #1E293B; }
+    [data-umode="kids"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
+    [data-umode="kids"] .feyn-toggle.on .ft-sw i { background: #fff; }
+    /* 키즈 다크 · 꺼짐 */
     [data-mode="dark"][data-umode="kids"] .feyn-toggle { background: #0C2238; border-color: #164E73; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle .ft-b small { color: #94A3B8; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle .ft-sw { background: #1E293B; border-color: #334155; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle .ft-sw i { background: #94A3B8; }
+    /* 키즈 다크 · 켜짐: 어두운 화면에서도 같은 하늘색 + 딥 네이비 */
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on { background: #7DD3FC; border-color: #38BDF8; color: #0F172A; box-shadow: 0 4px 0 #0284C7; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on .ft-b small { color: #1E293B; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle.on .ft-sw i { background: #fff; }
     body.s365-calling .feyn-toggle { display: none !important; }
     @media (max-width: 560px) {
       .feyn-toggle { padding: 11px 13px; border-radius: 16px; border-width: 2px; }
@@ -2333,13 +2353,22 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.9";
-    var APP_RELEASE_NOTE = "🧠 파인만 설명 연습 · 통화 성적표에 내가 직접 설명한 표현과 보너스 XP";
+    var APP_VERSION = "v13.9.1";
+    var APP_RELEASE_NOTE = "🐥 키즈 모드에서 파인만 토글이 켜져도 글자가 또렷하게 보이도록 고쳤어요";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v13.9.1",
+        title: "🐥 키즈 모드 파인만 토글 가독성",
+        items: [
+          "키즈 모드에서 [파인만 설명 연습]이 켜져 있을 때 글자와 스위치가 흰색이라 보이지 않던 문제를 고쳤어요.",
+          "이제 켜지면 키즈 화면의 시작 버튼과 같은 하늘색 바탕에 딥 네이비 글자, 파란 스위치로 또렷하게 보여요.",
+          "직장인·키즈 모드 모두 라이트/다크 화면에서 켜짐·꺼짐 글자가 잘 읽히도록 맞췄어요."
+        ]
+      },
       {
         version: "v13.9",
         title: "🧠 파인만 설명 연습",
