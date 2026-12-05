@@ -950,6 +950,40 @@
     [data-umode="kids"] .mode-switch button.on { background: #38BDF8; color: #fff; box-shadow: 0 3px 10px rgba(56,189,248,.35); }
     [data-mode="dark"] .mode-switch button.on { background: var(--accent); color: #0F172A; }
     [data-mode="dark"][data-umode="kids"] .mode-switch button.on { background: #38BDF8; color: #0F172A; }
+    /* v13.9 · 🧠 파인만 설명 연습 토글 (딥 네이비 · 화이트) */
+    .feyn-toggle {
+      display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 12px; padding: 8px 11px; cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+    }
+    .feyn-toggle .ft-ic { font-size: 17px; line-height: 1; flex: 0 0 auto; }
+    .feyn-toggle .ft-b { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    .feyn-toggle .ft-b b { font-size: 12.5px; font-weight: 900; line-height: 1.25; }
+    .feyn-toggle .ft-b small { font-size: 10.5px; color: var(--sub); line-height: 1.35; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feyn-toggle .ft-sw { flex: 0 0 auto; width: 34px; height: 20px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); position: relative; transition: background .15s, border-color .15s; }
+    .feyn-toggle .ft-sw i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #94A3B8; transition: left .15s, background .15s; }
+    .feyn-toggle.on { background: var(--navy, #0F172A); border-color: var(--navy, #0F172A); color: #fff; box-shadow: 0 3px 0 #020617; }
+    .feyn-toggle.on .ft-b small { color: rgba(255,255,255,.78); }
+    .feyn-toggle.on .ft-sw { background: rgba(255,255,255,.28); border-color: rgba(255,255,255,.35); }
+    .feyn-toggle.on .ft-sw i { left: 16px; background: #fff; }
+    [data-mode="dark"] .feyn-toggle { background: #0B1526; border-color: #1E293B; }
+    [data-mode="dark"] .feyn-toggle.on { background: var(--accent); border-color: var(--accent); color: #0F172A; }
+    [data-mode="dark"] .feyn-toggle.on .ft-b small { color: rgba(15,23,42,.72); }
+    [data-mode="dark"] .feyn-toggle.on .ft-sw { background: rgba(15,23,42,.25); border-color: rgba(15,23,42,.3); }
+    [data-mode="dark"] .feyn-toggle.on .ft-sw i { background: #0F172A; }
+    [data-umode="kids"] .feyn-toggle { border-radius: 16px; border-color: #BAE6FD; background: #F8FBFF; }
+    [data-mode="dark"][data-umode="kids"] .feyn-toggle { background: #0C2238; border-color: #164E73; }
+    body.s365-calling .feyn-toggle { display: none !important; }
+    @media (max-width: 560px) {
+      .feyn-toggle { padding: 11px 13px; border-radius: 16px; border-width: 2px; }
+      .feyn-toggle .ft-ic { font-size: 20px; }
+      .feyn-toggle .ft-b b { font-size: 14.5px; }
+      .feyn-toggle .ft-b small { font-size: 11.5px; }
+      .feyn-toggle .ft-sw { width: 40px; height: 23px; }
+      .feyn-toggle .ft-sw i { width: 17px; height: 17px; }
+      .feyn-toggle.on .ft-sw i { left: 19px; }
+    }
     .lt-btn {
       flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; line-height: 1.15;
       border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-dark);
@@ -1013,6 +1047,11 @@
     /* 성적표 · 레벨 테스트 결과 */
     .sc-sec { margin-top: 4px; }
     .sc-sec .t { font-size: 11.5px; font-weight: 900; color: var(--sub); margin-bottom: 5px; }
+    .feyn-sec { margin-top: 8px; border: 1px solid var(--accent-border); background: var(--accent-soft); border-radius: 12px; padding: 9px 11px; }
+    .feyn-sec .t { color: var(--accent-dark); margin-bottom: 4px; }
+    .feyn-sec b { font-size: 13.5px; line-height: 1.45; }
+    [data-mode="dark"] .feyn-sec { background: #0B1526; border-color: #1E293B; }
+    [data-mode="dark"] .feyn-sec .t { color: var(--accent-light); }
     .sc-line { font-size: 13.5px; line-height: 1.55; }
     .sc-line.sub { color: var(--sub); font-size: 12px; }
     .sc-total { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 2px 2px; }
@@ -1317,6 +1356,11 @@
  </div>
  <button type="button" class="mh-gear" onclick="window.__openCallOpts()" aria-label="언어·단계·주제 설정"><span data-ic="sliders" data-ic-size="22"></span></button>
  </div>
+ <button type="button" class="feyn-toggle" id="feynToggle" onclick="window.__toggleFeynman()" aria-pressed="false">
+ <span class="ft-ic">🧠</span>
+ <span class="ft-b"><b>파인만 설명 연습</b><small id="feynToggleSub">쉽게 설명 듣고 내 말로 다시 설명해요</small></span>
+ <span class="ft-sw" aria-hidden="true"><i></i></span>
+ </button>
  <button type="button" class="mh-summary" id="homeSummary" onclick="window.__openCallOpts()"></button>
  <button type="button" class="home-cta" id="homeCta" onclick="window.__startCoaching()">
  <span class="hc-ic">📞</span>
@@ -2289,13 +2333,24 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.8";
-    var APP_RELEASE_NOTE = "내 성장 · 씨앗→거목 등급과 XP · 로고를 누르면 새로고침";
+    var APP_VERSION = "v13.9";
+    var APP_RELEASE_NOTE = "🧠 파인만 설명 연습 · 통화 성적표에 내가 직접 설명한 표현과 보너스 XP";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v13.9",
+        title: "🧠 파인만 설명 연습",
+        items: [
+          "첫 화면 직장인/키즈 스위치 아래에 [파인만 설명 연습] 토글을 넣었어요. 끄고 켜는 것은 통화 밖에서만 돼요.",
+          "켜면 코치가 오늘의 상황·핵심 표현을 아주 쉽게 먼저 설명하고, 바로 '방금 내용을 자기 말로 다시 설명해 보세요'라고 바통을 넘겨요.",
+          "내가 설명하면 긴 강의 대신 빠뜨린 점·어색한 표현 딱 1~2개만 짚고, '방금 고친 표현 넣어서 한 번만 더 말해볼까요?'로 다시 말하게 해요.",
+          "키즈 모드는 쉬운 단어와 칭찬 톤, 직장인 모드는 비즈니스 보고·설명 톤으로 맞춰요.",
+          "통화 성적표에 [내가 직접 설명한 표현] 한 줄이 생기고, 파인만 모드로 통화를 마치면 보너스 +30 XP를 받아요."
+        ]
+      },
       {
         version: "v13.8",
         title: "내 성장 · 씨앗 → 거목",
@@ -3803,7 +3858,8 @@
         else if (m.sender === "coach") coach.push(m.target);
       }
       var res = recordSession({ lang: lang, level: sessionLevel, seconds: callSeconds, turns: sessionTurns, texts: texts, coach: coach, corrections: corr, topic: sessionTopic, ended: !!ended });
-      try { res.growth = growthOnCall({ mode: userMode(), seconds: callSeconds, turns: sessionTurns }); } catch (e) {}
+      var feyn = feynmanOn();
+      try { res.growth = growthOnCall({ mode: userMode(), seconds: callSeconds, turns: sessionTurns, feynman: feyn }); } catch (e) {}
       if (chats[lang]) {
         if (!res.valid) {
           chats[lang].push({ sender: "sys", target: Math.floor(callSeconds / 60) + "분 " + (callSeconds % 60) + "초 연습 · " + Math.round(res.needed / 60) + "분을 넘겨야 유효 회차(+1)와 회차 리포트가 생겨요. 지금은 기록에만 남겼어요." });
@@ -3814,7 +3870,7 @@
       }
       // 통화가 끝나면 성적표 + 3줄 복습 카드 (회차 리포트는 성적표에서 이어서 볼 수 있어요)
       if (!(exam && exam.lang === lang && !exam.active && exam.answers && exam.answers.length >= EXAM_QUESTIONS)) {
-        res.card = afterCallScorecard({ lang: lang, mode: userMode(), seconds: callSeconds, turns: sessionTurns, texts: texts, corrections: corr, topic: sessionTopic, reportId: (res.valid && res.report) ? res.report.id : "" });
+        res.card = afterCallScorecard({ lang: lang, mode: userMode(), seconds: callSeconds, turns: sessionTurns, texts: texts, corrections: corr, topic: sessionTopic, reportId: (res.valid && res.report) ? res.report.id : "", feynman: feyn });
       }
       if (!res.card && res.valid && res.report) {
         var rid = res.report.id;
@@ -5168,6 +5224,7 @@
         policyPrompt(currentLang),
         examPrompt(),
         modePrompt(),
+        feynmanPrompt(),
         levelTestPrompt(),
         lessonFlowPrompt(true),
         korVisible() ? "" : "PRONUNCIATION HINTS: this learner is at an advanced level · never spell out pronunciations or transliterate; let them rely on their ear.",
@@ -5726,7 +5783,7 @@
     var offlineWarned = false;
     function refreshRole() {
       var info = LANGS[currentLang];
-      $("callerRole").textContent = info.label + " · " + profIdx() + "단계 " + profLevel().ko;
+      $("callerRole").textContent = info.label + " · " + profIdx() + "단계 " + profLevel().ko + (feynmanOn() && !levelTestOn() ? " · 🧠 파인만" : "");
     }
     var KOR_EXAMPLE = {
       zh: "\"你最近忙吗？\" → \"니 쭈이진 망 마?\"",
@@ -5754,6 +5811,7 @@
         policyPrompt(currentLang),
         examPrompt(),
         modePrompt(),
+        feynmanPrompt(),
         levelTestPrompt(),
         lessonFlowPrompt(false),
         "",
@@ -7529,6 +7587,7 @@
        저장 키는 모두 s365_ 로 시작해서 기존 D1 동기화(CLOUD_SYNC_KEY_PREFIXES)에 그대로 실립니다.
     ===================================================================== */
     var MODE_KEY = "s365_user_mode";
+    var FEYN_KEY = "s365_feynman";
     // v12 는 직장인/키즈를 다크 모드와 같은 키(s365_mode)에 저장해서 서로 덮어썼습니다 → 새 키로 옮깁니다
     (function migrateUserMode() {
       var old = getStore("s365_mode", "");
@@ -7548,6 +7607,9 @@
     function levelTestKey(lang, mode) { return ((mode || userMode()) === "kids" ? "s365_leveltest_kids_" : "s365_leveltest_") + (lang || currentLang); }
     function isKids() { return userMode() === "kids"; }
     function levelTestOn() { return !!(levelTest && levelTest.active); }
+    // 🧠 파인만 설명 연습 · 켜면 코치가 쉽게 설명하고 내 말로 다시 설명하게 합니다 (기기 간 동기화에 실림)
+    function feynmanOn() { return getStore(FEYN_KEY, "") === "1"; }
+    function setFeynman(on) { setStore(FEYN_KEY, on ? "1" : "0"); }
 
     // 직장인: 실전 5분 상황 · x = 상황에 맞는 자연스러운 한 줄 표현(언어별)
     var WORK_SITUATIONS = [
@@ -7695,6 +7757,26 @@
         "Act like a real counterpart in that situation, at a natural real-world pace, using natural business expressions. Keep turns crisp (1-2 sentences) and get to the point. " +
         "'correction.reason' must be ONE short practical Korean line on the more natural business phrasing.";
     }
+    // 🧠 파인만 설명 연습 · 설명 → 내 말로 재설명 → 핵심 1~2개만 짚기 → 고친 표현으로 한 번 더 (v13.9)
+    function feynmanPrompt() {
+      if (!feynmanOn() || levelTestOn() || (exam && exam.active)) return "";
+      var name = LANGS[currentLang].langName;
+      if (isKids()) {
+        return "FEYNMAN MODE · EXPLAIN-BACK LOOP (highest priority, replaces the usual one-question-per-turn style): " +
+          "STEP 1: first explain today's topic or ONE easy expression in 2 very short, very simple sentences that a 7-10 year old understands. Use only basic everyday words. " +
+          "STEP 2: then hand the turn over to the child: ask them to explain it back in their own words ('Can you tell me in your own words?'). Do not ask a different question yet. " +
+          "STEP 3: when the child answers, never lecture. Point out at most 1-2 things warmly and simply (e.g. 'Almost! We can also say ...'), never more. " +
+          "STEP 4: ask them to say it once more with the fixed words ('Can you say it again with that word?') and praise the second try specifically. " +
+          "Keep every turn to 1-2 very short sentences, use easy words only, and never explain for a long time.";
+      }
+      return "FEYNMAN MODE · EXPLAIN-BACK LOOP (highest priority, replaces the usual one-question-per-turn style): " +
+        "STEP 1: first explain today's situation or ONE key business expression in the simplest possible words, in 2-3 short sentences, like briefing a new colleague who knows nothing about it yet. " +
+        "STEP 2: then hand the turn over to the learner and ask them to explain what you just said in their own words, in " + name + " ('Now explain that back to me in your own words.'). Do not move on to another question yet. " +
+        "STEP 3: when the learner answers, do not lecture and do not change topic. Point out ONLY the 1-2 key points they missed or phrased awkwardly, giving the natural business expression for each. " +
+        "STEP 4: ask them to say it one more time using that fixed expression ('Say it once more with the phrase I just gave you.'), then confirm briefly what is now right. " +
+        "After that, continue with the next small point or the next part of the situation, explaining simply and handing it back again. " +
+        "Keep your own turns short (1-2 sentences): the learner must do the explaining, not you. Never give a long lecture.";
+    }
     function levelTestPrompt() {
       if (!levelTestOn()) return "";
       var n = Math.min(LT_TURNS, levelTest.answers.length + 1);
@@ -7719,13 +7801,16 @@
     }
     function openingTurnText() {
       if (levelTestOn()) return "OPENING TURN: this is the very first utterance of the 1-minute level test. Greet in one short sentence, say it is a quick level check, and ask question 1 (very easy). Leave 'correction' null.";
+      if (feynmanOn()) return isKids()
+        ? "OPENING TURN (FEYNMAN): greet the child in one short sentence, then explain today's topic or one easy expression in 2 very short, very simple sentences, and last ask the child to explain it back in their own words. Leave 'correction' null."
+        : "OPENING TURN (FEYNMAN): greet in one short sentence, then explain today's situation or one key expression in 2-3 very short, simple sentences, and last ask the learner to explain it back in their own words. Leave 'correction' null.";
       var sit = currentSituation();
       if (isKids()) return "OPENING TURN: greet the child warmly in one very short sentence and ask ONE very easy question" + (sit ? " about today's situation (" + sit.n + ")" : "") + ". Leave 'correction' null.";
       if (sit) return "OPENING TURN: open the situation (" + sit.n + ") in character with one short line and one question that gets the learner talking. Leave 'correction' null.";
       return "OPENING TURN: this is the very first utterance of the call. Greet in one short sentence, pick up ONE specific thing from the student memory above, and ask one follow-up question. Never use a generic 'how have you been lately?' opener. Leave 'correction' null.";
     }
     function liveOpeningText() {
-      if (levelTestOn() || isKids() || currentSituation()) return "Start the call: " + openingTurnText().replace(/^OPENING TURN: /, "").replace(/ Leave 'correction' null\.$/, "");
+      if (levelTestOn() || isKids() || currentSituation() || feynmanOn()) return "Start the call: " + openingTurnText().replace(/^OPENING TURN( \([A-Z]+\))?: /, "").replace(/ Leave 'correction' null\.$/, "");
       return "";
     }
     // 말하기 속도 · 키즈는 천천히, 직장인은 실전 속도(직접 고른 느리게 듣기는 그대로)
@@ -7984,7 +8069,7 @@
         '<div class="lt-result"><div class="lt-band band-' + rec.band + '">' + esc(rec.label) + "</div>" +
         '<div class="lt-score">' + rec.score + "<small>점</small></div></div>" +
         (rec.skills ? '<div class="sc-sec">' + skillRow("발음", rec.skills.pron) + skillRow("유창성", rec.skills.fluency) + skillRow("어휘", rec.skills.vocab) + "</div>" : "") +
-        '<div class="sc-sec"><div class="t">추천 난이도 · ' + (kids ? "🐥 키즈" : "💼 직장인") + ' 단계로 자동 저장됨</div><div class="sc-line"><b>' + rec.stage + "단계 · " + esc(PROF_LEVELS[rec.stage - 1].ko) + "</b> — " + esc(rec.advice) + "</div></div>" +
+        '<div class="sc-sec"><div class="t">추천 난이도 · ' + (kids ? "🐥 키즈" : "💼 직장인") + ' 단계로 자동 저장됨</div><div class="sc-line"><b>' + rec.stage + "단계 · " + esc(PROF_LEVELS[rec.stage - 1].ko) + "</b> · " + esc(rec.advice) + "</div></div>" +
         (rec.summary ? '<div class="sc-line sub">' + esc(rec.summary) + "</div>" : "") +
         (rec.strengths ? '<div class="sc-sec"><div class="t">잘한 점</div><div class="sc-line">' + esc(rec.strengths) + "</div></div>" : "") +
         (rec.focus ? '<div class="sc-sec"><div class="t">다음에 연습할 것</div><div class="sc-line">' + esc(rec.focus) + "</div></div>" : ""),
@@ -8055,22 +8140,44 @@
         card.summary = texts.length + "번 말하며 " + Math.max(1, Math.round((o.seconds || 0) / 60)) + "분 대화했어요.";
       }
       card.total = mode === "kids" ? card.stars : Math.round((card.scores.fluency + card.scores.expression + card.scores.delivery) / 3);
+      if (o.feynman) {
+        card.feynman = { line: feynmanLine(o.texts, o.lang) };
+        card.bonusXp = XP_RULE.feynman;
+      }
       return card;
+    }
+    // 🧠 파인만 모드 · 내가 직접 설명한 표현 한 줄 (AI 다듬기 전 기본팀 · 가장 길게 말한 문장)
+    function feynmanLine(texts, lang) {
+      var best = "";
+      (texts || []).forEach(function (t) {
+        t = String(t || "").trim();
+        if (!t || !inTargetLang(t, lang)) return;
+        if (speechLen(t) > speechLen(best)) best = t;
+      });
+      return cleanSnippet(best, 90);
+    }
+    function feynmanScoreHTML(card) {
+      if (!card || !card.feynman) return "";
+      var line = card.feynman.line || "이번 통화에서는 내 말로 설명한 문장을 남기지 못했어요.";
+      return '<div class="sc-sec feyn-sec"><div class="t">🧠 내가 직접 설명한 표현</div><div class="sc-line"><b>' + esc(line) + "</b></div>" +
+        (card.bonusXp ? '<div class="sc-line sub">파인만 설명 연습 완료 · 보너스 +' + card.bonusXp + " XP" : "") + "</div>";
     }
     function refineReviewCardAI(card, o) {
       if (!s365AIReady() || !(o.texts || []).length) return;
       var info = LANGS[o.lang], kids = card.mode === "kids";
       var sys = kids ? [
         "You write a cheerful end-of-call report card for a Korean elementary-school child learning " + info.langName + ".",
-        "Return JSON only: {\"stars\":1,\"good\":[{\"text\":\"\",\"ko\":\"\",\"praise\":\"\"}],\"praise\":\"\"}",
+        "Return JSON only: {\"stars\":1,\"good\":[{\"text\":\"\",\"ko\":\"\",\"praise\":\"\"}],\"praise\":\"\",\"feynman\":\"\"}",
         "stars: 1-5 for effort and speaking (be generous but honest; 5 = spoke a lot in " + info.langName + ").",
         "good: exactly 3 expressions the child said WELL, copied from CHILD SAID (fix tiny typos only). If fewer than 3 are usable, add very easy model sentences for the topic. ko = Korean meaning, praise = one short Korean compliment for a child.",
-        "praise: one warm Korean sentence for the child."
+        "praise: one warm Korean sentence for the child.",
+        "feynman: one short KOREAN line naming the expression the child explained back in their own words (about 20-30 Korean characters, warm tone). Empty string if they never explained anything back."
       ].join("\n") : [
         "You grade a busy Korean office worker's short phone practice in " + info.langName + " (situation: " + (o.topic || "free talk") + ").",
-        "Return JSON only: {\"fluency\":0,\"expression\":0,\"delivery\":0,\"summary\":\"\",\"fixes\":[{\"original\":\"\",\"fixed\":\"\",\"reason\":\"\"}]}",
+        "Return JSON only: {\"fluency\":0,\"expression\":0,\"delivery\":0,\"summary\":\"\",\"feynman\":\"\",\"fixes\":[{\"original\":\"\",\"fixed\":\"\",\"reason\":\"\"}]}",
         "fluency/expression/delivery: 0-100 each (fluency = flow and length, expression = natural vocabulary and grammar, delivery = clear, on-point answers in context).",
-        "fixes: exactly 3 of the learner's weakest expressions from LEARNER SAID with a natural business-ready version; reason = one short Korean line. summary: one short Korean sentence."
+        "fixes: exactly 3 of the learner's weakest expressions from LEARNER SAID with a natural business-ready version; reason = one short Korean line. summary: one short Korean sentence.",
+        "feynman: one short KOREAN line naming the expression the learner explained back in their own words (about 20-30 Korean characters). Empty string if they never explained anything back."
       ].join("\n");
       var user = (kids ? "CHILD SAID:\n" : "LEARNER SAID:\n") + o.texts.slice(-14).map(function (t) { return "- " + t; }).join("\n") +
         ((o.corrections || []).length ? "\nCORRECTIONS DURING CALL:\n" + o.corrections.map(function (c) { return "- " + c.original + " -> " + c.fixed; }).join("\n") : "");
@@ -8088,6 +8195,7 @@
           padWorkFixes(card, o.lang);
           if (p.summary) card.summary = cleanSnippet(p.summary, 90);
         }
+        if (card.feynman && typeof p.feynman === "string" && p.feynman.trim()) card.feynman.line = cleanSnippet(p.feynman, 90);
         card.engine = "ai";
         saveReviewCard(card);
         renderModeHome();
@@ -8150,6 +8258,7 @@
             return '<div class="rv-line"><span class="rv-n">' + (i + 1) + "</span><span><b>" + esc(l.a) + "</b>" + (l.b ? '<br><small>' + esc(l.b) + "</small>" : "") + "</span></div>";
           }).join("") + "</div>";
       }
+      body += feynmanScoreHTML(card);
       body += '<div class="sc-line sub" style="margin-top:4px;">이 복습 카드는 저장돼서 다음에 첫 화면에서 바로 다시 볼 수 있어요.' + (card.engine === "ai" ? "" : (s365AIReady() ? " (AI 채점이 끝나면 점수가 다듬어져요)" : " (AI가 연결되지 않아 대화 길이로 어림한 간이 점수예요)")) + "</div>";
       var foot = (card.reportId ? '<button type="button" class="btn ghost" style="width:100%; margin-bottom:6px;" onclick="window.__closeModeSheet(); window.__openReportSheet(\'' + esc(card.reportId) + '\')">회차 리포트 보기</button>' : "") +
         (card.reviewed ? '<div class="sc-line sub" style="text-align:center; margin-bottom:6px;">✅ 복습 완료한 카드예요</div>'
@@ -8189,7 +8298,7 @@
       { id: "min100", e: "💯", n: "누적 100분" },
       { id: "calls10", e: "🏆", n: "통화 10번" }
     ];
-    var XP_RULE = { callBase: 10, perMin: 2, perMinCap: 40, full20: 50, test: 30, review: 20 };
+    var XP_RULE = { callBase: 10, perMin: 2, perMinCap: 40, full20: 50, test: 30, review: 20, feynman: 30 };
     function growthKey(mode) { return "s365_growth_" + ((mode || userMode()) === "kids" ? "kids" : "work"); }
     function loadGrowth(mode) {
       mode = mode === "kids" || mode === "work" ? mode : userMode();
@@ -8288,8 +8397,9 @@
       if (!o || !((o.seconds || 0) >= 30 || (o.turns || 0) > 0)) return null;
       var min = Math.floor((o.seconds || 0) / 60);
       var full = (o.seconds || 0) >= 1200;
-      var xp = XP_RULE.callBase + Math.min(XP_RULE.perMinCap, min * XP_RULE.perMin) + (full ? XP_RULE.full20 : 0);
-      var why = (full ? "20분 통화 완주!" : min + "분 통화 완료") + (full ? " (완주 보너스 +" + XP_RULE.full20 + ")" : "");
+      var bonus = o.feynman ? XP_RULE.feynman : 0;
+      var xp = XP_RULE.callBase + Math.min(XP_RULE.perMinCap, min * XP_RULE.perMin) + (full ? XP_RULE.full20 : 0) + bonus;
+      var why = (full ? "20분 통화 완주!" : min + "분 통화 완료") + (full ? " (완주 보너스 +" + XP_RULE.full20 + ")" : "") + (bonus ? " · 파인만 설명 보너스 +" + bonus : "");
       return addXP(o.mode, xp, why, function (g) {
         g.sec = (g.sec || 0) + (o.seconds || 0);
         g.calls = (g.calls || 0) + 1;
@@ -8359,7 +8469,7 @@
           var on = !!g.badges[b.id];
           return '<div class="gr-badge' + (on ? "" : " off") + '" title="' + esc(on ? b.n + " · " + g.badges[b.id] : b.n + " · 아직") + '"><span class="e">' + b.e + "</span><b>" + esc(b.n) + "</b></div>";
         }).join("") + "</div></div>" +
-        '<div class="sc-line sub" style="margin-top:12px;">XP: 통화 ' + XP_RULE.callBase + " + 1분당 " + XP_RULE.perMin + " · 20분 완주 +" + XP_RULE.full20 + " · 레벨 테스트 +" + XP_RULE.test + " · 복습 완료 +" + XP_RULE.review + ". 💼 직장인과 🐥 키즈 등급은 따로 쌓여요.</div>";
+        '<div class="sc-line sub" style="margin-top:12px;">XP: 통화 ' + XP_RULE.callBase + " + 1분당 " + XP_RULE.perMin + " · 20분 완주 +" + XP_RULE.full20 + " · 레벨 테스트 +" + XP_RULE.test + " · 복습 완료 +" + XP_RULE.review + " · 🧠 파인만 설명 +" + XP_RULE.feynman + ". 💼 직장인과 🐥 키즈 등급은 따로 쌓여요.</div>";
       openModeSheet("🌱 내 성장", (kids ? "🐥 키즈" : "💼 직장인") + " · " + gr.cur.n + " " + gr.cur.cefr, body,
         '<button type="button" class="btn" style="width:100%;" onclick="window.__closeModeSheet(); window.__startCoaching()">오늘의 20분 통화 시작</button>' +
         '<button type="button" class="btn ghost" style="width:100%; margin-top:6px;" onclick="window.__closeModeSheet()">닫기</button>');
@@ -8401,6 +8511,13 @@
           bs[i].setAttribute("aria-pressed", on ? "true" : "false");
         }
       }
+      var ft = $("feynToggle");
+      if (ft) {
+        var fo = feynmanOn();
+        ft.classList.toggle("on", fo);
+        ft.setAttribute("aria-pressed", fo ? "true" : "false");
+        setTxt("feynToggleSub", fo ? "켜짐 · 쉽게 듣고 내 말로 다시 설명해요" : "쉽게 설명 듣고 내 말로 다시 설명해요");
+      }
       var cur = getStore("s365_topic_" + currentLang, "");
       setHTML("situationCards", todaySituations(mode).map(function (x) {
         var on = cur === x.id;
@@ -8409,7 +8526,7 @@
       }).join(""));
       setTxt("situationTitle", kids ? "오늘의 재밌는 주제" : "오늘의 실전 5분 주제");
       var d = topicDetail(currentLang);
-      setTxt("homeCtaSub", (d ? d.t.n : "자유 대화") + " · " + LANGS[currentLang].label + " " + profIdx() + "단계");
+      setTxt("homeCtaSub", (d ? d.t.n : "자유 대화") + " · " + LANGS[currentLang].label + " " + profIdx() + "단계" + (feynmanOn() ? " · 🧠 파인만" : ""));
       updateHomeSummary();
       var lt = latestLevelTest();
       var ltBtn = $("btnLevelTest");
@@ -8427,6 +8544,16 @@
       var hb = $("btnHint");
       if (hb) hb.innerHTML = ico("lightbulb") + (kids ? "힌트 보기" : "힌트");
     }
+    window.__toggleFeynman = function () {
+      if (isCalling) { toast("통화를 끝낸 뒤 바꿀 수 있어요", 2400); return; }
+      var on = !feynmanOn();
+      setFeynman(on);
+      renderModeHome();
+      refreshRole();
+      toast(on
+        ? (isKids() ? "🧠 파인만 설명 연습 · 쉬운 설명을 듣고 내 말로 다시 말해 봐요" : "🧠 파인만 설명 연습 · 쉽게 듣고 내 말로 다시 설명해요")
+        : "파인만 설명 연습을 껐어요 · 평소 대화로 진행해요", 2800);
+    };
     window.__setMode = function (mode) {
       mode = mode === "kids" ? "kids" : "work";
       if (mode === userMode()) return;
