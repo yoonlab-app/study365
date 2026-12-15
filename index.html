@@ -42,11 +42,11 @@
     :root {
       /* v13 · 딥 네이비 + 화이트 + 스카이블루 (민트·초록·주황 제거) */
       --navy: #0F172A;
-      --accent: #0284C7; --accent-dark: #0369A1; --accent-soft: #E0F2FE; --accent-border: #BAE6FD;
+      --accent: #075985; --accent-dark: #075985; --accent-soft: #E0F2FE; --accent-border: #BAE6FD;
       --accent-light: #38BDF8; --accent-rgb: 2, 132, 199;
-      --bg: #FFFFFF; --surface: #FFFFFF; --surface2: #F1F5F9; --text: #0F172A; --sub: #64748B; --border: #E2E8F0;
-      --bubble: #FFFFFF; --green: #0369A1; --red: #EF4444;
-      --warn-bg: #F0F9FF; --warn-border: #BAE6FD; --warn-text: #0369A1;
+      --bg: #FFFFFF; --surface: #FFFFFF; --surface2: #F1F5F9; --text: #0F172A; --sub: #334155; --border: #E2E8F0;
+      --bubble: #FFFFFF; --green: #075985; --red: #B91C1C;
+      --warn-bg: #F0F9FF; --warn-border: #BAE6FD; --warn-text: #075985;
       --slate-900: #0B1120; --slate-800: #0F172A; --slate-700: #1E293B;
       --sb-w: 264px;
       --shadow: 0 1px 2px rgba(15,27,45,.05), 0 8px 24px -18px rgba(15,27,45,.25);
@@ -54,7 +54,7 @@
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
     [data-mode="dark"] {
-      --bg: #0B1120; --surface: #0F172A; --surface2: #1E293B; --text: #F8FAFC; --sub: #94A3B8; --border: #334155;
+      --bg: #0B1120; --surface: #0F172A; --surface2: #1E293B; --text: #F8FAFC; --sub: #CBD5E1; --border: #334155;
       --bubble: #1E293B; --warn-bg: #0C2A40; --warn-border: #164E73; --warn-text: #7DD3FC;
       --accent-soft: #0C2A40; --accent-border: #164E73; --accent-light: #38BDF8; --accent-dark: #7DD3FC;
       --shadow: 0 1px 2px rgba(0,0,0,.4);
@@ -296,7 +296,7 @@
     .tabbar {
       position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; height: calc(var(--tabbar-h) + var(--safe-b));
       padding-bottom: var(--safe-b); background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
     }
     .tab {
       border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -965,13 +965,13 @@
     .feyn-toggle .ft-sw i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #64748B; transition: left .15s, background .15s; }
     /* 켜짐 · 직장인 라이트: 딥 네이비 바탕 + 흰 글자 */
     .feyn-toggle.on { background: var(--navy, #0F172A); border-color: var(--navy, #0F172A); color: #fff; box-shadow: 0 3px 0 #020617; }
-    .feyn-toggle.on .ft-b small { color: rgba(255,255,255,.78); }
+    .feyn-toggle.on .ft-b small { color: #fff; }
     .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
     .feyn-toggle.on .ft-sw i { left: 16px; background: #fff; }
     /* 직장인 다크: 밝은 하늘색 바탕 + 딥 네이비 글자 (어두운 바탕 위에서도 또렷하게) */
     [data-mode="dark"] .feyn-toggle { background: #0B1526; border-color: #1E293B; }
     [data-mode="dark"] .feyn-toggle.on { background: var(--accent-light, #38BDF8); border-color: var(--accent-light, #38BDF8); color: #0F172A; box-shadow: 0 3px 0 #0284C7; }
-    [data-mode="dark"] .feyn-toggle.on .ft-b small { color: rgba(15,23,42,.78); }
+    [data-mode="dark"] .feyn-toggle.on .ft-b small { color: #0F172A; }
     [data-mode="dark"] .feyn-toggle.on .ft-sw { background: #0284C7; border-color: #0369A1; }
     [data-mode="dark"] .feyn-toggle.on .ft-sw i { background: #fff; }
     /* 키즈 라이트 · 꺼짐: 흰 바탕 + 딥 네이비 글자 */
@@ -986,7 +986,7 @@
     [data-umode="kids"] .feyn-toggle.on .ft-sw i { background: #fff; }
     /* 키즈 다크 · 꺼짐 (다크는 html, 키즈는 body에 붙으므로 자손 선택자로 씁니다) */
     [data-mode="dark"] [data-umode="kids"] .feyn-toggle { background: #0C2238; border-color: #164E73; color: #F8FAFC; }
-    [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-b small { color: #94A3B8; }
+    [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-b small { color: #CBD5E1; }
     [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-sw { background: #1E293B; border-color: #334155; }
     [data-mode="dark"] [data-umode="kids"] .feyn-toggle .ft-sw i { background: #94A3B8; }
     /* 키즈 다크 · 켜짐: 어두운 화면에서도 같은 하늘색 + 딥 네이비 */
@@ -1273,6 +1273,34 @@
     .gate-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
     .gate-card .gate-note { margin-top: 16px; }
     body.gate-open .app { filter: none; }
+
+    /* ---------- v14: 상단 바 레이아웃 + 대비 7:1 보정 ---------- */
+    .topbar { display: flex; align-items: center; gap: 8px; }
+    .topbar .brand { flex: 0 1 auto; }
+    .duo-top-left { flex: 0 0 auto; display: flex; align-items: center; min-width: 0; }
+    .duo-top-stats { flex: 0 0 auto; margin-left: auto; display: flex; align-items: center; gap: 4px; }
+    .duo-top-stats:empty { display: none; }
+    .duo-top-left:empty { display: none; }
+    @media (max-width: 899px) {
+      #btnDrawer, #growChip, #btnReloadApp, .topbar .brand b { display: none !important; }
+      .topbar { padding-left: 12px; padding-right: 12px; }
+    }
+    .tabbar .tab { min-width: 0; }
+    .tabbar .tab .tl, .tabbar .tab span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .sb-brand-text span, .sb-text, .sb-section, #sbVersion, .sb-ver { color: #CBD5E1 !important; }
+    .pill { color: #0C4A6E; }
+    .hc-t small { opacity: 1; }
+    .cat-chip.on { background: #0F172A; border-color: #0F172A; color: #fff; }
+    [data-mode="dark"] .cat-chip.on { background: #38BDF8; border-color: #38BDF8; color: #0F172A; }
+    [data-mode="dark"] .tab.active,
+    [data-mode="dark"] #rateLabel,
+    [data-mode="dark"] .wcol.today .wlbl,
+    [data-mode="dark"] .vread,
+    [data-mode="dark"] .vkor,
+    [data-mode="dark"] .brand em { color: var(--accent-dark); }
+    [data-mode="dark"] .pill { color: #7DD3FC; }
+    .lang-flag { color: #0C4A6E; }
+    [data-mode="dark"] .lang-flag { color: #7DD3FC; }
   </style>
 </head>
 <body class="gate-open">
@@ -1302,8 +1330,17 @@
 
  <div class="sb-section">학습</div>
  <nav class="sb-nav">
- <button type="button" class="sb-nav-item is-active" id="nav-call" onclick="window.__tab('call')">
- <span class="sb-ico" data-ic="mic"></span><span class="sb-text">1:1 회화 코칭</span>
+ <button type="button" class="sb-nav-item is-active" id="nav-path" onclick="window.__tab('path')">
+ <span class="sb-ico">🏠</span><span class="sb-text">학습 패스</span>
+ </button>
+ <button type="button" class="sb-nav-item" id="nav-call" onclick="window.__tab('call')">
+ <span class="sb-ico" data-ic="mic"></span><span class="sb-text">AI 전화 회화</span>
+ </button>
+ <button type="button" class="sb-nav-item" id="nav-words" onclick="window.__tab('words')">
+ <span class="sb-ico">📖</span><span class="sb-text">단어 · 오답 노트</span>
+ </button>
+ <button type="button" class="sb-nav-item" id="nav-quests" onclick="window.__tab('quests')">
+ <span class="sb-ico">🏆</span><span class="sb-text">퀘스트 · 기록</span>
  </button>
  <button type="button" class="sb-nav-item" id="nav-levels" onclick="window.__tab('levels')">
  <span class="sb-ico" data-ic="book-open"></span><span class="sb-text">레벨 · 커리큘럼</span>
@@ -1357,6 +1394,8 @@
  <img class="brand-ico" src="icon-round.png?v=20261203" alt="" />
  <b>Study<em>365</em></b>
  </div>
+ <div class="duo-top-left" id="duoTopLeft"></div>
+ <div class="duo-top-stats" id="duoTopStats"></div>
  <button type="button" class="grow-chip" id="growChip" onclick="window.__openGrowth()" aria-label="내 성장 보기">
  <span class="gc-av" id="gcAvatar">🌰</span>
  <span class="gc-meta"><b id="gcName">씨앗 · A1</b><span class="gc-bar"><i id="gcFill"></i></span></span>
@@ -1365,8 +1404,14 @@
  </header>
 
  <div class="views">
+<!-- v14 학습 패스 -->
+ <section class="view scroll" id="view-path"><div id="duoPath" class="duo-view"></div></section>
+<!-- v14 단어·오답 -->
+ <section class="view scroll" id="view-words"><div id="duoWords" class="duo-view"></div></section>
+<!-- v14 퀘스트·기록 -->
+ <section class="view scroll" id="view-quests"><div id="duoQuests" class="duo-view"></div></section>
 <!-- 통화 -->
- <section class="view active" id="view-call">
+ <section class="view" id="view-call">
  <div class="call-top">
  <div class="mode-home" id="modeHome">
  <div class="mh-row">
@@ -1577,7 +1622,8 @@
  <!-- 설정 -->
  <section class="view scroll" id="view-settings">
  <div class="page">
- <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v13.5</span></div>
+ <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v14.0.0</span></div>
+ <div class="card duo-settings" id="duoSettings"></div>
 
  <!-- 1. 화면 · 통화 -->
  <div class="panel">
@@ -1588,7 +1634,7 @@
  </div>
  <div class="row">
  <div style="flex:1;">
- <div class="lbl">코치 말하기 속도 <span id="rateLabel" style="color:var(--accent);"></span></div>
+ <div class="lbl">코치 말하기 속도 <span id="rateLabel" style="color:var(--accent-dark);"></span></div>
  <input type="range" id="rateRange" min="0.6" max="1.2" step="0.05" oninput="window.__setRate(this.value)">
  </div>
  </div>
@@ -1705,10 +1751,11 @@
  </div>
 
  <nav class="tabbar">
- <button type="button" class="tab active" id="tabbtn-call" onclick="window.__tab('call')"><span class="ti" data-ic="mic" data-ic-size="22"></span>코칭</button>
- <button type="button" class="tab" id="tabbtn-levels" onclick="window.__tab('levels')"><span class="ti" data-ic="book-open" data-ic-size="22"></span>레벨</button>
- <button type="button" class="tab" id="tabbtn-review" onclick="window.__tab('review')"><span class="ti" data-ic="chart" data-ic-size="22"></span>리포트<span class="badge" id="reviewBadge"></span></button>
- <button type="button" class="tab" id="tabbtn-settings" onclick="window.__tab('settings')"><span class="ti" data-ic="sliders" data-ic-size="22"></span>설정</button>
+ <button type="button" class="tab active" id="tabbtn-path" onclick="window.__tab('path')"><span class="ti">🏠</span>학습 패스</button>
+ <button type="button" class="tab" id="tabbtn-call" onclick="window.__tab('call')"><span class="ti">📞</span>AI 전화</button>
+ <button type="button" class="tab" id="tabbtn-words" onclick="window.__tab('words')"><span class="ti">📖</span>단어·오답</button>
+ <button type="button" class="tab" id="tabbtn-quests" onclick="window.__tab('quests')"><span class="ti">🏆</span>퀘스트·기록<span class="badge" id="reviewBadge"></span></button>
+ <button type="button" class="tab" id="tabbtn-settings" onclick="window.__tab('settings')"><span class="ti">⚙️</span>설정</button>
  </nav>
  </div>
 
@@ -2353,13 +2400,27 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v13.10";
-    var APP_RELEASE_NOTE = "⚡ 누르면 바로 연결되고, 말이 끝나면 코치가 거의 동시에 답해요";
+    var APP_VERSION = "v14.0.0";
+    var APP_RELEASE_NOTE = "🏠 학습 패스가 생겼어요. 짧은 레슨으로 매일 조금씩, 유닛 끝에는 AI 실전 전화 미션!";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v14.0.0",
+        title: "🏠 학습 패스 · 퀘스트 · 단어·오답 노트",
+        items: [
+          "아래 탭이 5개로 바뀌었어요: 학습 패스, AI 전화, 단어·오답, 퀘스트·기록, 설정.",
+          "유닛별 레슨 노드를 차례로 풀고, 유닛 마지막에는 1:1 AI 실전 전화 미션이 열려요.",
+          "듣고 고르기, 단어 블록 조립, 빈칸 채우기, 짝 맞추기, 따라 말하기, AI 미니 롤플레이 6가지 레슨이 생겼어요.",
+          "위쪽에 연속 학습일, 보석, 하트가 보여요. 하트는 30분마다 1개씩 다시 차고, 설정에서 무제한으로 바꿀 수 있어요.",
+          "하루 XP 목표와 오늘의 퀘스트 3개, 연속 정답 보너스가 추가됐어요.",
+          "레슨과 통화에서 틀린 표현이 단어·오답 노트에 자동으로 모이고, 약점 복습을 하면 하트가 차요.",
+          "진도, 보석, 하트, 오답 노트도 클라우드 동기화에 함께 저장돼요. 직장인과 키즈 기록은 따로 관리돼요.",
+          "밝은 화면과 어두운 화면 모두 글자 대비를 7:1 이상으로 올렸어요."
+        ]
+      },
       {
         version: "v13.10",
         title: "⚡ 통화 반응 속도 (듀오링고급 즉시 응답)",
@@ -3209,7 +3270,12 @@
     function profLevel(lang) { return PROF_LEVELS[profIdx(lang) - 1]; }
     function profName(lang) { return profLevel(lang).ko; }
     // 주제는 언어별 24개(6개 카테고리)에서 고릅니다 · 자세한 데이터는 아래 TOPIC_GROUPS.
-    function topicOf(lang) { var d = topicDetail(lang); return d ? d.t.n : ""; }
+    function topicOf(lang) {
+      if (missionSit && missionSit.lang === (lang || currentLang) && missionSit.mode === userMode()) return missionSit.n;
+      var d = topicDetail(lang); return d ? d.t.n : "";
+    }
+    // v14: 학습 패스의 '1:1 AI 실전 전화 미션' 상황 (통화가 끝나면 비웁니다)
+    var missionSit = null;
 
     /* ---------------- 상태 ---------------- */
     var currentLang = "zh";
@@ -3900,6 +3966,7 @@
       var res = recordSession({ lang: lang, level: sessionLevel, seconds: callSeconds, turns: sessionTurns, texts: texts, coach: coach, corrections: corr, topic: sessionTopic, ended: !!ended });
       var feyn = feynmanOn();
       try { res.growth = growthOnCall({ mode: userMode(), seconds: callSeconds, turns: sessionTurns, feynman: feyn }); } catch (e) {}
+      duoCall("onCallEnd", { mode: userMode(), lang: lang, seconds: callSeconds, corrections: corr.slice(0, 20) });
       if (chats[lang]) {
         if (!res.valid) {
           chats[lang].push({ sender: "sys", target: Math.floor(callSeconds / 60) + "분 " + (callSeconds % 60) + "초 연습 · " + Math.round(res.needed / 60) + "분을 넘겨야 유효 회차(+1)와 회차 리포트가 생겨요. 지금은 기록에만 남겼어요." });
@@ -3912,6 +3979,7 @@
       if (!(exam && exam.lang === lang && !exam.active && exam.answers && exam.answers.length >= EXAM_QUESTIONS)) {
         res.card = afterCallScorecard({ lang: lang, mode: userMode(), seconds: callSeconds, turns: sessionTurns, texts: texts, corrections: corr, topic: sessionTopic, reportId: (res.valid && res.report) ? res.report.id : "", feynman: feyn });
       }
+      missionSit = null;
       if (!res.card && res.valid && res.report) {
         var rid = res.report.id;
         setTimeout(function () {
@@ -4102,7 +4170,7 @@
     var PRESETS = ["#0284C7", "#38BDF8", "#2F6BFF", "#0F172A", "#E83E8C", "#38BDF8"];
     // 예전 기본값(오렌지)이 저장돼 있으면 새 기본값(민트)으로 옮깁니다. 직접 고른 색은 그대로 둡니다.
     // v13: 강조색은 스카이블루로 고정합니다 (예전에 고른 테마 색은 쓰지 않습니다)
-    var themeColor = "#0284C7";
+    var themeColor = "#075985";
     var darkMode = getStore("s365_mode", "light") === "dark";
 
     function hexToRgb(h) {
@@ -4124,7 +4192,7 @@
       var surface = darkMode ? "#0F172A" : "#FFFFFF";
       root.setAttribute("data-mode", darkMode ? "dark" : "light");
       root.style.setProperty("--accent", themeColor);
-      root.style.setProperty("--accent-dark", darkMode ? "#7DD3FC" : "#0369A1");
+      root.style.setProperty("--accent-dark", darkMode ? "#7DD3FC" : "#075985");
       root.style.setProperty("--accent-soft", mix(themeColor, surface, darkMode ? 0.8 : 0.9));
       root.style.setProperty("--accent-border", mix(themeColor, surface, darkMode ? 0.55 : 0.68));
       root.style.setProperty("--accent-light", "#38BDF8");
@@ -4146,7 +4214,7 @@
       box.innerHTML = html;
     }
     window.__setTheme = function () { applyTheme(); };   // v13: 테마 색 고정
-    window.__setDark = function (on) { darkMode = !!on; setStore("s365_mode", darkMode ? "dark" : "light"); applyTheme(); };
+    window.__setDark = function (on) { darkMode = !!on; setStore("s365_mode", darkMode ? "dark" : "light"); applyTheme(); duoCall("renderTop"); };
 
     /* ---------------- UI 상태 ---------------- */
     var speakingIdx = -1;
@@ -6359,6 +6427,7 @@
 
     window.__setLang = function (lang) {
       if (!LANGS[lang]) return;
+      setTimeout(function () { duoCall("onChange"); }, 0);
       if (isCalling || sessionActive) endSession(false);
       exam = null;
       stopCall();
@@ -6587,13 +6656,17 @@
       else if (name === "settings") renderSettings();
       else if (name === "levels") { renderLangCards(); renderLevels(); }
       else if (name === "call") scrollChat();
+      if (name === "path" || name === "words" || name === "quests") duoCall("render", name);
+      if (name === "settings") duoCall("renderSettings");
     }
-    var NAV_IDS = { call: "nav-call", levels: "nav-levels", review: "nav-review", vocab: "nav-vocab", settings: "nav-settings" };
-    var TABBAR_IDS = { call: "tabbtn-call", levels: "tabbtn-levels", review: "tabbtn-review", settings: "tabbtn-settings" };
+    var NAV_IDS = { path: "nav-path", call: "nav-call", words: "nav-words", quests: "nav-quests", levels: "nav-levels", review: "nav-review", vocab: "nav-vocab", settings: "nav-settings" };
+    // 하단 5탭: 리포트·레벨·단어장(예전 화면)은 '퀘스트·기록' 탭 아래로 묶습니다
+    var TABBAR_IDS = { path: "tabbtn-path", call: "tabbtn-call", words: "tabbtn-words", quests: "tabbtn-quests", settings: "tabbtn-settings" };
+    var TAB_PARENT = { levels: "quests", review: "quests", vocab: "words" };
     window.__tab = function (name) {
-      if (!NAV_IDS[name]) name = "call";
+      if (!NAV_IDS[name]) name = "path";
       currentTab = name;
-      ["call", "levels", "review", "vocab", "settings"].forEach(function (n) {
+      ["path", "call", "words", "quests", "levels", "review", "vocab", "settings"].forEach(function (n) {
         var v = $("view-" + n);
         if (v) v.classList.toggle("active", n === name);
       });
@@ -6604,8 +6677,9 @@
       });
       Object.keys(TABBAR_IDS).forEach(function (k) {
         var b = $(TABBAR_IDS[k]);
-        if (b) b.classList.toggle("active", k === name || (k === "review" && name === "vocab"));
+        if (b) b.classList.toggle("active", k === name || TAB_PARENT[name] === k);
       });
+      document.body.setAttribute("data-tab", name);
       window.__closeDrawer();
       renderTab(name);
     };
@@ -7835,6 +7909,7 @@
       return { id: String(id), g: { key: kids ? "kids" : "work", label: kids ? "키즈 추천 상황" : "직장인 추천 상황", emoji: "target" }, t: { n: s.n, d: s.d, h: s.h, fit: [1, 5] }, s: s };
     }
     function currentSituation() {
+      if (missionSit && missionSit.lang === currentLang && missionSit.mode === userMode()) return missionSit;
       var d = modeTopicById(getStore("s365_topic_" + currentLang, ""));
       return d ? d.s : null;
     }
@@ -8459,6 +8534,7 @@
       saveGrowth(mode, g);
       var after = gradeOf(g.xp);
       renderGrowthChip();
+      if (amount > 0) duoCall("onXP", mode, Math.round(amount));
       if (amount > 0) showXPPop(amount, why, before, after, badges, mode);
       return { xp: g.xp, gained: amount, before: before.cur.id, after: after.cur.id, levelUp: after.idx > before.idx, badges: badges.map(function (b) { return b.id; }) };
     }
@@ -8657,6 +8733,7 @@
       mode = mode === "kids" ? "kids" : "work";
       if (mode === userMode()) return;
       if (isCalling) { toast("통화를 끝낸 뒤 모드를 바꿀 수 있어요", 2400); return; }
+      setTimeout(function () { duoCall("onChange"); }, 0);
       setStore(MODE_KEY, mode);
       cancelLevelTest();
       // 다른 모드의 추천 상황이 골라져 있으면 비웁니다
@@ -8747,6 +8824,65 @@
     };
     function setCallingClass() { document.body.classList.toggle("s365-calling", !!isCalling); }
 
+
+    /* ---------- v14 듀오링고형 학습 모듈 다리 (window.__s365core) ----------
+       학습 패스·레슨·단어/오답·퀘스트는 아래 별도 스크립트(window.__s365duo)가 맡고,
+       메인 앱은 이 다리로만 기능을 빌려 줍니다. */
+    function duoCall(fn) {
+      var d = window.__s365duo;
+      if (!d || typeof d[fn] !== "function") return null;
+      var args = Array.prototype.slice.call(arguments, 1);
+      try { return d[fn].apply(d, args); } catch (e) { if (window.console && console.warn) console.warn("[Study365 학습 모듈]", fn, e); return null; }
+    }
+    var LANG_FLAGS = { en: "🇺🇸", zh: "🇨🇳", ja: "🇯🇵" };
+    window.__s365core = {
+      version: APP_VERSION,
+      mode: function () { return userMode(); },
+      setMode: function (m) { window.__setMode(m); },
+      lang: function () { return currentLang; },
+      setLang: function (l) { if (LANGS[l] && l !== currentLang) window.__setLang(l); },
+      langs: function () { return ["en", "zh", "ja"].map(function (k) { return { id: k, label: LANGS[k].label, flag: LANG_FLAGS[k] }; }); },
+      langCode: function (l) { var x = LANGS[l || currentLang]; return x ? x.code : "en-US"; },
+      get: function (k, d) { return getStore(k, d); },
+      set: function (k, v) { setStore(k, String(v)); },
+      toast: function (m, ms) { toast(m, ms); },
+      esc: function (x) { return esc(x); },
+      speak: function (t) { try { speakText(String(t || "")); } catch (e) {} },
+      addXP: function (mode, n, why) { try { return addXP(mode, n, why); } catch (e) { return null; } },
+      growth: function (mode) {
+        try {
+          var g = loadGrowth(mode), gr = gradeOf(g.xp);
+          return { xp: g.xp, e: gr.cur.e, n: gr.cur.n, cefr: gr.cur.cefr, pct: gr.pct, next: gr.next ? { e: gr.next.e, n: gr.next.n, cefr: gr.next.cefr, left: gr.left } : null };
+        } catch (e) { return null; }
+      },
+      streak: function () { try { return streakDays(getStats()); } catch (e) { return 0; } },
+      addStudySeconds: function (sec) { sec = Math.max(0, Math.min(3600, Math.round(Number(sec) || 0))); if (sec) { bumpStat("sec", sec); try { updateHomeSummary(); } catch (e) {} } },
+      aiReady: function () { return s365AIReady(); },
+      ai: function (sys, user, maxTok) { return modeAI(sys, user, maxTok); },
+      startMission: function (o) {
+        o = o || {};
+        var x = {};
+        if (o.x && o.x.t) ["zh", "en", "ja"].forEach(function (k) { x[k] = { t: String(o.x.t), r: String(o.x.r || ""), kor: "", ko: String(o.x.ko || "") }; });
+        else ["zh", "en", "ja"].forEach(function (k) { var ks = KIDS_SITUATIONS[0]; x[k] = ks && ks.x && ks.x[k] ? ks.x[k] : { t: "", r: "", kor: "", ko: "" }; });
+        missionSit = {
+          lang: currentLang, mode: userMode(), e: "📞", n: cleanSnippet(String(o.title || "실전 전화 미션"), 40),
+          d: cleanSnippet(String(o.desc || ""), 120), h: cleanSnippet(String(o.desc || ""), 120), ko: cleanSnippet(String(o.desc || ""), 120), x: x
+        };
+        window.__tab("call");
+        setTimeout(function () { window.__startCoaching(); }, 120);
+      },
+      openTab: function (n) { window.__tab(n); },
+      isDark: function () { return !!darkMode; },
+      getSR: function () { return getSR(); },
+      today: function () { return dayKey(new Date()); }
+    };
+    function initDuo() {
+      duoCall("init");
+      duoCall("renderTop");
+      var start = getStore("s365_start_tab", "path");
+      window.__tab(NAV_IDS[start] ? start : "path");
+    }
+
     /* ---------------- 시작 ---------------- */
     hydrateIcons();
     initGate();
@@ -8768,6 +8904,7 @@
     renderTopics(); renderProgressUI(); renderMemory(); renderReports();
     moveCallOptions();
     renderModeHome();
+    initDuo();
     setTimeout(function () { try { generateVocab(currentLang, false); } catch (e) {} }, 2500);
     if (inAppBrowser()) setTimeout(function () { toast("앱 내 브라우저에서는 음성인식이 안 될 수 있어요. 크롬/사파리로 열어주세요.", 5000); }, 800);
   })();
