@@ -1861,7 +1861,7 @@ button.duo-tile:active { transform: translateY(4px); box-shadow: none; }
  <!-- 설정 -->
  <section class="view scroll" id="view-settings">
  <div class="page">
- <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v14.0.1</span></div>
+ <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v14.0.2</span></div>
  <div class="card duo-settings" id="duoSettings"></div>
 
  <!-- 1. 화면 · 통화 -->
@@ -3886,13 +3886,22 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v14.0.1";
-    var APP_RELEASE_NOTE = "🔧 AI 추가 레슨에서 병음이 따로 떨어진 타일로 나오던 문제를 고쳤어요.";
+    var APP_VERSION = "v14.0.2";
+    var APP_RELEASE_NOTE = "🔊 통화 중 코치 목소리가 뚝뚝 끊기던 문제와 아이폰 스피커 되돌림 현상을 개선했어요.";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v14.0.2",
+        title: "🔊 통화 중 코치 목소리 끊김 개선",
+        items: [
+          "코치 목소리가 도착하는 간격이 잠깐 늦어져도 소리가 뚝뚝 끊기지 않도록 재생 여유를 넉넉하게 잡았어요.",
+          "아이폰 스피커 소리가 마이크로 다시 들어가 코치가 자기 말을 중간에 끊던 문제를 줄였어요.",
+          "통화 중 연결이 잠깐 끊겼을 때 다시 이어 붙이는 횟수를 늘렸어요."
+        ]
+      },
       {
         version: "v14.0.1",
         title: "🔧 AI 추가 레슨 병음 타일 분리 수정",
@@ -6998,8 +7007,8 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
           if (s.modelIdx < s.models.length - 1 && s.modelIdx < 6) { s.modelIdx++; liveConnect(s); return; }
           liveGiveUp(s, "실시간 연결 실패" + (reason ? " · " + reason : "")); return;
         }
-        // 통화 중 끊김: 이어서 다시 연결 (최대 3번)
-        if (s.retries < 3) { s.retries++; $("statusLine").textContent = "연결이 끊겨 다시 연결하는 중…"; setTimeout(function () { if (live === s) liveConnect(s); }, 600); }
+        // 통화 중 끊김: 이어서 다시 연결 (최대 5번)
+        if (s.retries < 5) { s.retries++; $("statusLine").textContent = "연결이 끊겨 다시 연결하는 중…"; setTimeout(function () { if (live === s) liveConnect(s); }, 600); }
         else { liveSys("실시간 연결이 끊겼어요 · " + (reason || ev.code)); stopCall(); }
       };
     }
@@ -7146,7 +7155,9 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
           s.gotAudio = true;
           if (live !== s || !s.ready || s.muted || !s.ws || s.ws.readyState !== 1) return;
           // 코치 목소리가 나오는 동안은 마이크를 보내지 않음 (스피커 소리가 다시 들어가는 것 방지)
-          if (s.ctx.currentTime < s.nextTime + 0.08) return;
+          // v14.0.2: 재생이 끝난 뒤 잔향이 마이크로 돌아와 Gemini가 말을 끊지 않도록 여유를 0.24초로 늘리고, 재생 조각이 남아 있는 동안에도 보내지 않음
+          if (s.ctx.currentTime < s.nextTime + 0.24) return;
+          if (s.sources && s.sources.length > 0) return;
           var d = e.inputBuffer.getChannelData(0);
           var sum = 0;
           for (var i = 0; i < d.length; i += 8) sum += d[i] * d[i];
@@ -7184,14 +7195,23 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
       playPcm(s.ctx, f, rate, s);
     }
     function playPcm(ctx, f, rate, s) {
-      try { if (ctx.state !== "running") ctx.resume(); } catch (e) {}
+      // v14.0.2: iOS Safari에서 suspended/interrupted 상태면 resume()을 확실히 호출 (거부된 Promise도 조용히 무시)
+      try {
+        if (ctx.state !== "running" && ctx.resume) {
+          var rs = ctx.resume();
+          if (rs && rs.catch) rs.catch(function () {});
+        }
+      } catch (e) {}
       var buf = ctx.createBuffer(1, f.length, rate);
       if (buf.copyToChannel) buf.copyToChannel(f, 0); else buf.getChannelData(0).set(f);
       var node = ctx.createBufferSource();
       node.buffer = buf;
       node.connect(ctx.destination);
       var holder = s || live || { nextTime: 0, sources: [] };
-      var t = Math.max(ctx.currentTime + 0.03, holder.nextTime || 0);
+      // v14.0.2: 첫 조각이나 끊긴 뒤 재시작에는 160ms 지터 버퍼를 두고, 이어지고 있는 스트림은 nextTime에 그대로 붙입니다.
+      var t;
+      if (!holder.nextTime || holder.nextTime <= ctx.currentTime + 0.02) t = ctx.currentTime + 0.16;
+      else t = holder.nextTime;
       node.start(t);
       holder.nextTime = t + buf.duration;
       if (holder.sources) {
