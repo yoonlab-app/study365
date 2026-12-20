@@ -1861,7 +1861,7 @@ button.duo-tile:active { transform: translateY(4px); box-shadow: none; }
  <!-- 설정 -->
  <section class="view scroll" id="view-settings">
  <div class="page">
- <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v14.0.0</span></div>
+ <div class="page-title">앱 설정 <span id="appVersionLabel" class="pill">v14.0.1</span></div>
  <div class="card duo-settings" id="duoSettings"></div>
 
  <!-- 1. 화면 · 통화 -->
@@ -2641,12 +2641,22 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     m = m || mode(); l = l || lang();
     return (d && d[m] && d[m][l] && d[m][l].length) ? d[m][l] : [];
   }
-  function parseToks(k) {
-    var parts = String(k || '').split(/\s+/), out = [], i, p;
+  // v14.0.1: '|' 뒤 병음(라틴) 안에 공백이 들어와도(예: 您好|nín hǎo, 谢谢|xiè xie) 별도 타일로 찢지 않고 앞 토큰의 읽기에 합칩니다.
+  // 일본어 후리가나의 가나 조각은 조사·보조어(は·が·を·です 등)일 수 있어 합치지 않고, AI 프롬프트에서 공백 없는 읽기를 강제합니다.
+  function latinOnly(s) { return /^[A-Za-z\u00c0-\u024f\u0300-\u036f'’\-]+$/.test(s); }
+  function latinRead(s) { return /^[a-z\u00c0-\u024f\u0300-\u036f'’\-]+$/.test(s); }
+  function parseToks(k, l) {
+    var parts = String(k || '').split(/\s+/), out = [], i, p, cur = null, hadPipe = false;
     for (i = 0; i < parts.length; i++) {
       if (!parts[i]) continue;
       p = parts[i].split('|');
-      out.push({ s: p[0], r: p[1] || '', p: PUNCT.test(p[0]) });
+      if (p.length === 1 && l !== 'en' && hadPipe && cur && !PUNCT.test(p[0]) && latinRead(p[0])) {
+        cur.r = cur.r ? cur.r + ' ' + p[0] : p[0];
+        continue;
+      }
+      cur = { s: p[0], r: p[1] || '', p: PUNCT.test(p[0]) };
+      hadPipe = p.length > 1 && !!p[1];
+      out.push(cur);
     }
     return out;
   }
@@ -2665,7 +2675,7 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     return a.join(' ');
   }
   function mkE(k, ko, u, l) {
-    var toks = parseToks(k), t = joinText(toks, l);
+    var toks = parseToks(k, l), t = joinText(toks, l);
     return { k: k, ko: ko || '', u: u, toks: toks, t: t, r: readOf(toks, l), id: l + ':' + t };
   }
   function nonPunct(toks) { var a = [], i; for (i = 0; i < toks.length; i++) { if (!toks[i].p) a.push(toks[i]); } return a; }
@@ -2959,11 +2969,13 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     return { opts: out, ci: out.indexOf(e.ko) };
   }
   function distractTok(ex, n) {
-    var pool = shuffle(poolAll()), out = [], seen = {}, i, j, ts, s;
+    var pool = shuffle(poolAll()), out = [], seen = {}, i, j, ts, s, l = cl(), skipLatin = (l === 'zh' || l === 'ja');
     for (i = 0; i < pool.length && out.length < n; i++) {
       ts = shuffle(nonPunct(pool[i].toks));
       for (j = 0; j < ts.length && out.length < n; j++) {
         s = ts[j].s;
+        // v14.0.1: 중국어·일본어 오답 후보에는 '|' 없이 병음(라틴)만 덜렁 남은 비정상 토큰을 넣지 않습니다.
+        if (skipLatin && latinOnly(s)) continue;
         if (!ex[s] && !seen[s]) { seen[s] = 1; out.push({ s: s, r: ts[j].r, p: false }); }
       }
     }
@@ -3469,7 +3481,7 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     if (!(it instanceof Array) || it.length < 2 || typeof it[0] !== 'string' || typeof it[1] !== 'string') return null;
     k = it[0].replace(/^\s+|\s+$/g, ''); ko = it[1].replace(/^\s+|\s+$/g, '');
     if (!k || !ko || ko.length > 80 || !HANGUL.test(ko) || HANGUL.test(k)) return null;
-    toks = parseToks(k);
+    toks = parseToks(k, l);
     if (toks.length < 2 || toks.length > 16) return null;
     for (i = 0; i < toks.length; i++) { if (!toks[i].s) return null; if (!toks[i].p) np++; }
     if (np < 2) return null;
@@ -3485,7 +3497,7 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     if (!un || !c || !aiReady() || PATH.aiBusy || P) return;
     PATH.aiBusy = true;
     toast('AI가 새 표현을 만들고 있어요...', 2500);
-    sys = '너는 외국어 학습 앱의 교재 작가야. JSON 객체 하나만 출력해: {"items":[["토큰 문자열","한국어 뜻"], ... 6개]}. 토큰 문자열은 공백으로 나눈 토큰들이고 토큰은 "표기|읽기" 또는 "표기" 형식이야. 중국어는 모든 한자 토큰에 성조 병음을 붙이고, 일본어는 한자가 있을 때만 히라가나 읽기를 붙이고, 영어는 읽기 없이 단어별로 나눠. 문장부호는 따로 토큰으로 두고 읽기는 붙이지 마. 문장은 3~10 토큰.';
+    sys = '너는 외국어 학습 앱의 교재 작가야. JSON 객체 하나만 출력해: {"items":[["토큰 문자열","한국어 뜻"], ... 6개]}. 토큰 문자열은 공백으로 나눈 토큰들이고 토큰은 "표기|읽기" 또는 "표기" 형식이야. 중국어는 모든 한자 토큰에 성조 병음을 붙이고, 일본어는 한자가 있을 때만 히라가나 읽기를 붙이고, 영어는 읽기 없이 단어별로 나눠. 문장부호는 따로 토큰으로 두고 읽기는 붙이지 마. "|" 뒤의 병음이나 후리가나 내부에는 절대 띄어쓰기를 넣지 마(예: "您好|nínhǎo", "谢谢|xièxie", "お願い|おねがい"). 문장은 3~10 토큰.';
     usr = '언어: ' + langInfo(l).label + ' / 모드: ' + (m === 'kids' ? '어린이용 쉬운 말' : '직장인 실전 비즈니스와 일상') + ' / 수준: ' + (g && g.cefr ? g.cefr : 'A2') + ' / 유닛 주제: ' + un.t + ' (' + (un.d || '') + ') / 이 주제의 새 표현 6개';
     function fin(items) {
       var ex = [], i, cch;
@@ -3874,13 +3886,23 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v14.0.0";
-    var APP_RELEASE_NOTE = "🏠 학습 패스가 생겼어요. 짧은 레슨으로 매일 조금씩, 유닛 끝에는 AI 실전 전화 미션!";
+    var APP_VERSION = "v14.0.1";
+    var APP_RELEASE_NOTE = "🔧 AI 추가 레슨에서 병음이 따로 떨어진 타일로 나오던 문제를 고쳤어요.";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v14.0.1",
+        title: "🔧 AI 추가 레슨 병음 타일 분리 수정",
+        items: [
+          "AI 추가 레슨에서 您好|nín hǎo처럼 병음 안에 공백이 있으면 병음만 따로 타일로 떨어지던 문제를 고쳤어요.",
+          "이제 병음은 한자 타일 안에 함께 붙어 한 개 타일로 보여요.",
+          "중국어·일본어 단어 배열 문제의 오답 후보에 병음만 남은 토큰이 나오지 않게 했어요.",
+          "AI 추가 레슨이 병음·후리가나 안에 띄어쓰기를 넣지 않도록 지침을 분명히 했어요."
+        ]
+      },
       {
         version: "v14.0.0",
         title: "🏠 학습 패스 · 퀘스트 · 단어·오답 노트",
@@ -4939,6 +4961,11 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
     /* ---------- ③ 단계별 한글 발음 ---------- */
     // 기초·초급·중급은 외국어 아래 한글 발음을 보여주고, 고급·원어민은 숨깁니다.
     function korVisible(lang) { return isKids() || profIdx(lang || currentLang) <= 3; }
+    // v14.0.1: AI가 kor·ko에 같은 한국어를 넣어 '처음 뵙겠습니다 처음 뵙겠습니다'처럼 두 번 보이는 것을 막습니다.
+    function sameKorText(a, b) {
+      a = String(a || "").replace(/\s+/g, ""); b = String(b || "").replace(/\s+/g, "");
+      return !!a && a === b;
+    }
 
     /* ---------- ④ 수업 메모리 ---------- */
     function memKey(lang) { return "s365_memory_" + (lang || currentLang); }
@@ -5890,7 +5917,7 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
         } else {
           var sub = "";
           if (m.reading && m.reading !== m.target) sub += '<div class="b-reading">' + esc(m.reading) + '</div>';
-          if (m.kor && showKor) sub += '<div class="b-kor">' + esc(m.kor) + '</div>';
+          if (m.kor && showKor && !sameKorText(m.kor, m.ko)) sub += '<div class="b-kor">' + esc(m.kor) + '</div>';
           if (m.ko) sub += '<div class="b-ko">' + esc(m.ko) + '</div>';
           html += '<div class="msg coach' + (i === speakingIdx ? ' speaking' : '') + '"><div class="msg-row"><div class="mini-av">' + av + '</div>' +
             '<div class="bubble" onclick="window.__replayAt(' + i + ')"><div class="b-target">' + (m.target ? esc(m.target) : '<span class="typing"><i></i><i></i><i></i></span>') + '</div>' +
@@ -5916,12 +5943,12 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
       if (m.keys && m.keys.length) {
         box += '<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">' + m.keys.map(function (k) {
           return '<span style="background:var(--surface); border:1px solid var(--accent-border); border-radius:10px; padding:3px 8px; font-size:12px;"><b>' + esc(k.w) + '</b>' +
-            (k.kor && korVisible() ? ' <span style="color:var(--green);">' + esc(k.kor) + '</span>' : '') + (k.ko ? ' <span style="color:var(--sub);">' + esc(k.ko) + '</span>' : '') + '</span>';
+            (k.kor && korVisible() && !sameKorText(k.kor, k.ko) ? ' <span style="color:var(--green);">' + esc(k.kor) + '</span>' : '') + (k.ko ? ' <span style="color:var(--sub);">' + esc(k.ko) + '</span>' : '') + '</span>';
         }).join("") + '</div>';
       }
       if (m.suggest) {
         box += '<div style="margin-top:7px; padding-top:6px; border-top:1px dashed var(--accent-border);">예시 <b>' + esc(m.suggest.text) + '</b>' +
-          (m.suggest.kor && korVisible() ? '<br><span style="color:var(--green); font-weight:600;">' + esc(m.suggest.kor) + '</span>' : '') +
+          (m.suggest.kor && korVisible() && !sameKorText(m.suggest.kor, m.suggest.ko) ? '<br><span style="color:var(--green); font-weight:600;">' + esc(m.suggest.kor) + '</span>' : '') +
           (m.suggest.ko ? '<br><span style="color:var(--sub);">' + esc(m.suggest.ko) + '</span>' : '') + '</div>';
       }
       return box + '</div>';
@@ -6843,6 +6870,7 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
         "- Never answer for the learner, and never repeat a question you already asked.",
         "",
         "Speak ONLY in " + info.langName + ", warmly, like a real phone call. Match the pace set by the level instructions above.",
+        currentLang === "ja" ? "JAPANESE TEXT RULE (CRITICAL): Write your spoken Japanese in natural, pure Japanese only. NEVER add parenthesized furigana readings after kanji (e.g. 今日（きょう）は、会議（かいぎ）の… or お願（ねが）いします) and NEVER put a reading inside a kanji word. No (ふりがな), no brackets with readings, no romaji in your spoken text." : "",
         profIdx() <= 3 ? "PACING RULE (CRITICAL): The learner is NOT native. Speak noticeably slower and clearer than native speed (around " + Math.round(Math.min(0.85, curRate()) * 100) + "% speed), keep sentences short, pause briefly between clauses, and NEVER rush or swallow syllables. Wait patiently until the learner finishes their thought." : "",
         liveOpeningText() ? liveOpeningText() : hasMemory(currentLang)
           ? "Start the call: greet in one short sentence, pick up ONE specific thing from the student memory above, and ask a fresh follow-up. Never open with a generic 'how have you been lately?'."
@@ -7255,6 +7283,8 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
       var sys = [
         "Korean learner of " + info.langName + " (level " + profIdx() + "/5 " + profName() + ") is on a phone call. Give an instant reply hint in JSON only:",
         "{\"tip\":\"\",\"keys\":[{\"w\":\"\",\"kor\":\"\",\"ko\":\"\"}],\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"}}",
+        "Field meanings (never mix them up): w and suggest.text are in " + info.langName + "; ko is the Korean meaning (translation); kor is NOT a translation — it is how the foreign phrase SOUNDS, written in Korean Hangul letters for pronunciation (e.g. はじめまして → 하지메마시테, not 처음 뵙겠습니다).",
+        "kor and ko must be different strings: never put the Korean translation in kor, and never repeat the same Korean text in both kor and ko. If unsure of the pronunciation, leave kor empty.",
         "tip: 1 short Korean tip (max 28 chars). keys: 2 key phrases. suggest: 1 short natural answer sentence.",
         korVisible() ? "" : "Advanced learner: set all kor fields to \"\"."
       ].join("\n");
@@ -7284,8 +7314,8 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
       var info = LANGS[currentLang], lang = currentLang;
       var sys = [
         "You help a Korean learner of " + info.langName + ". Return JSON only:",
-        "{\"reading\":\"" + info.readingRule + " of COACH\",\"kor\":\"" + (korVisible() ? "how COACH sounds in Korean Hangul letters" : "empty string - this learner is advanced, no Hangul pronunciation") + "\",\"ko\":\"natural Korean translation of COACH\",\"correction\":null,\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"},\"level\":0}",
-        "suggest: a natural model answer the learner could say next in reply to COACH, in " + info.langName + ", 1-2 sentences, pitched just above their fixed level " + profIdx() + "/5 (" + profName() + "). text = the answer, kor = its pronunciation in Korean Hangul letters, ko = Korean meaning. If COACH asked no question, suggest a natural response anyway.",
+        "{\"reading\":\"" + info.readingRule + " of COACH\",\"kor\":\"" + (korVisible() ? "how COACH SOUNDS in Korean Hangul letters (pronunciation guide, NOT a translation)" : "empty string - this learner is advanced, no Hangul pronunciation") + "\",\"ko\":\"natural Korean translation of COACH\",\"correction\":null,\"suggest\":{\"text\":\"\",\"kor\":\"\",\"ko\":\"\"},\"level\":0}",
+        "suggest: a natural model answer the learner could say next in reply to COACH, in " + info.langName + ", 1-2 sentences, pitched just above their fixed level " + profIdx() + "/5 (" + profName() + "). text = the answer, kor = how it SOUNDS in Korean Hangul letters (pronunciation guide, NOT a translation), ko = Korean meaning. kor and ko must be different strings; if unsure of the pronunciation, leave kor empty. If COACH asked no question, suggest a natural response anyway.",
         "level: estimate LEARNER's speaking level from LEARNER's sentence, 1 (beginner) to 5 (near-native), as a number; 0 if LEARNER is empty or Korean only.",
         "correction: if LEARNER (speech transcript) has a grammar/word-choice mistake or unnatural expression, give {\"original\":LEARNER,\"fixed\":natural " + info.langName + ",\"reason\":short reason in Korean}; if LEARNER spoke Korean, put how to say it in " + info.langName + " in fixed; if natural or empty, null. Ignore small speech-recognition errors."
       ].join("\n");
@@ -7446,6 +7476,7 @@ window.S365_DUO_DATA = {"v":1,"work":{"zh":[{"t":"인사·자기소개","e":"�
         "2c. Do not repeat a question you already asked word-for-word. Already asked: " + JSON.stringify(asked),
         "3. Do not start every reply with the same phrase. Vary your reactions.",
         "4. 'reading': " + info.readingRule + ".",
+        currentLang === "ja" ? "4b. Write 'target' as natural, pure Japanese only. NEVER add parenthesized furigana readings after kanji (e.g. 今日（きょう）は、会議（かいぎ）の… or お願（ねが）いします), and never split a kanji word to put a reading inside it. Put readings only in 'reading', never in 'target'." : "",
         "5. 'ko': a natural Korean translation of 'target'.",
         korVisible()
           ? "5b. 'kor': how 'target' SOUNDS, written in Korean Hangul letters (한글 발음 표기) so a Korean beginner can read it aloud. Example: " + KOR_EXAMPLE[currentLang] + " Always fill this in · never leave it empty."
