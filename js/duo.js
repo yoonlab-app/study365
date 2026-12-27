@@ -578,7 +578,7 @@
     if (q.type === 0) {
       var introKo = (e.ko && e.ko !== e.koRead) ? '<div class="duo-ko">' + esc(e.ko) + '</div>' : '';
       h = '<div class="duo-qp">' + (kids ? '먼저 들어 보고 따라해 봐요 🎧' : '새 표현을 먼저 확인해요') + '</div>' +
-        '<div class="duo-intro"><div class="duo-intro-t">' + esc(e.t) + '</div>' + readLines(e) + introKo +
+        '<div class="duo-intro"><div class="duo-intro-t' + (e.t.length > 16 ? ' duo-intro-m' : '') + '">' + esc(e.t) + '</div>' + readLines(e) + introKo +
         '<button type="button" class="duo-big" data-duo="play" aria-label="듣기">🔊</button></div>';
     } else if (q.type === 1 && q.mode === 'glyph') {
       h = '<div class="duo-qp">' + (kids ? '소리를 듣고 알맞은 글자를 찾아요' : '들려주는 소리에 맞는 글자를 고르세요') + '</div>' +

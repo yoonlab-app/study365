@@ -1514,3 +1514,9 @@ button.duo-lv.duo-on { background: var(--duo-btn); color: var(--duo-btn-ink); bo
 .duo-intro .duo-read { font-size: 17px; margin: 0; }
 .duo-glyph { font-size: 64px; font-weight: 800; text-align: center; color: var(--duo-text); line-height: 1.3; margin: 6px 0 10px; }
 .duo-fb-sound { font-size: 15px; color: var(--duo-sub); margin-top: 4px; }
+
+/* v15.0.0 · 긴 일본어·중국어 문장도 도입 카드·문제 지문에서 줄바꿈되게 (keep-all 로 잘리던 문제) */
+.duo-intro-t { word-break: normal; overflow-wrap: anywhere; font-size: 34px; }
+.duo-intro-t.duo-intro-m { font-size: 24px; line-height: 1.45; }
+.duo-sent { word-break: normal; overflow-wrap: anywhere; }
+.duo-mc span, .duo-tile b, .duo-opt { overflow-wrap: anywhere; }
