@@ -703,11 +703,16 @@ export async function initPlay(root, opts) {
   setKbBaseForHand();
   positionCursorInit();
   function positionCursorInit() {
-    // 시작 전 커서를 첫 음 위치에 두기
-    if (S.onsets.length) { const o = S.onsets[0]; placeCursor({ x: o.x, sys: o.sys, page: o.page }); }
+    // 시작 전 커서를 지금 차례(S.ptr) 음 위치에 두기
+    if (S.onsets.length) { const o = S.onsets[Math.min(S.ptr, S.onsets.length - 1)]; placeCursor({ x: o.x, sys: o.sys, page: o.page }, o); }
   }
   await renderScore();
   if (S.destroyed) return null;
+  // 이어서 하기: 저장된 박자 위치에서 다음 음부터
+  if (opts.resumeBeat > 0.3 && S.mode !== 'listen') {
+    const ri = S.onsets.findIndex(o => o.b >= opts.resumeBeat - 0.01);
+    if (ri > 0 && ri < S.onsets.length) { S.ptr = ri; S.hits = ri; setBubble('이어서 할게요!', 'good'); }
+  }
   positionCursorInit();
 
   const ctrl = {

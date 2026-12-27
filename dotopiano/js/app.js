@@ -413,7 +413,9 @@ async function startPlay(songId, levelIdx, stageIdx, mode = 'practice') {
   if (token !== navToken) return;
   if (!song) { toast('곡 데이터를 불러올 수 없어요'); return; }
   state.selected = { songId, level: levelIdx };
-  state.lastPlay = { songId, levelIdx, stageIdx, mode, hand: mode === 'listen' ? 'both' : 'both', beat: 0 };
+  const prevLP = state.lastPlay || {};
+  const resumeBeat = (mode !== 'listen' && prevLP.songId === songId && prevLP.levelIdx === levelIdx && prevLP.stageIdx === stageIdx && (prevLP.beat || 0) > 0.5) ? prevLP.beat : 0;
+  state.lastPlay = { songId, levelIdx, stageIdx, mode, hand: mode === 'listen' ? 'both' : 'both', beat: resumeBeat };
   save();
   if (playCtrl) { try { playCtrl.destroy(); } catch (e) {} playCtrl = null; }
   screen = 'play'; setTab(''); $('#tabbar').classList.add('hidden');
@@ -422,7 +424,7 @@ async function startPlay(songId, levelIdx, stageIdx, mode = 'practice') {
   const lastHand = state.lastHand || 'both';
   try {
     playCtrl = await initPlay(host, {
-      song, levelIdx, stageIdx, mode,
+      song, levelIdx, stageIdx, mode, resumeBeat,
       hand: mode === 'listen' ? 'both' : lastHand,
       settings: state.settings,
       onProgress: (pr) => { state.lastPlay = { ...pr, ts: Date.now() }; state.lastHand = pr.hand; save(); },
@@ -468,6 +470,7 @@ function handleFinish(song, levelIdx, stageIdx, res) {
     p.history[today] = true;
   }
   p.coins = (p.coins || 0) + coins;
+  state.lastPlay = { ...(state.lastPlay || {}), beat: 0 };
   saveNow(); renderTop();
 
   const host = $('#screen');
