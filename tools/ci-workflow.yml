@@ -1,0 +1,80 @@
+name: CI · 문법 검사 · 테스트
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: JS 문법 · 인라인 스크립트 · 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: Node 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: js/ 모듈 문법 검사
+        run: |
+          set -euo pipefail
+          found=0
+          for f in js/*.js; do
+            [ -e "$f" ] || continue
+            found=1
+            echo "▶ $f"
+            node --check "$f"
+          done
+          [ "$found" = "1" ] || { echo "js/ 에 검사할 스크립트가 없습니다."; exit 1; }
+          echo "✅ js/ 문법 오류 없음"
+
+      - name: index.html 인라인 스크립트 문법 검사
+        run: |
+          set -euo pipefail
+          rm -rf .tmp-js && mkdir -p .tmp-js
+          node <<'NODEJS'
+          const fs = require("fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const tag = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+          const inline = [];
+          let m;
+          while ((m = tag.exec(html)) !== null) {
+            const attrs = m[1] || "";
+            if (/\bsrc\s*=/i.test(attrs)) continue;
+            const typeAttr = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i);
+            const type = typeAttr ? typeAttr[1].toLowerCase() : "";
+            const isModule = type === "module";
+            if (type && !isModule && type !== "text/javascript" && type !== "application/javascript") continue;
+            inline.push({ body: m[2], line: html.slice(0, m.index).split("\n").length, isModule });
+          }
+          inline.forEach((b, i) => {
+            const name = "block-" + String(i + 1).padStart(2, "0") + (b.isModule ? ".mjs" : ".js");
+            fs.writeFileSync(".tmp-js/" + name, b.body + "\n");
+            console.log("추출: .tmp-js/" + name + "  (index.html " + b.line + "행부터)");
+          });
+          if (!inline.length) { console.log("인라인 스크립트 없음"); }
+          NODEJS
+          for f in .tmp-js/block-*; do
+            [ -e "$f" ] || continue
+            echo "▶ $f"
+            node --check "$f"
+          done
+          echo "✅ 인라인 스크립트 문법 오류 없음"
+
+      - name: 커리큘럼 JSON 파싱 검사
+        run: |
+          set -euo pipefail
+          for f in curriculum/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log('OK ' + process.argv[1])" "$f"
+          done
+
+      - name: 테스트 (스키마 검증 · 레슨 엔진 · 통화 코어 · 구조)
+        run: node --test tests/

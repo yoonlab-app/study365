@@ -22,9 +22,9 @@
 - **도움 버튼**: 💡 힌트(지금 쓸 만한 표현)와 대화 중 교정 표시로 막히지 않고 이어서 말할 수 있습니다.
 - **말하는 방식**: 마이크로 말하기, 버튼 눌러서 말하기, 자동 전송, 휴대폰 키보드 🎤 받아쓰기 중에서 고릅니다(아이폰은 받아쓰기나 ‘버튼 눌러서 말하기’가 안정적입니다).
 
-## 🏠 학습 패스 (v14)
+## 🏠 학습 패스
 
-화면이 세 부분으로 나뉩니다.
+화면이 세 부분으로 나뉩니다. (v15에서 단계 선택·새 커리큘럼은 위 "구조" 절 참고)
 
 - **위 고정 바**: 언어·모드 선택, 🔥 연속 학습일, 💎 보석, ❤️ 하트 5개. 하트는 틀리면 1개 줄고 30분마다 1개씩 다시 찹니다. ⚙️ 설정의 **하트 무제한**을 켜면 줄지 않습니다.
 - **아래 탭 5개**: 🏠 학습 패스 · 📞 AI 전화 · 📖 단어·오답 · 🏆 퀘스트·기록 · ⚙️ 설정. 아이폰 홈 바 영역을 피해서 놓입니다.
@@ -138,12 +138,54 @@ Study 365는 AI를 **브라우저에서 직접** 호출합니다. 서버가 없�
 - 소리가 안 들리면 이어폰을 끼우고, 아이폰은 **⌨️ 키보드 받아쓰기** 나 **🎤 버튼 눌러서 말하기** 를 켜 보세요.
 - **연결 테스트** 에서 키 오류가 나오면 키를 다시 복사해 넣거나(앞뒤 공백 주의) **키 삭제** 후 다시 저장하세요.
 
-## 구조
+## 구조 (v15)
 
-- 빌드 도구가 없습니다. `index.html` 한 파일에 화면(HTML) · 스타일(CSS) · 동작(JS)이 모두 들어 있습니다.
-- `docs/screenshot.png`, `docs/screenshot-settings.png` · 이 README에 쓰는 화면 캡처
-- `.github/workflows/js-check.yml` · `main` 에 push 하거나 pull request를 열 때마다 `index.html` 안의 `<script>` 코드를 뽑아 `node --check` 로 문법 오류를 잡습니다. 오류가 있으면 Actions가 빨간색으로 알려 줍니다.
+빌드 도구 없이 GitHub Pages 정적 호스팅에서 그대로 동작합니다.
+
+```
+index.html            화면(HTML) + 스크립트 태그만
+css/app.css           스타일
+curriculum/
+  kids-ja.json  kids-zh.json  kids-en.json      키즈 1~3단계
+  work-ja.json  work-zh.json  work-en.json      직장인 1~5단계
+js/
+  cloud-sync.js       기기 간 동기화 클라이언트(/api/sync/* · yoonlab-oauth v2.0.0)
+  call-core.js        통화 상태 기계 · 적응형 지터 버퍼 · 마이크 게이트 · 진단(순수 로직)
+  curriculum.js       curriculum/*.json 로더 · course→level→unit→lesson→item 접근자
+  lesson-engine.js    레슨 문제 빌더(도입 → 인식 → 재인식 → 산출 순서 강제)
+  duo.js              학습 패스 · 레슨 플레이어 · 단어·오답 · 퀘스트
+  live-call.js        실시간 AI 통화 파이프라인(Gemini Live WebSocket)
+  app-core.js         메인 앱(20분 통화 · 레벨 테스트 · 승급 시험 · 성적표 · 설정 · 동기화)
+tests/                스키마 검증 · 레슨 엔진 · 통화 코어 · 구조 테스트 (node --test)
+tools/                커리큘럼 빌더(build-curriculum.cjs)와 원본 데이터
+```
+
+### 코스와 레벨
+
+- `course → level → unit → lesson → item` 이 첫째 축입니다. **키즈 1~3단계**, **직장인 1~5단계**이고, 학습 패스 위쪽의 단계 버튼으로 바꾸면 그 단계의 유닛·레슨이 통째로 바뀝니다.
+- **키즈 일본어 1단계**는 히라가나 50음 입문(あ행~わ행)이 맨 앞에 있고, 모든 항목에 `kana`(읽기) · `koRead`(한글 발음) · `romaji` 가 들어 있습니다. 일본어 조사는 `わたしは`처럼 구 단위 토큰으로 묶여 있습니다.
+- **키즈 중국어 1단계**는 성모·운모·성조(병음) 입문, **키즈 영어 1단계**는 알파벳·파닉스 입문이 먼저 옵니다. 키즈 항목에는 한글 발음 가이드(`koRead`)가 붙습니다.
+- 레슨은 **도입 카드 → 듣기(인식) → 짝 맞추기·빈칸(재인식) → 단어 배열·말하기(산출)** 순서로만 나옵니다. 1토큰 문장은 배열·빈칸 문제를 만들지 않고, 오답 보기는 같은 레벨의 '현재 유닛 + 이전 유닛' 풀에서만 가져옵니다.
+- 유닛 마지막 노드는 **AI 전화 미션**입니다. 그 유닛의 주제·설명·추천 문장이 코치 프롬프트와 힌트에 들어가고, 통화가 실제로 시작된 뒤에만 완료 처리됩니다.
+
+### 실시간 통화
+
+- 상태 기계: `idle → requesting-mic → connecting → live → reconnecting → closed` (실시간이 실패하면 `legacy` 로 이어서 진행)
+- 마이크 게이트는 `gateUntil` 시각 기반 + 2초 워치독(3초 초과 시 자동 해제)이라 아이폰에서도 영구 잠금이 없습니다.
+- 재생은 적응형 지터 버퍼(160ms 시작, underrun 마다 +80ms, 최대 500ms, 정상 시 완만 감소)를 씁니다.
+- 실시간 연결이 실패하거나 재연결 5회를 넘기면 **통화를 끄지 않고** 기존 경로(음성인식 + REST/TTS)로 자동 전환합니다.
+- 설정 맨 아래 `[Study365 진단]` 에는 최근 3회 통화의 모델·종료코드·버퍼 상태가 남습니다(`s365_diag_calls`, 동기화 제외).
+
+### 테스트 · CI
+
+```bash
+node --test tests/                  # 스키마 검증 · 레슨 엔진 · 통화 코어 · 구조
+node tools/build-curriculum.cjs     # curriculum/*.json 다시 만들기
+```
+
+- `.github/workflows/ci.yml` · push/pull request 마다 `js/` 문법 검사 · 인라인 스크립트 검사 · 커리큘럼 JSON 파싱 · 테스트를 돌립니다.
 - 배포: `main` 브랜치에 push 하면 GitHub Pages(<https://yoonlab-app.github.io/study365/>)가 자동으로 새 버전을 올립니다.
+- `docs/screenshot.png`, `docs/screenshot-settings.png` · README에 쓰는 화면 캡처
 
 ### 로컬에서 확인하기
 
@@ -151,4 +193,4 @@ Study 365는 AI를 **브라우저에서 직접** 호출합니다. 서버가 없�
 python3 -m http.server 8000   # 그리고 브라우저에서 http://localhost:8000
 ```
 
-마이크는 `https` 또는 `localhost` 에서만 열리므로 `index.html` 을 파일로 직접 열면 통화 기능이 동작하지 않습니다.
+마이크는 `https` 또는 `localhost` 에서만 열리므로 `index.html` 을 파일로 직접 열면 통화 기능이 동작하지 않습니다. 커리큘럼 JSON을 `fetch` 로 불러오므로 로컬 서버(`http.server`)로 여는 것을 권합니다.
