@@ -128,6 +128,35 @@ test('마이크 게이트: 3초가 넘게 닫혀 있으면 워치독·isOpen 이
   assert.equal(gate.gateUntil(), 0);
 });
 
+test('마이크 게이트: 재생 중(playing=true)에는 3초가 지나도 열지 않는다 (v15.0.0 퇴행 방지)', () => {
+  const gate = CC.createMicGate();
+  const now = 300000;
+  // 6초짜리 긴 코치 발화: 100ms 마다 다음 조각 끝까지 hold 를 연장한다
+  gate.hold(6000, now);
+  for (let t = now + 100; t <= now + 6000; t += 100) {
+    gate.hold(now + 6000 - t, t);
+  }
+  // 재생 중에는 3초는커녕 5.9초가 지나도 닫혀 있어야 한다
+  assert.equal(gate.isOpen(now + 3000, true), false);
+  assert.equal(gate.isOpen(now + 5900, true), false);
+  // 워치독도 재생 중에는 열지 않는다
+  assert.equal(gate.watchdog(now + 3200, true), false);
+  assert.equal(gate.isOpen(now + 3300, true), false);
+  assert.equal(gate.stats().forced, 0);
+  // 발화가 끝나고 여유(240ms)가 지나면 열린다
+  assert.equal(gate.isOpen(now + 6241, true), true);
+  assert.equal(gate.stats().forced, 0);
+
+  // 재생 중이 아닌데(시계 정지 등) 닫혀 있으면 3초 뒤 워치독이 연다
+  gate.hold(60000, now);
+  assert.equal(gate.isOpen(now + 2000, false), false);
+  assert.equal(gate.watchdog(now + 3001, false), true);
+  assert.equal(gate.stats().forced, 1);
+  gate.hold(60000, now + 10000);
+  assert.equal(gate.isOpen(now + 13500, false), true);
+  assert.equal(gate.stats().forced, 2);
+});
+
 test('진단: 최근 3회 통화의 모델·종료코드·버퍼 상태를 남깁니다', () => {
   let list = [];
   list = CC.pushCallDiag(list, { at: '2026-12-27T04:00:00Z', model: 'm1', exitCode: 1007, reason: 'bad config', path: 'live', buffer: { target: 0.16, peak: 0.24, underruns: 2 } });

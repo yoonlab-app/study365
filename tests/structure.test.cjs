@@ -41,7 +41,7 @@ test('기존 호환성 파일(매니페스트·아이콘)과 v2 동기화 경로
   assert.match(core, /CLOUD_SYNC_APP = "study365"/);
   assert.match(core, /s365_/);
   assert.match(core, /CLOUD_SYNC_KEY_PREFIXES = \["s365_", "steady_"\]/);
-  assert.match(core, /APP_VERSION = "v15\.0\.0"/);
+  assert.match(core, /APP_VERSION = "v15\.0\.\d+"/);
 });
 
 test('진단용 통화 기록 키는 동기화 대상에서 빠져 있습니다', () => {
@@ -62,7 +62,15 @@ test('실시간 통화 파이프라인 요구사항이 코드에 들어 있습�
   assert.match(live, /onGiveUp/);
   assert.match(live, /MAX_RECONNECT = 5/);
   assert.match(live, /MODEL_TTL_MS/);
+  // v15.0.1: 재생 중에는 게이트를 강제로 열지 않는다 (isPlaying 을 isOpen/watchdog 에 전달)
+  assert.match(live, /gate\.isOpen\(now\(\), playing\)/);
+  assert.match(live, /gate\.watchdog\(now\(\), s \? isPlaying\(s\) : false\)/);
+  // v15.0.1: 끊김(interrupted) 시 말풍선 정리
+  assert.match(live, /function onInterrupted\(sess\)/);
   const core = fs.readFileSync(path.join(ROOT, 'js/app-core.js'), 'utf8');
+  // v15.0.1: renderCoachTail 이 null 인 live 대신 LV.session() 을 쓴다
+  assert.match(core, /var s = \(LV && LV\.isActive\(\)\) \? LV\.session\(\) : null;/);
+  assert.match(core, /if \(LV\) LV\.stop\("hangup"\);/);
   assert.match(core, /beginLegacyCall/);
   assert.match(core, /onLiveGiveUp/);
   // 미션 기본값 피자 버그 제거

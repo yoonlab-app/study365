@@ -3,7 +3,9 @@
  *  상태 기계: idle → requesting-mic → connecting → live → reconnecting → closed
  *  · 실시간 연결이 끝내 실패하거나 재연결 5회를 넘기면 통화를 끄지 않고
  *    bridge.onGiveUp() → 기존 경로(음성인식 + REST/TTS)로 끊김 없이 자동 전환합니다.
- *  · 마이크 에코 게이트는 gateUntil 시각 기반 + 2초 워치독(3초 초과 시 자동 해제).
+ *  · 마이크 에코 게이트는 gateUntil 시각 기반 + 2초 워치독입니다. 코치 목소리를 재생하는 동안(재생 중이며
+ *    오디오 시계가 움직일 때)에는 아무리 길게 말해도 마이크를 열지 않고(v14.0.2 와 같은 보호),
+ *    재생이 없는데 3초 넘게 닫혀 있을 때(시계 정지·잔류 잠금)만 자동으로 엽니다.
  *  · 재생은 적응형 지터 버퍼(160ms → underrun 마다 +80ms, 최대 500ms, 정상 시 완만 감소).
  *  · 재연결 시 nextTime=0 · sources=[] 로 재생 상태를 초기화합니다.
  *  · 모델 목록이 오래됐거나 모두 실패하면 fetchLiveModels 로 자동 갱신합니다.
@@ -33,6 +35,15 @@
     var hiddenBound = false;
 
     function now() { return Date.now(); }
+
+    /** 지금 코치 목소리가 실제로 나오고 있는지 (에코 게이트를 닫아야 하는 시간인지) */
+    function isPlaying(sess) {
+      if (!sess || !sess.ctx) return false;
+      // 오디오 장치가 멈춰(interrupted/suspended) 시계가 흐르지 않으면 '재생 중'으로 치지 않습니다 → 워치독이 풀 수 있음
+      if (sess.ctx.state && sess.ctx.state !== 'running') return false;
+      if (sess.sources && sess.sources.length) return true;
+      return !!sess.jb && (sess.jb.nextTime() - sess.ctx.currentTime) > 0.02;
+    }
 
     function liveMode() {
       return !liveFailed && b.getProvider() === 'gemini' && !!b.providerKey() && !!root.WebSocket &&
@@ -149,7 +160,7 @@
       gate.release();
       bindInterrupts();
       if (!watchdogTimer) watchdogTimer = setInterval(function () {
-        if (gate.watchdog(now())) b.log('실시간: 마이크 게이트 워치독이 자동으로 열었어요');
+        if (gate.watchdog(now(), s ? isPlaying(s) : false)) b.log('실시간: 마이크 게이트 워치독이 자동으로 열었어요');
       }, 2000);
 
       // 아이폰: 소리 모드가 '재생 전용'이면 마이크가 InvalidStateError 로 거부됨 → 통화(재생+녹음) 모드로
@@ -311,7 +322,7 @@
         if (sess.userIdx >= 0 && list[sess.userIdx]) { list[sess.userIdx].target = ut; b.queueRender(); }
         else b.showLive(ut);
       }
-      if (sc.interrupted) { stopPlayback(sess); }
+      if (sc.interrupted) { onInterrupted(sess); }
       if (sc.modelTurn && sc.modelTurn.parts) {
         sc.modelTurn.parts.forEach(function (p) {
           if (p.inlineData && /audio/.test(p.inlineData.mimeType || '') && p.inlineData.data) {
@@ -329,6 +340,23 @@
       if (sc.turnComplete || sc.generationComplete) {
         if (sc.turnComplete) liveTurnDone(sess);
       }
+    }
+
+    // 끊김(interrupted: 사용자가 끼어들거나 에코 때문에 코치 발화가 잘림) 시 재생만 멈추면
+    // coachIdx·userIdx 가 남아 다음 턴이 이전 말풍선에 붙고 '코치가 말하는 중' 상태에 갇힙니다.
+    // 말풍선을 정리하고 듣기 상태로 돌려놓습니다.
+    function onInterrupted(sess) {
+      stopPlayback(sess);
+      var ci = sess.coachIdx, ui = sess.userIdx;
+      if (ci >= 0) {
+        var list = b.getChats();
+        var learner = ui >= 0 && list[ui] ? list[ui].target : '';
+        try { b.maybeEarlyTip(ci, ui, true); } catch (e) {}
+        try { b.enrichLive(ci, ui, learner); } catch (e) {}
+      }
+      sess.coachIdx = -1; sess.userIdx = -1; sess.userText = '';
+      b.queueRender();
+      setTimeout(function () { if (s === sess && sess.coachIdx < 0) liveSetListen(sess); }, 60);
     }
 
     // 코치가 말하기 시작하면: 지금까지 받아쓴 내 말을 말풍선으로 확정
@@ -396,8 +424,10 @@
           sess.gotAudio = true;
           if (s !== sess || !sess.ready || sess.muted || !sess.ws || sess.ws.readyState !== 1) return;
           // 코치 목소리가 나오는 동안은 마이크를 보내지 않음 (스피커 소리가 다시 들어가는 것 방지)
-          // v15: 시각 기반 gateUntil + 3초 자동 해제 (iOS 에서 영구 잠금 없음)
-          if (!gate.isOpen(now())) {
+          // v15.0.1: 재생 중(playing)에는 3초가 지나도 열지 않습니다. v15.0.0 은 3초마다 게이트를 강제로 열어
+          // 스피커 소리가 마이크로 새어 Gemini 가 코치 말을 스스로 끊었습니다(v14.0.2 퇴행).
+          var playing = isPlaying(sess);
+          if (!gate.isOpen(now(), playing)) {
             // 재생이 길게 이어지는 동안 다음 조각 끝까지 gateUntil 연장
             var remain = (sess.jb.nextTime() - sess.ctx.currentTime) * 1000;
             if (remain > 0) gate.hold(remain, now());

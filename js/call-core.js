@@ -1,7 +1,8 @@
 /* Study 365 v15 · 실시간 통화 핵심 로직 (순수 · 테스트 가능)
  *  - CallFSM   : idle → requesting-mic → connecting → live → reconnecting → closed (+ legacy 자동 전환)
  *  - JitterBuffer: 초기 160ms, underrun 마다 +80ms(최대 500ms), 정상이면 완만히 감소
- *  - MicGate   : gateUntil 시각 기반 + 2초 워치독(3초 넘게 닫혀 있으면 자동 해제)
+ *  - MicGate   : gateUntil 시각 기반 + 2초 워치독. 재생이 실제로 이어지는 동안에는 열지 않고,
+ *                재생이 없는데 3초 넘게 닫혀 있을 때(시계 정지·잔류 잠금)만 자동 해제합니다.
  *  - 진단 기록 : 최근 3회 통화의 모델·종료코드·버퍼 상태
  * 브라우저에서는 window.S365CallCore, Node 테스트에서는 module.exports 로 씁니다. */
 (function (root, factory) {
@@ -115,15 +116,20 @@
         if (!gateUntil) closedSince = now;
         if (until > gateUntil) gateUntil = until;
       },
-      isOpen: function (now) {
+      /**
+       * playing=true 이면 재생이 이어지는 동안에는 절대 강제로 열지 않습니다
+       * (긴 코치 발화 3초 뒤에 마이크가 열려 스피커 소리가 되돌아가던 v15.0.0 퇴행 수정).
+       * playing 이 false/생략일 때만 3초 초과 시 자동 해제합니다.
+       */
+      isOpen: function (now, playing) {
         if (!gateUntil) return true;
         if (now >= gateUntil) { open(); return true; }
-        if (now - closedSince > maxClosedMs) { forced++; open(); return true; }   // 워치독 안전장치
+        if (!playing && now - closedSince > maxClosedMs) { forced++; open(); return true; }   // 워치독 안전장치
         return false;
       },
-      /** 2초마다 부르는 워치독. 게이트가 3초 넘게 닫혀 있으면 강제로 엽니다. */
-      watchdog: function (now) {
-        if (gateUntil && now - closedSince > maxClosedMs) { forced++; open(); return true; }
+      /** 2초마다 부르는 워치독. 재생 중이 아니고 3초 넘게 닫혀 있으면 강제로 엽니다. */
+      watchdog: function (now, playing) {
+        if (gateUntil && !playing && now - closedSince > maxClosedMs) { forced++; open(); return true; }
         return false;
       },
       release: function () { open(); },

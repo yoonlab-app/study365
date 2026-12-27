@@ -80,13 +80,24 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v15.0.0";
-    var APP_RELEASE_NOTE = "🆕 레벨별 새 커리큘럼과 새 실시간 통화 파이프라인으로 Study 365를 다시 만들었어요.";
+    var APP_VERSION = "v15.0.1";
+    var APP_RELEASE_NOTE = "🔊 실시간 통화에서 코치 목소리가 끊기거나 내 말에 반응하지 않던 문제를 고쳤어요.";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v15.0.1",
+        title: "🔊 실시간 통화 소리·반응 복구",
+        items: [
+          "코치가 길게 말할 때 3초마다 마이크가 열려 코치 목소리가 되돌아가던 문제를 고쳤어요(코치가 말하는 동안에는 마이크가 닫혀 있어요).",
+          "코치 말이 중간에 잘렸을 때 통화 상태가 '코치가 말하는 중'에 멈춰 있던 문제를 고쳤어요.",
+          "아이폰에서 학습 패스의 AI 전화 미션으로 통화를 시작할 때 소리가 묶이지 않도록, 시작 버튼을 누른 순간 오디오 장치를 먼저 깨워 둡니다.",
+          "실시간 통화가 기본 통화로 자동 전환된 뒤 다음 통화가 시작되지 않던 문제를 고쳤어요.",
+          "코치 말풍선이 글자 단위로 바로바로 갱신되도록 되돌렸어요."
+        ]
+      },
       {
         version: "v15.0.0",
         title: "🆕 v15 새 아키텍처 · 레벨별 커리큘럼 · 새 실시간 통화",
@@ -2057,6 +2068,8 @@
     window.__startCoaching = function () {
       if (isCalling) { window.__mic(); return; }
       if (!s365AIReady()) { openKeySheet(); return; }
+      // 아이폰: 버튼을 누른 이 순간(사용자 제스처 안)에 오디오 장치를 깨워 둡니다
+      try { getACtx(); } catch (e) {}
       window.__mic();
     };
     window.__keySheetContinue = function () {
@@ -3098,7 +3111,8 @@
       setTimeout(function () { renderQueued = false; if (!renderCoachTail()) renderChat(); }, 60);
     }
     function renderCoachTail() {
-      var s = live;
+      // v15: 실시간 세션은 S365Live 가 갖고 있습니다(v15.0.0 은 항상 null 인 live 를 봐서 매번 전체 renderChat 으로 떨어졌음)
+      var s = (LV && LV.isActive()) ? LV.session() : null;
       if (!s || !isCalling || s.coachIdx < 0) return false;
       var list = chats[currentLang];
       if (!list || s.coachIdx !== list.length - 1) return false;
@@ -3204,7 +3218,9 @@
     }
 
     function stopCall() {
-      if (LV && LV.isActive()) LV.stop("hangup");
+      // 실시간 통화가 아니어도 LV.stop 으로 상태 기계를 되돌립니다
+      // (자동 전환된 legacy 상태에서 FSM 이 닫히지 않아 다음 실시간 시작이 조용히 무시되던 버그)
+      if (LV) LV.stop("hangup");
       isCalling = false;
       stopListening();
       cancelSpeech();
@@ -6331,6 +6347,9 @@
           topic: cleanSnippet(String(o.topic || ""), 160), x: x, unitId: String(o.unitId || "")
         };
         pendingMission = { mode: userMode(), lang: currentLang, level: o.level || profIdx(), unitId: String(o.unitId || ""), u: o.u };
+        // 아이폰: 아래 setTimeout(120ms) 은 사용자 제스처 밖이라 그때 new AudioContext 하면 소리가 묶입니다.
+        // 이 함수는 클릭 핸들러 안에서 곧바로 불리므로 지금 오디오 장치를 깨워 둡니다(v15.0.1).
+        try { getACtx(); } catch (e) {}
         window.__tab("call");
         setTimeout(function () { window.__startCoaching(); }, 120);
       },
