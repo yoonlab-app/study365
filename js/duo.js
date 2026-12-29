@@ -58,7 +58,14 @@
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
   function toast(msg, ms) { var c = C(); try { if (c && c.toast) c.toast(msg, ms || 2200); } catch (e) { /* 무시 */ } }
-  function say(t, slow) { var c = C(); try { if (c && c.speak && t) c.speak(t, slow ? 0.6 : 1); } catch (e) { /* 무시 */ } }
+  function say(t, slow) {
+    var c = C();
+    try {
+      // 쓰기 탭에서 앱 언어와 다른 언어를 연습하면 그 언어 목소리로 읽습니다
+      if (t && P && P.lang !== lang() && c && c.speakIn) c.speakIn(t, P.lang);
+      else if (c && c.speak && t) c.speak(t, slow ? 0.6 : 1);
+    } catch (e) { /* 무시 */ }
+  }
   function aiReady() { var c = C(); try { return !!(c && c.aiReady && c.aiReady()); } catch (e) { return false; } }
   function growth(m) { var c = C(); try { return (c && c.growth) ? c.growth(m) : null; } catch (e) { return null; } }
   function muted() { var c = C(); try { return !!(c && c.get('s365_duo_mute', '0') === '1'); } catch (e) { return false; } }
@@ -539,18 +546,21 @@
     }
     pool = ENG().shuffle(poolUpTo(m, l, lv, units(m, l, lv).length - 1));
     for (i = 0; i < pool.length && out.length < DRILL_N; i++) {
+      // 영어는 낱말 연습이므로 알파벳 한 글자는 뺍니다(알파벳은 따라쓰기에서 연습)
+      if (l === 'en' && pool[i].kind === 'letter') continue;
       // 같은 객체를 고쳐 쓰지 않도록 얕게 복사합니다
       q = ENG().qWrite(pool[i], { kids: m === 'kids', lang: l, level: lv });
       if (q && !seen[q.target]) { seen[q.target] = 1; out.push(q); }
     }
     return out;
   }
-  function startWriteDrill(entryId) {
-    var m = mode(), l = lang(), lv, q = [], a, i;
+  /** wl: 쓰기 탭에서 고른 언어(없으면 학습 언어) */
+  function startWriteDrill(entryId, wl) {
+    var m = mode(), l = (wl === 'ja' || wl === 'zh' || wl === 'en') ? wl : lang(), lv, q = [], a, i;
     if (P || !WUI() || !window.S365Write) return false;
     if (!CUR() || !CUR().isLoaded()) { toast('커리큘럼을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return false; }
     if (!canStart(m)) return false;
-    lv = curLevel(m, l);
+    lv = l === lang() ? curLevel(m, l) : CUR().clampLevel(m, l, C().levelOf ? C().levelOf(l) : 1);
     if (entryId) {
       a = getSRS(m, l);
       for (i = 0; i < a.length; i++) if (a[i].id === entryId) { var one = writeFromSrs(a[i], m, l, lv, itemIndex(m, l)); if (one) q.push(one); break; }
@@ -587,6 +597,7 @@
     if (q.type === 0 || q.type === 1) say(q.e.t);
     else if (q.type === 7 || q.type === 9) say(q.e.t);
     else if (q.type === 8) say(q.target);
+    else if (q.type === 10) say(q.e.t);
     if (q.type === 4) startTimer();
   }
   function startTimer() {
@@ -698,7 +709,7 @@
       }
       h += '</div></div>';
       q.shake = null;
-    } else if (q.type === 8 || q.type === 9) {
+    } else if (q.type === 8 || q.type === 9 || q.type === 10) {
       h = '<div id="duoWrite"></div>';
     } else if (q.type === 5) {
       try { sr = !!(c && c.getSR && c.getSR()); } catch (er) { sr = false; }
@@ -741,6 +752,10 @@
       if (q.kfail) return btn('skip', '건너뛰기', 'duo-btn2 duo-wide');
       return (q.k && q.k.rejects >= 3) ? btn('wrskip', '건너뛰기', 'duo-btn2 duo-wide') : '';
     }
+    if (q.type === 10) {
+      if (q.kfail) return btn('skip', '건너뛰기', 'duo-btn2 duo-wide');
+      return (q.tn && q.tn.rejects >= 3) ? btn('wrskip', '건너뛰기', 'duo-btn2 duo-wide') : '';
+    }
     if (q.type === 5) return btn('skip', '지금은 말할 수 없어요', 'duo-btn2 duo-wide');
     if (q.type === 0) return btn('check', '확인', 'duo-wide');
     return btn('check', '확인', 'duo-wide', readyQ(q) ? '' : ' disabled');
@@ -774,7 +789,7 @@
     var f = document.querySelector('#duoPlayer .duo-pfoot');
     if (f && !P.fb) f.innerHTML = footHtml(q);
   }
-  /** q8·q9 는 캔버스를 직접 붙입니다 (입력은 q.w / q.k 에 남아 다시 그려도 유지) */
+  /** q8·q9·q10 은 캔버스를 직접 붙입니다 (입력은 q.w / q.k / q.tn 에 남아 다시 그려도 유지) */
   function mountWrite(q) {
     var box = $('duoWrite'), token = P.id;
     if (!box || !WUI()) return;
@@ -792,6 +807,13 @@
         kids: P.mode === 'kids', locked: !!P.fb,
         onReject: function (n) { if (n === 3 && alive()) drawFoot(q); },
         onDone: function () { bump('write', 1, P.mode); setTimeout(function () { if (alive()) resolve(true, { ans: q.e.t }); }, 450); },
+        onFail: function () { if (alive()) { q.kfail = true; drawFoot(q); } },
+      });
+    } else if (q.type === 10) {
+      WUI().renderToneQuestion(box, q, {
+        kids: P.mode === 'kids', locked: !!P.fb,
+        onReject: function (n) { if (n === 3 && alive()) drawFoot(q); },
+        onDone: function () { bump('write', 1, P.mode); setTimeout(function () { if (alive()) resolve(true, { ans: q.syl }); }, 700); },
         onFail: function () { if (alive()) { q.kfail = true; drawFoot(q); } },
       });
     }
@@ -866,6 +888,7 @@
     if (q.type === 6) { c.txt = ''; c.busy = false; c.status = ''; }
     if (q.type === 8) { delete c.w; c.judging = false; }
     if (q.type === 9) { delete c.k; c.kfail = false; }
+    if (q.type === 10) { delete c.tn; c.kfail = false; }
     if (q.type === 4) { c.sl = -1; c.sr = -1; c.done = []; c.mist = 0; c.wrongEs = []; c.t0 = 0; }
     return c;
   }
@@ -1308,7 +1331,7 @@
     else if (act === 'play') { if (q) say(q.type === 8 ? q.target : q.e.t); }
     else if (act === 'slow') { if (q) say(q.e.t, true); }
     else if (act === 'wrnext') { if (q && !P.fb && q.type === 8) resolve(false, { ans: q.target, ko: q.ko }); }
-    else if (act === 'wrskip') { if (q && !P.fb && q.type === 9 && q.k && q.k.rejects >= 3) resolve(false, { ans: q.e.t }); }
+    else if (act === 'wrskip') { if (q && !P.fb && ((q.type === 9 && q.k && q.k.rejects >= 3) || (q.type === 10 && q.tn && q.tn.rejects >= 3))) resolve(false, { ans: q.type === 10 ? q.syl : q.e.t }); }
     else if (act === 'opt') {
       if (q && !P.fb && (q.type === 1 || q.type === 3 || q.type === 7)) {
         q.sel = i; drawPlayer();
@@ -1364,7 +1387,7 @@
     renderTop: function () { safe(renderTop); },
     sfx: function (k) { ensureAudio(); sfx(k); },
     bump: function (k, n) { safe(function () { bump(k, n, mode()); }); },
-    startWriteDrill: function (id) { var r = false; safe(function () { ensureAudio(); r = startWriteDrill(id); }); return r; },
+    startWriteDrill: function (id, wl) { var r = false; safe(function () { ensureAudio(); r = startWriteDrill(id, wl); }); return r; },
     renderSettings: function () { safe(renderSettings); },
     onXP: function (md, n) {
       safe(function () {
@@ -1393,7 +1416,7 @@
         refreshAll();
       });
     },
-    /** AI 전화 미션이 실제로 시작됐을 때 메인 앱이 알려 줍니다 — 이때만 미션 완료 처리 */
+    /** AI 전화 미션이 실제로 시작됐을 때 메인 앱이 알려 줍니다. 이때만 미션 완료 처리 */
     onMissionStarted: function (info) {
       safe(function () {
         info = info || {};
@@ -1440,6 +1463,7 @@
       if (!P || P.stage !== 'q' || !q) return null;
       o = { type: q.type, mode: q.mode || '', ci: q.ci, t: q.e.t, ko: q.e.ko, fb: !!P.fb, idx: P.idx, len: P.queue.length, t0: q.t0 };
       if (q.type === 8) { o.target = q.target; o.cells = q.cells.slice(); o.guide = q.guide; o.context = q.context; o.tries = q.w ? q.w.tries : 0; }
+      if (q.type === 10) { o.syl = q.syl; o.tone = q.tone; }
       if (q.type === 2) { o.exp = []; o.tiles = []; for (i = 0; i < q.exp.length; i++) o.exp.push(q.exp[i].s); for (i = 0; i < q.tiles.length; i++) o.tiles.push(q.tiles[i].s); }
       if (q.type === 4) { o.pairs = q.list.map(function (e) { return e.t + '=' + (e.ko || e.koRead); }); }
       return o;

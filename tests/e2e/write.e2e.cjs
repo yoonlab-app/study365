@@ -220,13 +220,14 @@ async function contrast(page, selector, label) {
     await theme('light');
 
     /* ---------- 단어 쓰기 문제 ---------- */
-    async function correctInk() {
-      // 판정 마스크의 가운데 부분을 점으로 찍어 올바른 잉크를 만듭니다
-      return page.evaluate(() => {
-        const q = window.__s365duo.debug.current(), l = window.__s365core.lang();
-        return window.S365WriteUI.loadKana().then((d) => q.cells.map((ch) => {
-          const m = window.S365Write.glyphMask(ch, { kana: d.chars, lang: l, G: 48 });
+    async function correctInk(wl) {
+      // 언어별 획 자료가 있으면 본보기 획, 없으면 마스크 가운데를 점으로 찍어 올바른 잉크를 만듭니다
+      return page.evaluate((w) => {
+        const q = window.__s365duo.debug.current(), l = w || window.__s365core.lang();
+        const script = l === 'zh' ? 'hanzi' : (l === 'en' ? 'alpha' : 'kana');
+        return window.S365WriteUI.load(script).then((d) => q.cells.map((ch) => {
           if (d.chars[ch]) return d.chars[ch].s;
+          const m = window.S365Write.glyphMask(ch, { strokes: d.chars, lang: l, G: 48 });
           const out = [];
           for (let y = 1; y < 47; y++) for (let x = 1; x < 47; x++) {
             const i = y * 48 + x;
@@ -234,7 +235,7 @@ async function contrast(page, selector, label) {
           }
           return out;
         }));
-      });
+      }, wl);
     }
     const cur = () => page.evaluate(() => window.__s365duo.debug.current());
     async function startDrill() {
@@ -343,6 +344,228 @@ async function contrast(page, selector, label) {
     assert.equal((await page.evaluate(() => window.__s365duo.debug.player())).len, 1);
     await quit();
     pass('unit 쓰기 button and words tab ✍️ button');
+
+    /* ---------- v15.2: 쓰기 탭 언어 선택 ---------- */
+    const appLang = () => page.evaluate(() => window.__s365core.lang());
+    const pickLang = async (l) => { await page.click('#wrHome [data-wrlang="' + l + '"]'); };
+    const onLang = () => page.evaluate(() => document.querySelector('#wrHome [data-wrlang][aria-pressed="true"]').getAttribute('data-wrlang'));
+    const resetProg = () => page.evaluate(() => { ['work', 'kids'].forEach((m) => ['alpha', 'hanzi', 'tone'].forEach((k) => window.__s365core.set('s365_write_' + k + '_' + m, ''))); });
+    const closeAll = () => page.evaluate(() => window.S365WriteUI.close());
+    const wc = '#wrOverlay .wr-canvas';
+    await setMode('work', 'ja');
+    await page.click('#tabbtn-write');
+    assert.equal(await onLang(), 'ja', 'default = app language');
+    await pickLang('zh');
+    assert.equal(await onLang(), 'zh');
+    assert.equal(await appLang(), 'ja', 'app language unchanged');
+    assert.equal(await page.locator('#wrHome [data-wr="hanzi"]').count(), 1);
+    assert.equal(await page.locator('#wrHome [data-wr="tone"]').count(), 1);
+    await setMode('work', 'en');
+    await page.waitForFunction(() => document.querySelector('#wrHome [data-wrlang="en"][aria-pressed="true"]'));
+    assert.equal(await page.locator('#wrHome [data-wr="alpha"]').count(), 1);
+    await setMode('work', 'ja');
+    await page.waitForFunction(() => document.querySelector('#wrHome [data-wrlang="ja"][aria-pressed="true"]'));
+    pass('write tab language: switches without changing app language, resets on app language change');
+
+    for (const m of ['work', 'kids']) {
+      await setMode(m, 'ja');
+      for (const t of ['light', 'dark']) {
+        await theme(t);
+        await page.click('#tabbtn-write');
+        for (const l of ['ja', 'zh', 'en']) {
+          await pickLang(l);
+          if (m === 'work') await shot('home-' + l + '-' + t);
+          await contrast(page, '#view-write', 'home ' + l + ' ' + m + ' ' + t);
+        }
+        await pickLang('zh');
+        await page.click('#wrHome [data-wr="hanzi"]');
+        await page.waitForSelector('#wrOverlay .wr-group');
+        if (m === 'work') await shot('hanzi-picker-' + t);
+        await contrast(page, '#wrOverlay', 'hanzi picker ' + m + ' ' + t);
+        await page.click('#wrOverlay [data-wrch="谢"]');
+        await page.waitForSelector(wc);
+        const sx = await ref('谢');
+        await drawOn(wc, 0, sx[0]);
+        await drawOn(wc, 0, sx[1]);
+        await shot('hanzi-trainer-' + m + '-' + t);
+        await contrast(page, '#wrOverlay', 'hanzi trainer ' + m + ' ' + t);
+        await closeAll();
+        await pickLang('en');
+        await page.click('#wrHome [data-wr="alpha"]');
+        await page.waitForSelector('#wrOverlay .wr-grid');
+        await page.click('[data-wrset="lower"]');
+        assert.equal(await page.locator('#wrOverlay .wr-cell-b').count(), 26);
+        if (m === 'work') await shot('alpha-picker-' + t);
+        await contrast(page, '#wrOverlay', 'alpha picker ' + m + ' ' + t);
+        await page.click('#wrOverlay [data-wrch="g"]');
+        await page.waitForSelector(wc);
+        await shot('alpha-trainer-' + m + '-' + t);
+        await contrast(page, '#wrOverlay', 'alpha trainer ' + m + ' ' + t);
+        await closeAll();
+        await pickLang('zh');
+        await page.click('#wrHome [data-wr="tone"]');
+        await page.waitForSelector(wc);
+        await shot('tone-' + m + '-' + t);
+        await contrast(page, '#wrOverlay', 'tone ' + m + ' ' + t);
+        await closeAll();
+      }
+      await theme('light');
+    }
+
+    /* ---------- 간체자 따라쓰기 ---------- */
+    await resetProg();
+    await setMode('work', 'zh');
+    await page.click('#tabbtn-write');
+    await page.click('#wrHome [data-wr="hanzi"]');
+    await page.waitForSelector('#wrOverlay [data-wrch="谢"]');
+    await page.click('#wrOverlay [data-wrch="谢"]');
+    await page.waitForSelector(wc);
+    const xie = await ref('谢');
+    await drawOn(wc, 0, xie[1]);
+    assert.equal((await view()).idx, 0, 'hanzi wrong order rejected');
+    await drawOn(wc, 0, xie[0].slice().reverse());
+    assert.equal((await view()).idx, 0, 'hanzi reversed rejected');
+    for (let i = 0; i < xie.length; i++) {
+      await drawOn(wc, 0, xie[i]);
+      assert.equal((await view()).idx, i + 1, '谢 stroke ' + (i + 1));
+    }
+    await page.waitForFunction(() => window.S365WriteUI.debug.view().ch !== '谢', null, { timeout: 4000 });
+    assert.equal(await page.evaluate(() => JSON.parse(window.__s365core.get('s365_write_hanzi_work', '{}'))['谢'].n), 1);
+    await closeAll();
+    pass('hanzi 谢: wrong order and reversed rejected, all ' + xie.length + ' strokes pass by touch, next char opens');
+
+    /* ---------- 알파벳 따라쓰기 ---------- */
+    async function trainLetter(set, ch) {
+      await page.evaluate((st) => window.S365WriteUI.openPicker(st), set);
+      await page.waitForSelector('#wrOverlay [data-wrch="' + ch + '"]');
+      await page.click('#wrOverlay [data-wrch="' + ch + '"]');
+      await page.waitForSelector(wc);
+      return ref(ch);
+    }
+    await setMode('work', 'en');
+    for (const [set, ch] of [['lower', 'a'], ['upper', 'B'], ['lower', 'i'], ['lower', 'o']]) {
+      const st = await trainLetter(set, ch);
+      if (ch === 'o') {
+        await drawOn(wc, 0, st[0].slice().reverse());
+        assert.equal((await view()).idx, 0, 'clockwise o rejected');
+        assert.ok((await page.textContent('#wrOverlay .wr-hint')).includes('방향'));
+        await shot('alpha-o-rejected');
+      }
+      if (ch === 'i') {
+        await drawOn(wc, 0, st[0]);
+        const box = await page.locator(wc).boundingBox();
+        await swipe([[box.x + st[1][0][0] * box.width, box.y + st[1][0][1] * box.height]]);
+        await page.waitForFunction(() => window.S365WriteUI.debug.view().ch !== 'i', null, { timeout: 4000 });
+      } else {
+        for (const x of st) await drawOn(wc, 0, x);
+        await page.waitForFunction((c) => window.S365WriteUI.debug.view().ch !== c, ch, { timeout: 4000 });
+      }
+      await closeAll();
+    }
+    pass('alphabet a, B, i (tap dot), o pass by touch; clockwise o rejected');
+
+    /* ---------- 성조 쓰기 ---------- */
+    await setMode('work', 'zh');
+    await page.click('#tabbtn-write');
+    await page.click('#wrHome [data-wr="tone"]');
+    await page.waitForSelector(wc);
+    const tones = await page.evaluate(() => window.S365Write.TONES);
+    const tq = () => page.evaluate(() => window.S365WriteUI.debug.tone());
+    for (let n = 0; n < 10; n++) {
+      const t = await tq();
+      assert.equal(t.i, n);
+      if (n === 0) {
+        const wrong = t.tone === 1 ? 4 : 1;
+        for (let k = 0; k < 3; k++) await drawOn(wc, 0, tones[wrong]);
+        await page.waitForTimeout(1100);
+        assert.equal((await tq()).i, 0, 'wrong tone does not advance');
+        assert.equal(await page.locator('#wrOverlay [data-wr="tskip"]').count(), 1, 'skip after 3');
+        await shot('tone-wrong');
+      }
+      await drawOn(wc, 0, tones[t.tone]);
+      if (n === 0) { await shot('tone-ok'); await contrast(page, '#wrOverlay', 'tone solved'); }
+      await page.waitForFunction((i) => { const x = window.S365WriteUI.debug.tone(); return !x || x.i > i; }, n, { timeout: 4000 });
+      await hideXp();
+    }
+    await page.waitForSelector('#wrOverlay [data-wr="again"]');
+    await shot('tone-result');
+    await contrast(page, '#wrOverlay', 'tone result');
+    assert.ok((await page.textContent('#wrOverlay')).includes('9 / 10'));
+    await closeAll();
+    pass('tone drill: wrong tone blocked, 10 correct tones pass');
+
+    /* ---------- 새 캔버스의 스크롤 간섭 ---------- */
+    await page.setViewportSize({ width: 390, height: 440 });
+    for (const [name, open] of [['alpha', () => window.S365WriteUI.openTrainer({ chars: ['g'], start: 0 })], ['hanzi', () => window.S365WriteUI.openTrainer({ chars: ['我'], start: 0 })], ['tone', () => window.S365WriteUI.openTone()]]) {
+      await page.evaluate(open);
+      await page.waitForSelector(wc);
+      const b2 = await page.locator(wc).boundingBox();
+      await scrollGesture(b2.x + b2.width / 2, Math.min(430, b2.y + b2.height / 2));
+      assert.equal(await otop(), 0, name + ': swipe on canvas does not scroll');
+      await scrollGesture(8, 400);
+      assert.ok(await otop() > 0, name + ': swipe outside scrolls');
+      await closeAll();
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    pass('new canvases block scroll, outside scrolls');
+
+    /* ---------- 쓰기 탭에서 고른 언어의 단어 쓰기 ---------- */
+    for (const [appl, wl] of [['ja', 'zh'], ['ja', 'en']]) {
+      await setMode('kids', appl);
+      await page.click('#tabbtn-write');
+      await pickLang(wl);
+      await page.click('#wrHome [data-wr="drill"]');
+      await page.waitForSelector('#duoPlayer .wr-cw canvas');
+      let q2 = await cur();
+      assert.ok(wl === 'en' ? /^[A-Za-z'\- ]+$/.test(q2.target) : /[\u4e00-\u9fff]/.test(q2.target), wl + ' target ' + q2.target);
+      for (let i = 0; i < q2.cells.length; i++) await drawOn('#duoPlayer .wr-cw canvas', i, [[0.1, 0.9], [0.9, 0.9]]);
+      await page.click('#duoPlayer [data-duo="check"]');
+      assert.equal((await cur()).fb, false, wl + ' wrong ink blocked');
+      for (let i = 0; i < q2.cells.length; i++) await page.click('#duoPlayer [data-wrclr="' + i + '"]');
+      const ink = await correctInk(wl);
+      for (let i = 0; i < ink.length; i++) for (const x of ink[i]) await drawOn('#duoPlayer .wr-cw canvas', i, x);
+      await shot('word-tab-' + wl);
+      await page.click('#duoPlayer [data-duo="check"]');
+      await page.waitForSelector('#duoPlayer .duo-fb-ok', { timeout: 3000 });
+      console.log('  drill ' + wl + ' "' + q2.target + '" passed by touch');
+      await quit();
+    }
+    pass('word drill of the selected tab language: wrong ink blocked, correct touch ink passes');
+
+    /* ---------- 레슨 안 알파벳(q9)·성조(q10) ---------- */
+    async function lessonWith(l, type) {
+      await setMode('kids', l);
+      const found = await page.evaluate((t) => {
+        for (let u = 0; u < 8; u++) for (let n = 1; n < 6; n++) {
+          if (!window.__s365duo.debug.startLesson(u, n)) continue;
+          if (window.__s365duo.debug.jumpTo(t)) return true;
+          document.querySelector('#duoPlayer [data-duo="quit"]').click();
+          const b = document.querySelector('#duoSheet [data-duo="quitok"]'); if (b) b.click();
+        }
+        return false;
+      }, type);
+      assert.ok(found, l + ' lesson with type ' + type);
+    }
+    await lessonWith('en', 9);
+    await page.waitForSelector('#duoPlayer .wr-board canvas');
+    const lch = (await cur()).t;
+    const ls = await ref(lch);
+    await shot('lesson-letter'); await contrast(page, '#duoPlayer', 'lesson letter');
+    for (const x of ls) await drawOn('#duoPlayer .wr-board canvas', 0, x);
+    await page.waitForSelector('#duoPlayer .duo-fb-ok', { timeout: 3000 });
+    await quit();
+    pass('kids en lesson letter stroke question (' + lch + ')');
+    await lessonWith('zh', 10);
+    await page.waitForSelector('#duoPlayer .wr-tone canvas');
+    const lt = await cur();
+    for (let k = 0; k < 3; k++) await drawOn('#duoPlayer .wr-tone canvas', 0, tones[lt.tone === 1 ? 4 : 1]);
+    assert.equal((await cur()).fb, false);
+    await page.waitForSelector('#duoPlayer [data-duo="wrskip"]');
+    await shot('lesson-tone'); await contrast(page, '#duoPlayer', 'lesson tone');
+    await drawOn('#duoPlayer .wr-tone canvas', 0, tones[lt.tone]);
+    await page.waitForSelector('#duoPlayer .duo-fb-ok', { timeout: 3000 });
+    await quit();
+    pass('kids zh lesson tone question (' + lt.syl + ')');
 
     assert.deepEqual(errors, [], 'no page errors');
     pass('no page errors');

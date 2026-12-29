@@ -1579,3 +1579,14 @@ button.wr-clr { min-height: 36px; width: 100%; min-width: 0; padding: 4px 2px; f
 .wr-kq { text-align: center; font-size: 15px; color: var(--duo-sub); }
 .wr-kq-h { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) { .wr-shake { animation: none; } }
+
+/* v15.2 쓰기 연습 */
+.wr-langseg .duo-segb { white-space: nowrap; min-height: 44px; }
+.wr-group { margin-bottom: 18px; }
+.wr-gh { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--duo-text); }
+.wr-tone { text-align: center; }
+.wr-tone-w { font-size: 30px; font-weight: 800; margin-bottom: 8px; color: var(--duo-text); }
+.wr-tone-w mark { background: var(--duo-soft); color: var(--duo-text); border-bottom: 4px solid var(--duo-acc); padding: 0 2px; }
+.wr-syl { font-size: 40px; font-weight: 800; line-height: 1.4; margin-top: 8px; color: var(--duo-text); }
+.wr-tone-k { font-size: 14px; color: var(--duo-sub); }
+.wr-skip { margin-top: 4px; }

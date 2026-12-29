@@ -80,13 +80,22 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v15.1.0";
-    var APP_RELEASE_NOTE = "✍️ 쓰기 연습이 생겼어요. 가나 획순 따라쓰기와 단어 직접 쓰기를 해 보세요.";
+    var APP_VERSION = "v15.2.0";
+    var APP_RELEASE_NOTE = "✍️ 영어·중국어도 쓰기 연습을 할 수 있어요. 알파벳, 간체자, 성조를 직접 써 보세요.";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v15.2.0",
+        title: "✍️ 영어·중국어 쓰기 연습",
+        items: [
+          "쓰기 탭에서 일본어·중국어·영어를 골라 연습할 수 있어요.",
+          "영어 알파벳 대소문자를 네 줄 위에서 획 순서대로 따라 쓰고, 중국어 간체자도 한 획씩 확인해요.",
+          "중국어 병음을 듣고 성조 부호를 직접 그리는 '성조 쓰기'가 생겼어요."
+        ]
+      },
       {
         version: "v15.1.0",
         title: "✍️ 쓰기 연습",
@@ -6367,6 +6376,7 @@
         setTimeout(function () { window.__startCoaching(); }, 120);
       },
       level: function () { return profIdx(); },
+      levelOf: function (l) { return profIdx(l); },
       maxLevel: function () { return maxLevel(); },
       setLevel: function (n) { setLevel(n); },
       openTab: function (n) { window.__tab(n); },

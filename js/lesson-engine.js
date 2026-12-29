@@ -271,6 +271,74 @@
     if (!e || e.kind !== 'kana' || String(e.t).length !== 1 || BASE_KANA.indexOf(e.t) < 0) return null;
     return { type: 9, phase: PHASE.produce, e: e };
   }
+  /** 알파벳 한 글자도 같은 획순 쓰기(q9)로 냅니다 */
+  function qLetter(e) {
+    if (!e || e.kind !== 'letter' || !/^[A-Za-z]$/.test(String(e.t))) return null;
+    return { type: 9, phase: PHASE.produce, e: e };
+  }
+
+  /* ---------- 병음 성조 (q10 · 성조 쓰기 연습) ---------- */
+  var TONE_MARKS = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
+  var VOWEL = '[aāáǎàoōóǒòeēéěèiīíǐìuūúǔùüǖǘǚǜ]';
+  var SYLLABLE = new RegExp('^(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?' + VOWEL + '+(?:ng(?!' + VOWEL + ')|n(?!' + VOWEL + ')|r(?!' + VOWEL + '))?');
+  function nfc(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFC'); }
+  /** 성조 번호 1~4, 성조 부호가 없거나 둘 이상이면 0 */
+  function toneOf(syl) {
+    var d = nfc(syl).normalize('NFD'), i, n = 0, t = 0;
+    for (i = 0; i < d.length; i++) if (TONE_MARKS[d.charAt(i)]) { n++; t = TONE_MARKS[d.charAt(i)]; }
+    return n === 1 ? t : 0;
+  }
+  function stripTone(syl) { return nfc(syl).normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC'); }
+  /** 붙여 쓴 병음을 음절로 나눕니다. 나눌 수 없으면 [] */
+  function splitSyllables(reading) {
+    var rest = nfc(reading).replace(/[\s'’\-]/g, ''), out = [], m;
+    while (rest) {
+      m = SYLLABLE.exec(rest);
+      if (!m) return [];
+      out.push(m[0]);
+      rest = rest.slice(m[0].length);
+    }
+    return out;
+  }
+  /** 커리큘럼 레벨 목록에서 성조 문제 재료를 모읍니다: { syl, tone, base, word, at, say } */
+  function toneItems(levels) {
+    var pins = [], words = [], single = {}, seen = {}, out = [];
+    (levels || []).forEach(function (lv) {
+      (lv.units || []).forEach(function (u) {
+        (u.lessons || []).forEach(function (les) {
+          (les.items || []).forEach(function (it) {
+            if (it.kind === 'pinyin') { pins.push(nfc(it.text)); return; }
+            (it.tokens || []).forEach(function (tk) {
+              var w = String(tk.t || tk.s || ''), syl, i;
+              if (!/^[\u4e00-\u9fff]+$/.test(w) || !tk.r) return;
+              syl = splitSyllables(tk.r);
+              if (syl.length !== w.length) return;
+              // 一·不 과 3성+3성은 실제 소리의 성조가 바뀌므로 문제로 내지 않습니다
+              if (w.length > 1 && /[一不]/.test(w)) return;
+              for (i = 1; i < syl.length; i++) if (toneOf(syl[i - 1]) === 3 && toneOf(syl[i]) === 3) return;
+              if (w.length === 1 && !single[syl[0]]) single[syl[0]] = w;
+              for (i = 0; i < syl.length; i++) if (toneOf(syl[i])) words.push({ syl: syl[i], word: w, at: i });
+            });
+          });
+        });
+      });
+    });
+    function add(syl, word, at, say) {
+      if (seen[syl] || !toneOf(syl) || splitSyllables(syl).length !== 1) return;
+      seen[syl] = 1;
+      out.push({ syl: syl, tone: toneOf(syl), base: stripTone(syl), word: word, at: at, say: say });
+    }
+    pins.forEach(function (s) { add(s, '', 0, single[s] || s); });
+    words.sort(function (a, b) { return a.word.length - b.word.length; });
+    words.forEach(function (w) { add(w.syl, w.word, w.at, w.word); });
+    return out;
+  }
+  function qTone(e) {
+    if (!e || e.kind !== 'pinyin') return null;
+    var syl = nfc(e.t);
+    if (!toneOf(syl) || splitSyllables(syl).length !== 1) return null;
+    return { type: 10, phase: PHASE.produce, e: e, syl: syl, tone: toneOf(syl), base: stripTone(syl) };
+  }
 
   function pickMatchList(own, pool, rng) {
     var out = [], usedId = {}, usedLab = {}, i;
@@ -294,7 +362,7 @@
   /**
    * 레슨 큐 만들기
    * spec = { items, pool, lang, kids, rng, aiRole: { e, hint, u } | null }
-   *  - items: 이 레슨의 항목(정규화 expr) — 모두 같은 유닛
+   *  - items: 이 레슨의 항목(정규화 expr), 모두 같은 유닛
    *  - pool: 같은 레벨의 '현재 유닛 + 이전 유닛' 항목 전체
    *  - aiRole: 마지막 레슨에서만 넘깁니다(없으면 q6 생략)
    */
@@ -338,17 +406,20 @@
       one = qArrange(items[i], pool, rng, ctx);
       if (one) { q.push(one); arr++; }
     }
-    // 직접 쓰기: 단어 쓰기 최대 2개, 키즈 일본어 가나 레슨은 획순 쓰기 1개
-    var order = shuffle(items, rng), writes = 0, kanaDone = null;
-    if (ctx.kids && (spec.lang || items[0].lang) === 'ja') {
-      for (i = 0; i < order.length && !kanaDone; i++) if (qKana(order[i])) kanaDone = order[i];
+    // 직접 쓰기: 단어 쓰기 최대 2개, 키즈 가나·알파벳 레슨은 획순 쓰기 1개, 키즈 병음 레슨은 성조 1개
+    var order = shuffle(items, rng), writes = 0, kanaDone = null, tone = null;
+    var wl = spec.lang || items[0].lang, stroke = wl === 'ja' ? qKana : (wl === 'en' ? qLetter : null);
+    if (ctx.kids && stroke) {
+      for (i = 0; i < order.length && !kanaDone; i++) if (stroke(order[i])) kanaDone = order[i];
     }
+    if (ctx.kids && wl === 'zh') for (i = 0; i < order.length && !tone; i++) tone = qTone(order[i]);
     for (i = 0; i < order.length && writes < 2; i++) {
       if (order[i] === kanaDone) continue;
       one = qWrite(order[i], ctx);
       if (one) { q.push(one); writes++; }
     }
-    if (kanaDone) q.push(qKana(kanaDone));
+    if (kanaDone) q.push(stroke(kanaDone));
+    if (tone) q.push(tone);
     for (i = 0; i < items.length; i++) q.push(qSpeak(items[i]));
 
     // 4) AI 미니 롤플레이(선택)
@@ -398,7 +469,7 @@
     return q;
   }
 
-  /** 문제가 화면에 표시되는 순간 호출 — 짝 맞추기 타이머는 이때부터 셉니다. */
+  /** 문제가 화면에 표시되는 순간 호출, 짝 맞추기 타이머는 이때부터 셉니다. */
   function onQuestionShown(q, nowMs) {
     if (!q) return q;
     q.shownAt = nowMs;
@@ -432,6 +503,12 @@
     qRole: qRole,
     qWrite: qWrite,
     qKana: qKana,
+    qLetter: qLetter,
+    qTone: qTone,
+    toneOf: toneOf,
+    stripTone: stripTone,
+    splitSyllables: splitSyllables,
+    toneItems: toneItems,
     pickWriteToken: pickWriteToken,
     pickMatchList: pickMatchList,
     buildLesson: buildLesson,

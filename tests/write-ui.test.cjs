@@ -20,8 +20,8 @@ test('쓰기 탭·스크립트·사이드바가 연결되어 있습니다', () =
   const core = read('js/app-core.js');
   assert.match(core, /NAV_IDS = \{[^}]*write: "nav-write"/);
   assert.match(core, /TABBAR_IDS = \{[^}]*write: "tabbtn-write"/);
-  assert.match(core, /APP_VERSION = "v15\.1\.\d+"/);
-  assert.match(core, /version: "v15\.1\.0"/);
+  assert.match(core, /APP_VERSION = "v15\.2\.\d+"/);
+  assert.match(core, /version: "v15\.2\.0"/);
 });
 
 test('캔버스에만 touch-action: none 이 걸리고 새 저장 키는 s365_ 로 시작합니다', () => {
@@ -54,7 +54,7 @@ test('단어 항목은 전체를, 문장은 핵심어 하나를 씁니다', () =
   assert.ok(!letter.ko.includes('A'), '문제 문구에 정답 글자가 보이지 않음');
 });
 
-test('레슨에는 단어 쓰기 최대 2개, 키즈 일본어 가나 레슨에는 획순 쓰기 1개가 들어갑니다', () => {
+test('레슨에는 단어 쓰기 최대 2개, 키즈 가나·알파벳 레슨에는 획순 1개, 키즈 병음 레슨에는 성조 1개가 들어갑니다', () => {
   for (const c of ['kids', 'work']) for (const l of ['ja', 'zh', 'en']) {
     const data = JSON.parse(read(`curriculum/${c}-${l}.json`));
     for (const lv of data.levels) for (const u of lv.units) for (const les of u.lessons) {
@@ -62,9 +62,11 @@ test('레슨에는 단어 쓰기 최대 2개, 키즈 일본어 가나 레슨에�
       const q = ENG.buildLesson({ items, pool: items, lang: l, kids: c === 'kids', level: lv.level });
       assert.ok(q.filter((x) => x.type === 8).length <= 2, les.id);
       const k = q.filter((x) => x.type === 9).length;
-      assert.equal(k, c === 'kids' && l === 'ja' && items.some((e) => e.kind === 'kana' && ENG.qKana(e)) ? 1 : 0, les.id);
+      const want = c === 'kids' && ((l === 'ja' && items.some((e) => ENG.qKana(e))) || (l === 'en' && items.some((e) => ENG.qLetter(e))));
+      assert.equal(k, want ? 1 : 0, les.id);
+      assert.equal(q.filter((x) => x.type === 10).length, c === 'kids' && l === 'zh' && items.some((e) => ENG.qTone(e)) ? 1 : 0, les.id);
       const firstSpeak = q.findIndex((x) => x.type === 5);
-      q.forEach((x, i) => { if (x.type === 8 || x.type === 9) assert.ok(i < firstSpeak, 'before speak ' + les.id); });
+      q.forEach((x, i) => { if (x.type >= 8) assert.ok(i < firstSpeak, 'before speak ' + les.id); });
     }
   }
 });
@@ -73,4 +75,28 @@ test('약점 복습은 네 번째마다 쓰기 문제를 넣습니다', () => {
   const list = [0, 1, 2, 3].map((i) => ({ id: 'ja:' + i, t: 'ねこ' + i, ko: '고양이' + i, kind: 'word' }));
   const q = ENG.buildReview(list, { lang: 'ja', kids: true });
   assert.equal(q[3].type, 8);
+});
+
+test('성조 번호·음절 나누기·성조 문제 재료', () => {
+  assert.deepEqual(['bā', 'má', 'mǎ', 'mà', 'ma', 'lǜ'].map(ENG.toneOf), [1, 2, 3, 4, 0, 4]);
+  assert.equal(ENG.stripTone('lǜ'), 'lü');
+  assert.deepEqual(ENG.splitSyllables('dàngāo'), ['dàn', 'gāo']);
+  assert.deepEqual(ENG.splitSyllables('rènshi'), ['rèn', 'shi']);
+  const data = JSON.parse(read('curriculum/kids-zh.json'));
+  const items = ENG.toneItems(data.levels);
+  for (const t of [1, 2, 3, 4]) assert.ok(items.filter((x) => x.tone === t).length >= 10, 'tone ' + t);
+  for (const x of items) {
+    assert.equal(ENG.toneOf(x.syl), x.tone);
+    assert.equal(ENG.toneOf(x.base), 0);
+    assert.ok(x.say, x.syl);
+    if (x.word) assert.ok(x.at < x.word.length);
+  }
+});
+
+test('v15.2 화면 코드: 언어 선택과 ES5, 긴 줄표 없음', () => {
+  const ui = read('js/write-ui.js');
+  assert.match(ui, /data-wrlang=/);
+  assert.match(ui, /alpha-strokes\.json/);
+  assert.match(ui, /hanzi-strokes\.json/);
+  for (const f of ['js/write-ui.js', 'js/duo.js', 'js/lesson-engine.js', 'css/app.css']) assert.ok(!read(f).includes(DASH), f);
 });
