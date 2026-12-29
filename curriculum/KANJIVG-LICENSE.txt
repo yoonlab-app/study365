@@ -1,0 +1,11 @@
+curriculum/kana-strokes.json 과 tools/source/kanjivg/*.svg 의 획순 데이터는 KanjiVG 에서 왔습니다.
+
+KanjiVG
+Copyright (C) 2009/2010/2011 Ulrich Apel.
+https://kanjivg.tagaini.net
+
+Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0) 라이선스로 배포됩니다.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+변경 사항: tools/build-kana.cjs 가 히라가나·가타카나 92자의 획 path 를 점 목록(0..1 좌표, 소수 셋째 자리)으로
+바꾸고 획 번호 위치와 읽기(로마자·한글)를 더했습니다. 이렇게 만든 kana-strokes.json 도 같은 CC BY-SA 3.0 을 따릅니다.

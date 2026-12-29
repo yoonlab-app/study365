@@ -17,13 +17,17 @@
   var W = { q: '', f: 'all', s: 'date', del: '' };
   var SET = { reset: false };
   var PUNCT = /^[.,!?;:…。，！？、；：「」]+$/;
+  var KANA_CHARS = /^[\u3041-\u3096\u30a1-\u30fa]$/;
+  var DRILL_N = 5;
   var unitCache = {};
+  var wordIndex = null;
 
   /* ---------- 기본 도우미 ---------- */
   function now() { return nowFix || Date.now(); }
   function C() { return window.__s365core || null; }
   function CUR() { return window.S365Curriculum; }
   function ENG() { return window.S365Lesson; }
+  function WUI() { return window.S365WriteUI || null; }
   function $(id) { return document.getElementById(id); }
   function num(n) { n = Number(n); return isFinite(n) ? n : 0; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -148,6 +152,7 @@
     { k: 'perfect', goal: 1, g: 10, w: '만점 레슨 1번', kd: '100점 레슨 1번' },
     { k: 'speak', goal: 5, g: 5, w: '따라 말하기 5번', kd: '따라 말하기 5번' },
     { k: 'match', goal: 1, g: 5, w: '짝 맞추기 1번', kd: '짝 맞추기 1번' },
+    { k: 'write', goal: 5, g: 5, w: '손글씨 쓰기 5번', kd: '글자 5번 써 보기' },
   ];
   function genQuests(m, day) {
     var seed = 0, s = day + m, i, pool = QPOOL.slice(), out = [], d;
@@ -271,6 +276,8 @@
       else if (k === 'fan') { tone(523, 0, 0.14); tone(659, 0.13, 0.14); tone(784, 0.26, 0.14); tone(1047, 0.4, 0.3); }
       else if (k === 'combo') { tone(1200, 0, 0.08, 'triangle'); }
       else if (k === 'quest') { tone(784, 0, 0.12); tone(988, 0.12, 0.2); }
+      else if (k === 'tick') { tone(940, 0, 0.06, 'triangle', 0.1); }
+      else if (k === 'nope') { tone(240, 0, 0.14, 'sine', 0.08); }
     } catch (e) { /* 소리 실패는 무시 */ }
   }
 
@@ -358,11 +365,14 @@
     if (lo && lo.subtitle) h += '<div class="duo-ban-d">' + esc(lo.subtitle) + '</div>';
     h += '<div class="duo-ban-g"><div class="duo-ban-r"><span>오늘 XP ' + x.d.xp + ' / ' + x.goal + '</span>' +
       (g ? '<span class="duo-grow"><span>' + esc(g.e) + '</span> ' + esc(g.n) + '</span>' : '') + '</div>' + bar(x.goal ? x.d.xp / x.goal * 100 : 0) + '</div></div>';
+    if (l === 'ja' && WUI()) h += '<button type="button" class="duo-card wr-entry" data-duo="kanapick"><span class="wr-entry-e" aria-hidden="true">✍️</span><span><b>가나 쓰기 입문</b><small>히라가나·가타카나 92자</small></span></button>';
     for (i = 0; i < us.length; i++) {
       un = us[i]; locked = i > p.u;
       var nu = normUnit(m, l, lv, i), lessonCount = nu ? nu.lessons.length : (un.lessons || []).length;
       nodeCount = lessonCount + 1;
       h += '<section class="duo-unit' + (locked ? ' duo-ulock' : '') + '" data-u="' + i + '"><div class="duo-uh"><span class="duo-ue">' + esc(un.emoji || '📘') + '</span><div class="duo-ut"><div class="duo-un">Unit ' + (i + 1) + '</div><div class="duo-utt">' + esc(un.title) + '</div>' + (un.desc ? '<div class="duo-ud">' + esc(un.desc) + '</div>' : '') + '</div></div>';
+      var uk = (l === 'ja' && m === 'kids' && WUI()) ? unitKana(nu) : [];
+      if (uk.length) h += '<div class="duo-ua">' + btn('unitwrite', '✍️ 쓰기', 'duo-btn2 duo-btn-sm', ' data-u="' + i + '" aria-label="Unit ' + (i + 1) + ' 가나 쓰기"') + '</div>';
       if (locked && i >= 1) h += '<div class="duo-ua">' + btn('jump', '⏭ 점프 테스트', 'duo-btn2 duo-btn-sm', ' data-u="' + i + '"') + '</div>';
       else if (!locked && aiOn) h += '<div class="duo-ua">' + btn('ailesson', '✨ AI 추가 레슨', 'duo-btn2 duo-btn-sm', ' data-u="' + i + '"') + '</div>';
       h += '<div class="duo-nodes">';
@@ -390,6 +400,15 @@
       PATH.scrolled = true;
       safe(function () { var c = el.querySelector('.duo-n-cur'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' }); });
     }
+  }
+
+  function unitKana(nu) {
+    var out = [], seen = {}, i, e;
+    for (i = 0; nu && i < nu.items.length; i++) {
+      e = nu.items[i];
+      if (e.kind === 'kana' && KANA_CHARS.test(e.t) && !seen[e.t]) { seen[e.t] = 1; out.push(e.t); }
+    }
+    return out;
   }
 
   /** 유닛의 AI 전화 미션: 통화가 실제로 시작됐을 때(onMissionStarted)만 완료 처리 */
@@ -435,7 +454,7 @@
     if (ex) {
       items = ex;
       pool = pool.concat(ex);
-      q = ENG().buildLesson({ items: items, pool: pool, lang: l, kids: m === 'kids' });
+      q = ENG().buildLesson({ items: items, pool: pool, lang: l, kids: m === 'kids', level: lv });
     } else {
       les = nu.lessons[lno - 1];
       if (!les) { toast('이 레슨은 아직 준비 중이에요'); return false; }
@@ -446,7 +465,7 @@
         hint: hint.tip || hint.ko || '', u: u,
       } : null;
       if (aiRole && aiRole.e && hint.koRead) aiRole.e.koRead = hint.koRead;
-      q = ENG().buildLesson({ items: items, pool: pool, lang: l, kids: m === 'kids', aiRole: aiRole });
+      q = ENG().buildLesson({ items: items, pool: pool, lang: l, kids: m === 'kids', aiRole: aiRole, level: lv });
     }
     if (!q.length) { toast('이 레슨은 아직 준비 중이에요'); return false; }
     P = newP(ex ? 'ai' : 'lesson', m, l, q, lv);
@@ -478,9 +497,67 @@
     closeSheet();
     var pool = [];
     try { pool = poolUpTo(m, l, lv, 0); } catch (e) { pool = []; }
-    q = ENG().buildReview(list, { lang: l, kids: m === 'kids', pool: pool });
+    q = ENG().buildReview(list, { lang: l, kids: m === 'kids', pool: pool, level: lv });
     if (!q.length) { P = null; return false; }
     P = newP('review', m, l, q, lv);
+    openPlayer();
+    return true;
+  }
+  /* ---------- 단어 쓰기 연습 ---------- */
+  /** 현재 모드·언어의 모든 단계 항목 (id → expr) */
+  function itemIndex(m, l) {
+    var idx = {}, list = [], lv, i, us, nu, n = CUR().levelCount(m, l);
+    for (lv = 1; lv <= n; lv++) {
+      us = units(m, l, lv);
+      for (i = 0; i < us.length; i++) {
+        nu = normUnit(m, l, lv, i);
+        if (nu) nu.items.forEach(function (e) { if (!idx[e.id]) { idx[e.id] = e; list.push(e); } });
+      }
+    }
+    return { byId: idx, all: list };
+  }
+  /** SRS 항목 하나를 쓰기 문제로. 짧으면 전체를, 긴 문장이면 핵심어를 씁니다. */
+  function writeFromSrs(s, m, l, lv, idx) {
+    var eng = window.S365Write, cells = eng ? eng.cellsFor(s.t, l) : [], e = idx.byId[s.id], q = null, ctx = { kids: m === 'kids', lang: l, level: s.lv || lv };
+    if (cells.length >= 1 && cells.length <= 8) {
+      var w = ENG().exprFromSrs(s, l);
+      w.kind = 'word';
+      if (!w.koRead) w.koRead = s.koRead || '';
+      q = ENG().qWrite(w, ctx);
+    }
+    if (!q) q = ENG().qWrite(e || ENG().exprFromSrs(s, l), ctx);
+    if (q) q.e.id = s.id;
+    return q;
+  }
+  function drillQueue(m, l, lv) {
+    var idx = itemIndex(m, l), srs = getSRS(m, l), n = now(), out = [], seen = {}, i, q, pool;
+    var due = srs.filter(function (s) { return num(s.due) <= n; }), later = srs.filter(function (s) { return num(s.due) > n; });
+    var order = ENG().shuffle(due).concat(ENG().shuffle(later));
+    for (i = 0; i < order.length && out.length < DRILL_N; i++) {
+      q = writeFromSrs(order[i], m, l, lv, idx);
+      if (q && !seen[q.target]) { seen[q.target] = 1; out.push(q); }
+    }
+    pool = ENG().shuffle(poolUpTo(m, l, lv, units(m, l, lv).length - 1));
+    for (i = 0; i < pool.length && out.length < DRILL_N; i++) {
+      // 같은 객체를 고쳐 쓰지 않도록 얕게 복사합니다
+      q = ENG().qWrite(pool[i], { kids: m === 'kids', lang: l, level: lv });
+      if (q && !seen[q.target]) { seen[q.target] = 1; out.push(q); }
+    }
+    return out;
+  }
+  function startWriteDrill(entryId) {
+    var m = mode(), l = lang(), lv, q = [], a, i;
+    if (P || !WUI() || !window.S365Write) return false;
+    if (!CUR() || !CUR().isLoaded()) { toast('커리큘럼을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return false; }
+    if (!canStart(m)) return false;
+    lv = curLevel(m, l);
+    if (entryId) {
+      a = getSRS(m, l);
+      for (i = 0; i < a.length; i++) if (a[i].id === entryId) { var one = writeFromSrs(a[i], m, l, lv, itemIndex(m, l)); if (one) q.push(one); break; }
+    } else q = drillQueue(m, l, lv);
+    if (!q.length) { toast('지금 써 볼 수 있는 표현이 없어요'); return false; }
+    closeSheet();
+    P = newP('write', m, l, q, lv);
     openPlayer();
     return true;
   }
@@ -508,7 +585,8 @@
     // 타이머는 문제가 '표시되는 시점'부터 (짝 맞추기 q.t0)
     ENG().onQuestionShown(q, now());
     if (q.type === 0 || q.type === 1) say(q.e.t);
-    else if (q.type === 7) say(q.e.t);
+    else if (q.type === 7 || q.type === 9) say(q.e.t);
+    else if (q.type === 8) say(q.target);
     if (q.type === 4) startTimer();
   }
   function startTimer() {
@@ -620,6 +698,8 @@
       }
       h += '</div></div>';
       q.shake = null;
+    } else if (q.type === 8 || q.type === 9) {
+      h = '<div id="duoWrite"></div>';
     } else if (q.type === 5) {
       try { sr = !!(c && c.getSR && c.getSR()); } catch (er) { sr = false; }
       h = '<div class="duo-qp">' + (kids ? '따라 말해 봐요! 🎤' : '소리 내어 따라 말해 보세요') + '</div><div class="duo-sent">' + esc(e.t) + '</div>' +
@@ -653,6 +733,14 @@
   }
   function footHtml(q) {
     if (q.type === 4) return '';
+    if (q.type === 8) {
+      if (WUI().wordState(q).reveal) return btn('wrnext', '다음으로', 'duo-wide');
+      return btn('check', '확인', 'duo-wide', WUI().allInked(q) ? '' : ' disabled');
+    }
+    if (q.type === 9) {
+      if (q.kfail) return btn('skip', '건너뛰기', 'duo-btn2 duo-wide');
+      return (q.k && q.k.rejects >= 3) ? btn('wrskip', '건너뛰기', 'duo-btn2 duo-wide') : '';
+    }
     if (q.type === 5) return btn('skip', '지금은 말할 수 없어요', 'duo-btn2 duo-wide');
     if (q.type === 0) return btn('check', '확인', 'duo-wide');
     return btn('check', '확인', 'duo-wide', readyQ(q) ? '' : ' disabled');
@@ -680,6 +768,54 @@
       '<div class="duo-pbody">' + body + '</div><div class="duo-pfoot">' + foot + '</div>';
     if (q && q.type === 6 && !P.fb && !q.busy && ae && ae.id === 'duoRInp') keep = true;
     if (keep) { var inp = $('duoRInp'); if (inp) { inp.focus(); try { i = inp.value.length; inp.setSelectionRange(i, i); } catch (e) { /* 무시 */ } } }
+    if (q && P.stage !== 'result') mountWrite(q);
+  }
+  function drawFoot(q) {
+    var f = document.querySelector('#duoPlayer .duo-pfoot');
+    if (f && !P.fb) f.innerHTML = footHtml(q);
+  }
+  /** q8·q9 는 캔버스를 직접 붙입니다 (입력은 q.w / q.k 에 남아 다시 그려도 유지) */
+  function mountWrite(q) {
+    var box = $('duoWrite'), token = P.id;
+    if (!box || !WUI()) return;
+    function alive() { return !!P && P.id === token && cq() === q && !P.fb; }
+    if (q.type === 8) {
+      WUI().renderWordQuestion(box, q, {
+        kids: P.mode === 'kids', lang: P.lang, locked: !!P.fb,
+        onChange: function (ready) {
+          var b = document.querySelector('#duoPlayer [data-duo="check"]');
+          if (b) b.disabled = !ready;
+        },
+      });
+    } else if (q.type === 9) {
+      WUI().renderKanaQuestion(box, q, {
+        kids: P.mode === 'kids', locked: !!P.fb,
+        onReject: function (n) { if (n === 3 && alive()) drawFoot(q); },
+        onDone: function () { bump('write', 1, P.mode); setTimeout(function () { if (alive()) resolve(true, { ans: q.e.t }); }, 450); },
+        onFail: function () { if (alive()) { q.kfail = true; drawFoot(q); } },
+      });
+    }
+  }
+  function checkWrite(q) {
+    var token = P.id;
+    if (q.judging || WUI().wordState(q).reveal || !WUI().allInked(q)) return;
+    q.judging = true;
+    WUI().judgeWord(q, { kids: P.mode === 'kids', lang: P.lang }, function (res) {
+      q.judging = false;
+      if (!P || P.id !== token || cq() !== q || P.fb) return;
+      if (!res) { toast('지금은 채점할 수 없어요. 다시 눌러 주세요.'); return; }
+      if (res.ok) {
+        WUI().wordState(q).hint = '';
+        bump('write', 1, P.mode);
+        resolve(true, { ans: q.target, ko: q.ko });
+        return;
+      }
+      WUI().markFail(q, P.mode === 'kids');
+      sfx('nope');
+      drawPlayer();
+      var box = $('duoWrite');
+      if (box) WUI().shakeBad(box);
+    });
   }
 
   /* ---------- 채점 흐름 ---------- */
@@ -697,6 +833,7 @@
       if (P.combo >= 3 && P.bonus < 5 && !jr) P.bonus++;
       if (q.type === 5) bump('speak', 1, P.mode);
       if (q.type === 4) bump('match', 1, P.mode);
+      if (q.type === 8 && P.kind !== 'review') boxUp(P.mode, P.lang, q.e.id);
       if (P.kind === 'review') {
         P.hg++; addHearts(P.mode, 1); boxUp(P.mode, P.lang, q.e.id); bump('review', 1, P.mode);
       }
@@ -707,6 +844,9 @@
       if (q.type === 4) { ws = q.wrongEs; for (i = 0; i < ws.length; i++) addSRS(P.mode, P.lang, ws[i], 'lesson', P.lv); if (!ws.length) addSRS(P.mode, P.lang, q.e, 'lesson', P.lv); }
       else if (q.type === 6) { if (info.better) addSRS(P.mode, P.lang, ENG().normalizeItem({ id: 'ai:' + info.better, kind: 'sentence', text: info.better, ko: info.tip || '' }, { lang: P.lang, course: P.mode, level: P.lv, unit: P.u }), 'lesson', P.lv); }
       else addSRS(P.mode, P.lang, q.e, 'lesson', P.lv);
+      if (P.kind === 'write') {
+        if (loseHeart(P.mode) <= 0 && !getMeta(P.mode).inf) P.dead = true;
+      }
       if (P.kind === 'lesson' || P.kind === 'ai') {
         if (loseHeart(P.mode) <= 0 && !getMeta(P.mode).inf) P.dead = true;
         if (first) { var q2n = again(q); q2n.retry = true; P.queue.push(q2n); }
@@ -724,6 +864,8 @@
     if (q.type === 2) { c.ans = []; }
     if (q.type === 5) { c.status = ''; c.listening = false; c.heard = ''; }
     if (q.type === 6) { c.txt = ''; c.busy = false; c.status = ''; }
+    if (q.type === 8) { delete c.w; c.judging = false; }
+    if (q.type === 9) { delete c.k; c.kfail = false; }
     if (q.type === 4) { c.sl = -1; c.sr = -1; c.done = []; c.mist = 0; c.wrongEs = []; c.t0 = 0; }
     return c;
   }
@@ -776,6 +918,11 @@
         sfx('fan');
       } else { sfx('bad'); }
       r = { emoji: pass ? '🚀' : '💪', title: pass ? (kids ? '점프 성공!' : '점프 테스트 통과!') : '아쉬워요, 다시 도전해요', sub: pass ? 'Unit ' + (P.u + 1) + ' 까지 한 번에 열렸어요.' : '틀린 문제가 ' + P.wrongN + '개예요. 3개 이하여야 통과해요.', note: '' };
+    } else if (P.kind === 'write') {
+      xp = P.okN * 2;
+      try { if (c && c.addXP && xp) c.addXP(P.mode, xp, '단어 쓰기 연습'); } catch (e4) { /* 무시 */ }
+      r = { emoji: P.wrongN ? '✍️' : '🏆', title: kids ? '쓰기 연습 끝!' : '단어 쓰기 연습 완료', sub: P.okN + ' / ' + P.total + '개를 맞게 썼어요.', note: P.wrongN ? '틀린 표현은 오답 노트에 담았어요.' : '' };
+      sfx('fan');
     } else {
       r = { emoji: '🧠', title: '약점 복습 끝!', sub: P.okN + '개 맞혔어요.', note: P.hg ? '하트가 ' + P.hg + '개 돌아왔어요 ❤️' : '' };
       sfx('fan');
@@ -887,6 +1034,7 @@
       for (i = 0; ok && i < q.ans.length; i++) { if (q.tiles[q.ans[i]].s !== q.exp[i].s) ok = false; }
       resolve(ok);
     } else if (q.type === 6) checkRole(q);
+    else if (q.type === 8) checkWrite(q);
   }
   function doSkip() {
     var q = cq();
@@ -987,19 +1135,28 @@
     for (i = 0; i < ss.length; i++) h += '<button type="button" class="duo-chip' + (W.s === ss[i][0] ? ' duo-on' : '') + '" data-duo="ws" data-v="' + ss[i][0] + '" aria-pressed="' + (W.s === ss[i][0]) + '">' + ss[i][1] + '</button>';
     el.innerHTML = h;
   }
+  function canWrite(e) {
+    var eng = window.S365Write, n;
+    if (!eng || !WUI() || !(e.ko || e.koRead)) return false;
+    n = eng.cellsFor(e.t, lang()).length;
+    if (n >= 1 && n <= 8) return true;
+    return !!(wordIndex && wordIndex.byId[e.id] && ENG().pickWriteToken(wordIndex.byId[e.id], lang()));
+  }
   function wordRow(e) {
     var dots = '', i, b = Math.max(0, Math.min(5, num(e.b)));
     for (i = 0; i < 5; i++) dots += '<i' + (i < b ? ' class="on"' : '') + '></i>';
     var sub = (e.r && e.r !== e.t) ? '<div class="duo-wd">' + esc(e.r) + '</div>' : '';
     var korean = (e.koRead && e.koRead !== e.t) ? '<div class="duo-wd">' + esc(e.koRead) + '</div>' : '';
+    var writeBtn = canWrite(e) ? '<button type="button" class="duo-speak" data-duo="wwrite" data-id="' + esc(e.id) + '" aria-label="쓰기 연습">✍️</button>' : '';
     return '<div class="duo-wr"><div class="duo-wm"><div class="duo-wt">' + esc(e.t) + '</div>' + sub + korean + '<div class="duo-wk">' + esc(e.ko) + '</div></div>' +
-      '<div class="duo-wa"><div class="duo-dots" aria-label="기억 단계 ' + b + '">' + dots + '</div><div class="duo-wb"><button type="button" class="duo-speak" data-duo="wspeak" data-id="' + esc(e.id) + '" aria-label="듣기">🔊</button>' +
+      '<div class="duo-wa"><div class="duo-dots" aria-label="기억 단계 ' + b + '">' + dots + '</div><div class="duo-wb"><button type="button" class="duo-speak" data-duo="wspeak" data-id="' + esc(e.id) + '" aria-label="듣기">🔊</button>' + writeBtn +
       (W.del === e.id ? '<button type="button" class="duo-btn2 duo-btn-sm duo-danger" data-duo="wdelok" data-id="' + esc(e.id) + '">삭제</button><button type="button" class="duo-btn2 duo-btn-sm" data-duo="wdelno">취소</button>' :
         '<button type="button" class="duo-more" data-duo="wdel" data-id="' + esc(e.id) + '" aria-label="더 보기">⋯</button>') + '</div></div></div>';
   }
   function renderWList() {
     var el = $('duoWList'), a = getSRS(mode(), lang()), q = W.q.toLowerCase(), list = [], i, groups = {}, keys = [], g, h = '', us = units(), k, lbl;
     if (!el) return;
+    wordIndex = (a.length && CUR() && CUR().isLoaded()) ? itemIndex(mode(), lang()) : null;
     for (i = 0; i < a.length; i++) {
       if (W.f !== 'all' && a[i].src !== W.f) continue;
       if (q && (String(a[i].t).toLowerCase().indexOf(q) < 0 && String(a[i].ko).toLowerCase().indexOf(q) < 0 && String(a[i].r || '').toLowerCase().indexOf(q) < 0)) continue;
@@ -1070,6 +1227,7 @@
   /* ---------- 전체 갱신 ---------- */
   function refreshAll() {
     safe(renderTop); safe(renderPath); safe(renderWords); safe(renderQuests); safe(renderSettings);
+    safe(function () { if (WUI()) WUI().renderHome(); });
   }
 
   /* ---------- 클릭 처리 ---------- */
@@ -1117,6 +1275,9 @@
     else if (act === 'jump') startJump(u);
     else if (act === 'ailesson') startAiLesson(u);
     else if (act === 'wreview') startReview();
+    else if (act === 'wwrite') startWriteDrill(id);
+    else if (act === 'kanapick') { if (WUI()) WUI().openPicker('hira'); }
+    else if (act === 'unitwrite') { var uk2 = unitKana(normUnit(m, l, lv, u)); if (WUI() && uk2.length) WUI().openTrainer({ chars: uk2, start: 0 }); }
     else if (act === 'wf') { W.f = v; renderWChips(); renderWList(); }
     else if (act === 'ws') { W.s = v; renderWChips(); renderWList(); }
     else if (act === 'wspeak') { var a = getSRS(m, l), k; for (k = 0; k < a.length; k++) { if (a[k].id === id) { say(a[k].t); break; } } }
@@ -1144,8 +1305,10 @@
     else if (act === 'quitok') closePlayer();
     else if (act === 'done') closePlayer();
     else if (act === 'mute') { try { c.set('s365_duo_mute', muted() ? '0' : '1'); } catch (e11) { /* 무시 */ } drawPlayer(); renderSettings(); }
-    else if (act === 'play') { if (q) say(q.type === 7 ? q.e.t : q.e.t); }
+    else if (act === 'play') { if (q) say(q.type === 8 ? q.target : q.e.t); }
     else if (act === 'slow') { if (q) say(q.e.t, true); }
+    else if (act === 'wrnext') { if (q && !P.fb && q.type === 8) resolve(false, { ans: q.target, ko: q.ko }); }
+    else if (act === 'wrskip') { if (q && !P.fb && q.type === 9 && q.k && q.k.rejects >= 3) resolve(false, { ans: q.e.t }); }
     else if (act === 'opt') {
       if (q && !P.fb && (q.type === 1 || q.type === 3 || q.type === 7)) {
         q.sel = i; drawPlayer();
@@ -1193,11 +1356,15 @@
         if (tab === 'path') renderPath();
         else if (tab === 'words') renderWords();
         else if (tab === 'quests') renderQuests();
+        else if (tab === 'write') { if (WUI()) WUI().renderHome(); }
         else refreshAll();
         renderTop();
       });
     },
     renderTop: function () { safe(renderTop); },
+    sfx: function (k) { ensureAudio(); sfx(k); },
+    bump: function (k, n) { safe(function () { bump(k, n, mode()); }); },
+    startWriteDrill: function (id) { var r = false; safe(function () { ensureAudio(); r = startWriteDrill(id); }); return r; },
     renderSettings: function () { safe(renderSettings); },
     onXP: function (md, n) {
       safe(function () {
@@ -1272,6 +1439,7 @@
       var q = cq(), i, o;
       if (!P || P.stage !== 'q' || !q) return null;
       o = { type: q.type, mode: q.mode || '', ci: q.ci, t: q.e.t, ko: q.e.ko, fb: !!P.fb, idx: P.idx, len: P.queue.length, t0: q.t0 };
+      if (q.type === 8) { o.target = q.target; o.cells = q.cells.slice(); o.guide = q.guide; o.context = q.context; o.tries = q.w ? q.w.tries : 0; }
       if (q.type === 2) { o.exp = []; o.tiles = []; for (i = 0; i < q.exp.length; i++) o.exp.push(q.exp[i].s); for (i = 0; i < q.tiles.length; i++) o.tiles.push(q.tiles[i].s); }
       if (q.type === 4) { o.pairs = q.list.map(function (e) { return e.t + '=' + (e.ko || e.koRead); }); }
       return o;
@@ -1290,6 +1458,12 @@
     },
     player: function () { return P ? { kind: P.kind, stage: P.stage, idx: P.idx, len: P.queue.length, combo: P.combo, res: P.res, hg: P.hg } : null; },
     bump: function (k, n) { return bump(k, n); },
+    setInk: function (ink) { var q = cq(); if (!q || q.type !== 8) return false; WUI().wordState(q).ink = ink; drawPlayer(); return true; },
+    jumpTo: function (type) {
+      if (!P || P.stage !== 'q') return false;
+      for (var z = 0; z < P.queue.length; z++) if (P.queue[z].type === type) { P.fb = null; P.idx = z; drawPlayer(); enterQ(); return true; }
+      return false;
+    },
     setNow: function (ms) { nowFix = num(ms); },
     poolInfo: function (u) { return { pool: poolUpTo(mode(), lang(), curLevel(), u).length, before: poolBefore(mode(), lang(), curLevel(), u).length }; },
   };
