@@ -44,7 +44,7 @@ test('기존 호환성 파일(매니페스트·아이콘)과 v2 동기화 경로
   assert.match(core, /CLOUD_SYNC_APP = "study365"/);
   assert.match(core, /s365_/);
   assert.match(core, /CLOUD_SYNC_KEY_PREFIXES = \["s365_", "steady_"\]/);
-  assert.match(core, /APP_VERSION = "v15\.[01]\.\d+"/);
+  assert.match(core, /APP_VERSION = "v15\.[012]\.\d+"/);
 });
 
 test('진단용 통화 기록 키는 동기화 대상에서 빠져 있습니다', () => {

@@ -1,9 +1,11 @@
-/* Study 365 v15.1 · 쓰기 판정 엔진 (순수 로직)
- * - 가나 획순 따라쓰기: 획 하나를 그을 때마다 시작점·방향·끝점·모양을 본보기 획과 비교합니다.
+/* Study 365 v15.2 · 쓰기 판정 엔진 (순수 로직)
+ * - 획순 따라쓰기(가나·알파벳·한자): 획 하나를 그을 때마다 시작점·방향·끝점·모양을 본보기 획과 비교합니다.
+ * - 성조 부호 쓰기: 긋는 방향과 꺾임으로 1~4성을 가립니다(judgeTone).
  * - 단어 쓰기: 글자 칸의 잉크를 글자 마스크와 비트맵으로 비교합니다(커버리지·벗어남·면적).
  * 좌표는 정사각 칸을 0..1 로 정규화한 값입니다(x 오른쪽, y 아래).
  * glyphMask 만 DOM(canvas)을 씁니다. 브라우저에서는 window.S365Write, Node 테스트에서는 module.exports 로 씁니다.
- * 획순 데이터: KanjiVG (c) Ulrich Apel, CC BY-SA 3.0. */
+ * 획순 데이터: 가나 KanjiVG (c) Ulrich Apel, CC BY-SA 3.0 · 한자 Make Me a Hanzi(hanzi-writer-data),
+ * Arphic Public License · 알파벳 Study 365 자체 데이터. */
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -18,6 +20,20 @@
     kids: { startR: 0.22, endR: 0.26, meanD: 0.19, minCos: 0.65, maxLen: 1.8 },
     work: { startR: 0.15, endR: 0.18, meanD: 0.10, minCos: 0.80, maxLen: 1.5 }
   };
+  /* orderGap: 뒤 획이 평균 거리로 이만큼 더 가까우면 순서 오류. ahead: 순서 검사를 할 뒤 획 수 */
+  var SCRIPTS = {
+    kana: { kids: PRESETS.kids, work: PRESETS.work, orderGap: 0.04, ahead: 99 },
+    alpha: { kids: PRESETS.kids, work: PRESETS.work, orderGap: 0.04, ahead: 99 },
+    /* 한자는 짧고 평행한 획이 촘촘해서 반경을 좁힙니다 */
+    hanzi: {
+      kids: { startR: 0.17, endR: 0.20, meanD: 0.13, minCos: 0.65, maxLen: 1.8 },
+      work: { startR: 0.12, endR: 0.14, meanD: 0.08, minCos: 0.80, maxLen: 1.5 },
+      orderGap: 0.025, ahead: 4
+    }
+  };
+  var DOT_REF = 0.04;     // i, j 의 점: 톡 찍어도 되고 방향은 보지 않습니다
+  /* 닫힌 획(동그라미): 끝이 시작으로 돌아오고 넓이가 있으면 도는 방향을 봅니다 */
+  var CLOSED_GAP = 0.25, CLOSED_AREA = 0.04, TURN_AREA = 0.35;
   var SHORT_REF = 0.10;   // 이보다 짧은 획(점·삐침)은 반경만 봅니다
   var SHORT_SCALE = 1.5;
   var WOBBLE = 0.03;      // 이 정도 흔들림은 길이에서 뺍니다
@@ -36,6 +52,15 @@
   /* 글꼴의 삐침 때문에 상자 맞춤이 살짝 어긋날 수 있어, 조금 밀어서도 채점합니다(칸 단위) */
   var NUDGE = 2;
   var NUDGES = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]];
+  /* 알파벳·한자는 획 데이터가 있어 선의 위치와 기울기도 함께 봅니다(한 획 차이를 가리기 위해).
+   * tol: 점이 만났다고 보는 거리, ang: 기울기 차(라디안), run: 한 획에서 연달아 어긋나도 되는 길이,
+   * frac: 만나야 하는 점의 비율, each: 본보기의 획 하나하나가 만나야 하는 비율. 획 순서·방향·나눠 긋기는 따지지 않습니다. */
+  var TRACE = {
+    kids: { tol: 0.085, ang: 0.8, run: 0.13, frac: 0.82, each: 0.6, line: 0.7 },
+    work: { tol: 0.075, ang: 0.75, run: 0.12, frac: 0.85, each: 0.7, line: 0.7 }
+  };
+  var TRACE_CHARS = /^[A-Za-z\u4e00-\u9fff]$/;
+  var TRACE_DOT = 0.1;    // 이보다 짧고 다른 선과 떨어져 있으면 점(i, j)으로 봅니다
   var SCALE_MIN = 0.6, SCALE_MAX = 1.7;
 
   function X(p) { return p.length === undefined ? p.x : p[0]; }
@@ -105,8 +130,24 @@
     return simplify(p.slice(0, at + 1), eps).concat(simplify(p.slice(at), eps).slice(1));
   }
 
+  function scriptOf(opts) { return SCRIPTS[opts && opts.script] || SCRIPTS.kana; }
+
+  /** 부호 있는 넓이(끝과 시작을 이어서). 화면 좌표라 양수면 시계 방향입니다 */
+  function signedArea(p) {
+    var a = 0, i, j;
+    for (i = 0; i < p.length; i++) { j = (i + 1) % p.length; a += p[i][0] * p[j][1] - p[j][0] * p[i][1]; }
+    return a / 2;
+  }
+
+  /** 닫힌 획이면 본보기의 넓이, 아니면 0 */
+  function loopArea(r, len) {
+    if (r.length < 4 || dist(r[0], r[r.length - 1]) > CLOSED_GAP * len) return 0;
+    var a = signedArea(r);
+    return Math.abs(a) > CLOSED_AREA * len * len ? a : 0;
+  }
+
   function thresholds(opts) {
-    var base = PRESETS[opts && opts.mode === 'kids' ? 'kids' : 'work'], t = {}, k;
+    var base = scriptOf(opts)[opts && opts.mode === 'kids' ? 'kids' : 'work'], t = {}, k;
     for (k in base) t[k] = opts && typeof opts[k] === 'number' ? opts[k] : base[k];
     return t;
   }
@@ -114,7 +155,8 @@
   function matchStroke(user, ref, opts) {
     var u = toPts(user), r = toPts(ref), t = thresholds(opts);
     var refLen = strokeLen(r), uLen = strokeLen(u);
-    if (!u.length || !r.length || (uLen < 0.25 * refLen && uLen < 0.03)) {
+    var isDot = refLen < DOT_REF;
+    if (!u.length || !r.length || (!isDot && uLen < 0.25 * refLen && uLen < 0.03)) {
       return { ok: false, reason: 'short', score: 0, d: { start: null, end: null, mean: null, cos: null } };
     }
     var isShort = refLen < SHORT_REF;
@@ -126,7 +168,12 @@
     var reversed = dist(uf, rl) + dist(ul, rf) < d.start + d.end && d.cos < 0;
     var startR = t.startR * (isShort ? SHORT_SCALE : 1), endR = t.endR * (isShort ? SHORT_SCALE : 1);
     var reason = null;
-    if (reversed || (!isShort && d.cos < t.minCos)) reason = 'dir';
+    if (isDot) reversed = false;
+    /* 가나는 v15.1 동작을 그대로 두고, 알파벳·한자의 닫힌 획만 도는 방향을 따로 알려 줍니다 */
+    var loop = opts && opts.script && opts.script !== 'kana' ? loopArea(r, refLen) : 0;
+    var ua = loop ? signedArea(u) : 0;
+    if (loop && ua * loop < 0 && Math.abs(ua) > TURN_AREA * Math.abs(loop)) reason = 'turn';
+    else if (reversed || (!isShort && d.cos < t.minCos)) reason = 'dir';
     else if (d.start > startR) reason = 'start';
     else if (d.end > endR) reason = 'end';
     else if (!isShort && d.mean > t.meanD) reason = 'shape';
@@ -136,11 +183,12 @@
     var score = Math.max(0, Math.min(100, Math.round(100 * (1 - pen))));
     var res = { ok: !reason, score: score, d: d };
     if (reason) res.reason = reason;
+    if (reason === 'turn') res.turn = loop < 0 ? 'ccw' : 'cw';   // 그려야 하는 방향
     return res;
   }
 
-  /* ---------- 가나 획순 세션 ---------- */
-  function createKanaSession(charData, opts) {
+  /* ---------- 획순 세션 ---------- */
+  function createStrokeSession(charData, opts) {
     var strokes = (charData && charData.s) || [];
     var o = opts || {};
     var session = {
@@ -151,14 +199,19 @@
         if (idx >= session.total) return { ok: false, reason: 'done', idx: idx, done: true };
         m = matchStroke(userPts, strokes[idx], o);
         /* 뒤 획에 훨씬 더 가깝게 그었으면(평행한 가로획 등) 순서 오류로 봅니다 */
-        for (j = idx + 1; j < session.total; j++) {
+        var sc = scriptOf(o);
+        for (j = idx + 1; j < session.total && j <= idx + sc.ahead; j++) {
           later = matchStroke(userPts, strokes[j], o);
           if (!later.ok) continue;
-          if (!m.ok || (later.d.mean < m.d.mean * 0.6 && m.d.mean - later.d.mean > 0.04)) {
+          if (!m.ok || (later.d.mean < m.d.mean * 0.6 && m.d.mean - later.d.mean > sc.orderGap)) {
             return { ok: false, reason: 'order', idx: idx, done: false, wrongOrder: j };
           }
         }
-        if (!m.ok) return { ok: false, reason: m.reason, score: m.score, idx: idx, done: false };
+        if (!m.ok) {
+          var no = { ok: false, reason: m.reason, score: m.score, idx: idx, done: false };
+          if (m.turn) no.turn = m.turn;
+          return no;
+        }
         session.idx = idx + 1;
         return { ok: true, score: m.score, idx: session.idx, done: session.idx === session.total };
       },
@@ -176,12 +229,67 @@
     start: ['시작 위치가 달라요', '출발하는 곳을 다시 볼까요? 👀'],
     end: ['끝나는 위치를 확인해요', '어디에서 멈추는지 살펴봐요 🛑'],
     shape: ['본보기 선을 따라 그어 보세요', '연한 선을 살살 따라가 봐요 ✏️'],
-    short: ['조금 더 길게 그어요', '선을 조금 더 길게 쭉 그려요 🌈']
+    short: ['조금 더 길게 그어요', '선을 조금 더 길게 쭉 그려요 🌈'],
+    turn: ['동그라미를 반대 방향으로 그렸어요. 시계 반대 방향으로 그려요', '동그라미를 반대 방향으로 그렸어요. 시계 반대 방향으로 그려요 🔄'],
+    turncw: ['동그라미를 반대 방향으로 그렸어요. 시계 방향으로 그려요', '동그라미를 반대 방향으로 그렸어요. 시계 방향으로 그려요 🔄']
   };
-  function hintFor(reason, strokeNo, kids) {
-    var h = HINTS[reason] || HINTS.shape;
+  /** turn: 판정 결과의 res.turn ('cw' 는 b, p 처럼 시계 방향으로 그리는 동그라미) */
+  function hintFor(reason, strokeNo, kids, turn) {
+    var h = HINTS[reason === 'turn' && turn === 'cw' ? 'turncw' : reason] || HINTS.shape;
     var n = Number(strokeNo) || 1;
     return h[kids ? 1 : 0].replace('{n}', CIRCLED.charAt(n - 1) || String(n));
+  }
+
+  /* ---------- 성조 부호 ---------- */
+  var TONES = {
+    1: [[0.15, 0.5], [0.85, 0.5]],
+    2: [[0.2, 0.8], [0.8, 0.2]],
+    3: [[0.15, 0.35], [0.45, 0.75], [0.85, 0.25]],
+    4: [[0.2, 0.2], [0.8, 0.8]]
+  };
+  /* minLen: 최소 길이(칸 대비), flat: 1성이 기울어도 되는 각, slant: 2·4성 각의 범위,
+   * straight: 직선 획의 현/길이, dip·rise: 3성이 내려갔다 올라오는 높이(너비 대비) */
+  var TONE_RULES = {
+    kids: { minLen: 0.12, flat: 22, slant: [25, 80], straight: 0.88, dip: 0.18, rise: 0.25 },
+    work: { minLen: 0.15, flat: 16, slant: [28, 76], straight: 0.93, dip: 0.22, rise: 0.30 }
+  };
+
+  /** 그은 선이 몇 성 모양인지. 어느 것도 아니면 0 (위치·크기는 보지 않습니다) */
+  function toneShape(p, t) {
+    var len = strokeLen(p), a = p[0], b = p[p.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
+    var q = resample(p, 41), i, low = 0, x0 = 1, x1 = 0, back = 0;
+    for (i = 0; i < q.length; i++) {
+      if (q[i][1] > q[low][1]) low = i;
+      x0 = Math.min(x0, q[i][0]); x1 = Math.max(x1, q[i][0]);
+      if (i) back += Math.max(0, q[i - 1][0] - q[i][0]);
+    }
+    var w = x1 - x0;
+    /* 모든 성조는 왼쪽에서 오른쪽으로 씁니다 */
+    if (dx <= 0 || back > 0.15 * w) return 0;
+    /* 3성: 가운데에서 가장 낮아지는 V 또는 체크 모양 */
+    var down = q[low][1] - a[1], up = q[low][1] - b[1];
+    if (low > 4 && low < 34 && down > t.dip * w && up > t.rise * w) {
+      var lx = (q[low][0] - x0) / w;
+      var legs = dist(a, q[low]) + dist(q[low], b);
+      return lx > 0.1 && lx < 0.75 && strokeLen(simplify(p, WOBBLE)) < legs * 1.15 ? 3 : 0;
+    }
+    if (Math.sqrt(dx * dx + dy * dy) < t.straight * strokeLen(simplify(p, WOBBLE)) || len <= 0) return 0;
+    var deg = Math.atan2(-dy, dx) * 180 / Math.PI;    // 위로 올라가면 +
+    if (Math.abs(deg) <= t.flat) return 1;
+    if (deg >= t.slant[0] && deg <= t.slant[1]) return 2;
+    if (-deg >= t.slant[0] && -deg <= t.slant[1]) return 4;
+    return 0;
+  }
+
+  /** userStroke 는 점 배열(0..1), tone 은 1~4. { ok, best(알아본 성조, 0=없음), reason } */
+  function judgeTone(userStroke, tone, opts) {
+    var p = toPts(userStroke), t = TONE_RULES[opts && opts.mode === 'kids' ? 'kids' : 'work'];
+    var want = Number(tone);
+    if (p.length < 2 || strokeLen(p) < t.minLen) return { ok: false, best: 0, reason: 'short' };
+    var best = toneShape(p, t);
+    if (best === want) return { ok: true, best: best };
+    var back = toneShape(p.slice().reverse(), t);
+    return { ok: false, best: best, reason: !best && back === want ? 'dir' : 'shape' };
   }
 
   /* ---------- 비트맵 ---------- */
@@ -307,6 +415,112 @@
     return out;
   }
 
+  /* ---------- 선 따라 비교 ---------- */
+  function features(strokes) {
+    var out = [], i, j, p, len, n, q, a, b;
+    for (i = 0; strokes && i < strokes.length; i++) {
+      p = toPts(strokes[i]);
+      if (!p.length) continue;
+      len = strokeLen(p); n = Math.max(2, Math.round(len / 0.02) + 1);
+      q = resample(p, n);
+      var pts = [];
+      for (j = 0; j < n; j++) {
+        a = q[Math.max(0, j - 2)]; b = q[Math.min(n - 1, j + 2)];
+        /* [x, y, 기울기, 점이라 기울기가 없음] */
+        pts.push([q[j][0], q[j][1], Math.atan2(b[1] - a[1], b[0] - a[0]), len < 0.05]);
+      }
+      out.push({ len: len, step: len / (n - 1), pts: pts });
+    }
+    return out;
+  }
+
+  function extent(f) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    f.forEach(function (s) {
+      s.pts.forEach(function (p) {
+        x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]);
+        y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+      });
+    });
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+  }
+
+  /** from 의 점 중 to 와 만나는 비율과, 한 획에서 연달아 어긋난 가장 긴 길이 */
+  function follow(from, to, t) {
+    var all = [], worst = 0, hit = 0, n = 0, least = 1;
+    to.forEach(function (s) { all.push.apply(all, s.pts); });
+    from.forEach(function (s) {
+      var cur = 0, own = 0;
+      s.pts.forEach(function (p) {
+        var k, q, dx, dy, d, ok = false;
+        for (k = 0; k < all.length && !ok; k++) {
+          q = all[k]; dx = p[0] - q[0]; dy = p[1] - q[1];
+          if (dx * dx + dy * dy > t.tol * t.tol) continue;
+          d = Math.abs(p[2] - q[2]) % Math.PI;
+          ok = p[3] || q[3] || Math.min(d, Math.PI - d) <= t.ang;
+        }
+        n++;
+        if (ok) { hit++; own++; cur = 0; } else { cur += s.step; worst = Math.max(worst, cur); }
+      });
+      least = Math.min(least, own / s.pts.length);
+    });
+    return { frac: n ? hit / n : 0, run: worst, least: least };
+  }
+
+  /** 다른 선과 떨어져 있는 짧은 획의 수 */
+  function looseDots(f, maxLen) {
+    return f.filter(function (s) {
+      return s.len < maxLen && f.every(function (o) {
+        return o === s || s.pts.every(function (p) {
+          return o.pts.every(function (q) { return dist(p, q) > 0.05; });
+        });
+      });
+    }).length;
+  }
+
+  /** 알파벳의 곧은 획(a, d 의 세로획 등)은 곧은 선으로 있어야 합니다. 동그라미의 옆구리로는 모자랍니다.
+   * 조금 밀린 것은 허용해 ±0.06 안에서 가장 잘 맞는 자리를 찾습니다 */
+  function straightFound(s, u, need) {
+    var a = s.pts[0], b = s.pts[s.pts.length - 1], best = 0, dx, dy;
+    /* 손 떨림은 지우고 곧은 획인지 봅니다 */
+    if (dist(a, b) < 0.2 || simplify(s.pts, 0.025).length > 2) return true;
+    for (dx = -4; dx <= 4 && best < need; dx++) for (dy = -4; dy <= 4 && best < need; dy++) {
+      var moved = [{ step: s.step, pts: s.pts.map(function (p) { return [p[0] + dx * 0.015, p[1] + dy * 0.015, p[2], p[3]]; }) }];
+      best = Math.max(best, follow(moved, u, { tol: 0.035, ang: 0.35 }).frac);
+    }
+    return best >= need;
+  }
+
+  /** 통과하면 '', 빠진 곳이 있으면 'coverage', 남는 선이 있으면 'outside' */
+  function traceCheck(strokes, ref, t, latin) {
+    var u = features(strokes), r = features(ref);
+    if (!u.length || !r.length) return 'coverage';
+    var bu = extent(u), br = extent(r);
+    var k = Math.max(br.w, br.h) / Math.max(bu.w, bu.h, 1e-6);
+    /* 가로세로 비율이 조금 다른 손글씨는 축마다 살짝 맞춰 줍니다 */
+    function fit(want, have) {
+      return want > 0.2 && have > 0.05 ? Math.max(k * 0.8, Math.min(k * 1.25, want / have)) : k;
+    }
+    var kx = fit(br.w, bu.w), ky = fit(br.h, bu.h);
+    u.forEach(function (s) {
+      s.len *= k; s.step *= k;
+      s.pts.forEach(function (p) {
+        p[0] = (p[0] - bu.cx) * kx + br.cx;
+        p[1] = (p[1] - bu.cy) * ky + br.cy;
+      });
+    });
+    var miss = follow(r, u, t), extra = follow(u, r, t);
+    var dots = r.filter(function (s) { return s.len < 0.04; }).length;
+    if (miss.run > t.run || miss.frac < t.frac || miss.least < t.each) return 'coverage';
+    /* i, j 의 점: 있어야 할 점이 빠지거나, 없어야 할 점이 있으면 다른 글자입니다 */
+    var loose = latin ? looseDots(u, TRACE_DOT) : 0;
+    if (loose < dots) return 'coverage';
+    if (latin && !r.every(function (s) { return straightFound(s, u, t.line); })) return 'coverage';
+    if (latin && !u.every(function (s) { return straightFound(s, r, t.line); })) return 'outside';
+    if (extra.run > t.run || extra.frac < t.frac || (latin && !dots && loose > 0)) return 'outside';
+    return '';
+  }
+
   function fail(reason) { return { ok: false, coverage: 0, outside: 1, area: 0, reason: reason }; }
 
   function evaluate(grid, maskGrid, wideM, nm, G, t) {
@@ -339,6 +553,11 @@
       dx = NUDGES[i][0] * NUDGE * k; dy = NUDGES[i][1] * NUDGE * k;
       res = evaluate(raw ? shiftGrid(aligned, G, Math.round(dx), Math.round(dy))
         : rasterize(shiftStrokes(aligned, dx / G, dy / G), G, width), maskGrid, wideM, nm, G, t);
+      if (res.ok && !raw && maskGrid.ref) {
+        var off = traceCheck(user, maskGrid.ref, TRACE[opts.mode === 'kids' ? 'kids' : 'work'], maskGrid.latin);
+        if (off) { res.ok = false; res.reason = off; }
+        return res;
+      }
       if (res.ok || res.reason === 'empty') return res;
       if (!best) best = res;
     }
@@ -413,8 +632,12 @@
   function glyphMask(ch, opts) {
     opts = opts || {};
     var G = opts.G || GRID;
-    var kana = opts.kana && opts.kana[ch];
-    if (kana && kana.s) return rasterize(kana.s, G, BRUSH * G / GRID);
+    var cd = (opts.strokes && opts.strokes[ch]) || (opts.kana && opts.kana[ch]);
+    if (cd && cd.s) {
+      var mask = rasterize(cd.s, G, BRUSH * G / GRID);
+      if (TRACE_CHARS.test(ch)) { mask.ref = cd.s; mask.latin = ch < '\u0080'; }
+      return mask;
+    }
     if (typeof document === 'undefined') return null;
     var S = G * 2, cv = document.createElement('canvas');
     cv.width = S; cv.height = S;
@@ -461,12 +684,17 @@
 
   return {
     PRESETS: PRESETS,
+    SCRIPTS: SCRIPTS,
+    TONES: TONES,
+    judgeTone: judgeTone,
+    createStrokeSession: createStrokeSession,
     GLYPH: GLYPH,
+    TRACE: TRACE,
     G: GRID,
     resample: resample,
     strokeLen: strokeLen,
     matchStroke: matchStroke,
-    createKanaSession: createKanaSession,
+    createKanaSession: createStrokeSession,
     hintFor: hintFor,
     rasterize: rasterize,
     dilate: dilate,
