@@ -17,7 +17,7 @@
   <!-- Pretendard: 앱 전체 공통 글꼴 (없으면 시스템 글꼴로 자연스럽게 대체) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="css/app.css?v=20261227c" />
+  <link rel="stylesheet" href="css/app.css?v=20261229a" />
   <script>
     /* 첫 방문 / 재방문 판정 · 앱이 기본값을 저장하기 전에 먼저 봅니다. */
     (function () {
@@ -75,6 +75,9 @@
  </button>
  <button type="button" class="sb-nav-item" id="nav-words" onclick="window.__tab('words')">
  <span class="sb-ico">📖</span><span class="sb-text">단어 · 오답 노트</span>
+ </button>
+ <button type="button" class="sb-nav-item" id="nav-write" onclick="window.__tab('write')">
+ <span class="sb-ico">✍️</span><span class="sb-text">쓰기 연습</span>
  </button>
  <button type="button" class="sb-nav-item" id="nav-quests" onclick="window.__tab('quests')">
  <span class="sb-ico">🏆</span><span class="sb-text">퀘스트 · 기록</span>
@@ -145,6 +148,8 @@
  <section class="view scroll" id="view-path"><div id="duoPath" class="duo-view"></div></section>
 <!-- v14 단어·오답 -->
  <section class="view scroll" id="view-words"><div id="duoWords" class="duo-view"></div></section>
+<!-- v15.1 쓰기 연습 -->
+ <section class="view scroll" id="view-write"><div id="wrHome" class="duo-view"></div></section>
 <!-- v14 퀘스트·기록 -->
  <section class="view scroll" id="view-quests"><div id="duoQuests" class="duo-view"></div></section>
 <!-- 통화 -->
@@ -491,7 +496,8 @@
  <button type="button" class="tab active" id="tabbtn-path" onclick="window.__tab('path')"><span class="ti">🏠</span>학습 패스</button>
  <button type="button" class="tab" id="tabbtn-call" onclick="window.__tab('call')"><span class="ti">📞</span>AI 전화</button>
  <button type="button" class="tab" id="tabbtn-words" onclick="window.__tab('words')"><span class="ti">📖</span>단어·오답</button>
- <button type="button" class="tab" id="tabbtn-quests" onclick="window.__tab('quests')"><span class="ti">🏆</span>퀘스트·기록<span class="badge" id="reviewBadge"></span></button>
+ <button type="button" class="tab" id="tabbtn-write" onclick="window.__tab('write')"><span class="ti">✍️</span>쓰기</button>
+ <button type="button" class="tab" id="tabbtn-quests" onclick="window.__tab('quests')"><span class="ti">🏆</span>퀘스트<span class="badge" id="reviewBadge"></span></button>
  <button type="button" class="tab" id="tabbtn-settings" onclick="window.__tab('settings')"><span class="ti">⚙️</span>설정</button>
  </nav>
  </div>
@@ -678,12 +684,14 @@
  <div class="toast" id="toast"></div>
 
  <!-- v15: 빌드 도구 없이 GitHub Pages 정적 호스팅에서 그대로 동작하는 분리 스크립트 -->
- <script src="js/cloud-sync.js?v=20261227c"></script>
- <script src="js/call-core.js?v=20261227c"></script>
- <script src="js/curriculum.js?v=20261227c"></script>
- <script src="js/lesson-engine.js?v=20261227c"></script>
- <script src="js/duo.js?v=20261227c"></script>
- <script src="js/live-call.js?v=20261227c"></script>
- <script src="js/app-core.js?v=20261227c"></script>
+ <script src="js/cloud-sync.js?v=20261229a"></script>
+ <script src="js/call-core.js?v=20261229a"></script>
+ <script src="js/curriculum.js?v=20261229a"></script>
+ <script src="js/lesson-engine.js?v=20261229a"></script>
+ <script src="js/write-engine.js?v=20261229a"></script>
+<script src="js/write-ui.js?v=20261229a"></script>
+<script src="js/duo.js?v=20261229a"></script>
+ <script src="js/live-call.js?v=20261229a"></script>
+ <script src="js/app-core.js?v=20261229a"></script>
 </body>
 </html>

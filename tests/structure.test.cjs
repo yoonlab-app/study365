@@ -13,7 +13,7 @@ test('index.html 은 커리큘럼 데이터를 품지 않고 curriculum/ JSON �
   assert.ok(!/S365_DUO_DATA/.test(html), 'inline v14 data must be gone');
   assert.ok(html.length < 120000, `index.html size ${html.length}`);
   const srcs = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((m) => m[1].split('?')[0]);
-  for (const need of ['js/cloud-sync.js', 'js/call-core.js', 'js/curriculum.js', 'js/lesson-engine.js', 'js/duo.js', 'js/live-call.js', 'js/app-core.js']) {
+  for (const need of ['js/cloud-sync.js', 'js/call-core.js', 'js/curriculum.js', 'js/lesson-engine.js', 'js/write-engine.js', 'js/write-ui.js', 'js/duo.js', 'js/live-call.js', 'js/app-core.js']) {
     assert.ok(srcs.includes(need), `script tag ${need}`);
     assert.ok(fs.existsSync(path.join(ROOT, need)), `file ${need}`);
   }
@@ -24,6 +24,9 @@ test('index.html 은 커리큘럼 데이터를 품지 않고 curriculum/ JSON �
   assert.ok(srcs.indexOf('js/call-core.js') < srcs.indexOf('js/live-call.js'));
   assert.ok(srcs.indexOf('js/curriculum.js') < srcs.indexOf('js/duo.js'));
   assert.ok(srcs.indexOf('js/lesson-engine.js') < srcs.indexOf('js/duo.js'));
+  assert.ok(srcs.indexOf('js/lesson-engine.js') < srcs.indexOf('js/write-engine.js'));
+  assert.ok(srcs.indexOf('js/write-engine.js') < srcs.indexOf('js/write-ui.js'));
+  assert.ok(srcs.indexOf('js/write-ui.js') < srcs.indexOf('js/duo.js'));
   assert.ok(srcs.indexOf('js/duo.js') < srcs.indexOf('js/app-core.js'));
   assert.ok(srcs.indexOf('js/live-call.js') < srcs.indexOf('js/app-core.js'));
 });
@@ -41,7 +44,7 @@ test('기존 호환성 파일(매니페스트·아이콘)과 v2 동기화 경로
   assert.match(core, /CLOUD_SYNC_APP = "study365"/);
   assert.match(core, /s365_/);
   assert.match(core, /CLOUD_SYNC_KEY_PREFIXES = \["s365_", "steady_"\]/);
-  assert.match(core, /APP_VERSION = "v15\.0\.\d+"/);
+  assert.match(core, /APP_VERSION = "v15\.[01]\.\d+"/);
 });
 
 test('진단용 통화 기록 키는 동기화 대상에서 빠져 있습니다', () => {

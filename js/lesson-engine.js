@@ -1,5 +1,6 @@
 /* Study 365 v15 · 레슨 엔진 (순수 로직)
- * 도입(0) → 인식(1·7) → 재인식(4·3) → 산출(2·5·6) 순서를 빌더가 강제합니다.
+ * 도입(0) → 인식(1·7) → 재인식(4·3) → 산출(2·8·9·5·6) 순서를 빌더가 강제합니다.
+ * - 8 = 단어 쓰기(칸마다 손으로 쓰기), 9 = 가나 획순 쓰기(키즈 일본어 가나 레슨).
  * - 1토큰 문장은 단어 배열(q2)·빈칸(q3) 문제를 만들지 않습니다.
  * - 오답 보기는 같은 레벨의 '현재 유닛 + 이전 유닛' 풀에서만 가져옵니다.
  * - 일본어 토큰은 데이터 단계에서 조사까지 구 단위(わたしは)로 묶여 있습니다.
@@ -213,6 +214,64 @@
   function qSpeak(e) { return { type: 5, phase: PHASE.produce, e: e, status: '', listening: false, heard: '' }; }
   function qRole(e, hint, u) { return { type: 6, phase: PHASE.produce, e: e, hint: hint || '', u: u == null ? -1 : u, txt: '', busy: false }; }
 
+  /* ---------- 쓰기 문제 (q8 단어 쓰기 · q9 가나 획순) ---------- */
+  var BASE_KANA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+  var JA_PART = { 'は': 1, 'が': 1, 'を': 1, 'に': 1, 'で': 1, 'と': 1, 'の': 1, 'も': 1, 'へ': 1 };
+  var SKIP_CHARS = /[\s.,!?;:…。，！？、；：「」『』（）()'’‘"“”〜~·・\-]/g;
+  var MAX_CELLS = 8;
+
+  function splitCells(text, lang) {
+    var g = (typeof window !== 'undefined' ? window : globalThis);
+    if (g.S365Write && g.S365Write.cellsFor) return g.S365Write.cellsFor(text, lang);
+    return String(text == null ? '' : text).replace(SKIP_CHARS, '').split('');
+  }
+  function cleanToken(s) { return String(s == null ? '' : s).replace(/^[\s.,!?;:…。，！？、；：「」"'“”]+|[\s.,!?;:…。，！？、；：「」"'“”]+$/g, ''); }
+  /** 문장에서 직접 쓸 핵심어 하나를 고릅니다. 일·중 2~4글자, 영어 3~8글자. */
+  function pickWriteToken(e, lang, rng) {
+    var cand = [], i, s;
+    for (i = 0; i < e.tokens.length; i++) {
+      if (e.tokens[i].p) continue;
+      s = cleanToken(e.tokens[i].s);
+      // 목적격 조사 を 는 떼고 낱말만 씁니다 (確認を → 確認)
+      if (lang === 'ja' && s.length > 2 && s.charAt(s.length - 1) === 'を') s = s.slice(0, -1);
+      if (!s) continue;
+      if (lang === 'en') { if (!/^[A-Za-z]{3,8}$/.test(s)) continue; }
+      else {
+        // 조사 단독·기호가 섞인 토큰은 건너뛰고 가나·한자 낱말만 씁니다
+        if (JA_PART[s] || s.length < 2 || s.length > 4 || !/^[\u3040-\u30ff\u3400-\u9fff々]+$/.test(s) || /[・゠]/.test(s)) continue;
+      }
+      cand.push(s);
+    }
+    return cand.length ? cand[Math.floor((rng || Math.random)() * cand.length)] : '';
+  }
+
+  /** 쓰기 문제 만들기. ctx = { kids, lang, level, rng }. 만들 수 없으면 null */
+  function qWrite(e, ctx) {
+    ctx = ctx || {};
+    var lang = ctx.lang || e.lang || 'ja', target = '', ko = e.ko || '', context = '', cells, at;
+    if (e.kind === 'word' || e.kind === 'letter' || e.kind === 'kana') {
+      target = e.t;
+      // 알파벳 뜻에는 정답 글자가 들어 있어 읽는 법으로 바꿉니다
+      if (e.kind === 'letter') ko = (e.koRead ? '알파벳 ' + e.koRead : '') + (e.t === e.t.toUpperCase() ? ' (대문자)' : ' (소문자)');
+      if (!ko) ko = e.koRead || e.romaji || '';
+    } else if (e.kind === 'sentence') {
+      target = pickWriteToken(e, lang, ctx.rng);
+      if (!target) return null;
+      at = e.t.indexOf(target);
+      if (at < 0) return null;
+      context = e.t.slice(0, at) + '＿＿' + e.t.slice(at + target.length);
+    } else return null;
+    if (!target || !ko) return null;
+    cells = splitCells(target, lang);
+    if (!cells.length || cells.length > MAX_CELLS) return null;
+    var level = ctx.level != null ? ctx.level : (e.lv || 1);
+    return { type: 8, phase: PHASE.produce, e: e, target: target, cells: cells, ko: ko, context: context, guide: !!ctx.kids || level <= 1 };
+  }
+  function qKana(e) {
+    if (!e || e.kind !== 'kana' || String(e.t).length !== 1 || BASE_KANA.indexOf(e.t) < 0) return null;
+    return { type: 9, phase: PHASE.produce, e: e };
+  }
+
   function pickMatchList(own, pool, rng) {
     var out = [], usedId = {}, usedLab = {}, i;
     own.forEach(function (e) {
@@ -243,7 +302,7 @@
     var items = spec.items || [];
     var pool = spec.pool || items;
     var rng = spec.rng || Math.random;
-    var ctx = { kids: spec.kids !== false, lang: spec.lang };
+    var ctx = { kids: spec.kids !== false, lang: spec.lang, level: spec.level, rng: rng };
     var q = [], i, e, one;
     if (!items.length) return q;
 
@@ -279,6 +338,17 @@
       one = qArrange(items[i], pool, rng, ctx);
       if (one) { q.push(one); arr++; }
     }
+    // 직접 쓰기: 단어 쓰기 최대 2개, 키즈 일본어 가나 레슨은 획순 쓰기 1개
+    var order = shuffle(items, rng), writes = 0, kanaDone = null;
+    if (ctx.kids && (spec.lang || items[0].lang) === 'ja') {
+      for (i = 0; i < order.length && !kanaDone; i++) if (qKana(order[i])) kanaDone = order[i];
+    }
+    for (i = 0; i < order.length && writes < 2; i++) {
+      if (order[i] === kanaDone) continue;
+      one = qWrite(order[i], ctx);
+      if (one) { q.push(one); writes++; }
+    }
+    if (kanaDone) q.push(qKana(kanaDone));
     for (i = 0; i < items.length; i++) q.push(qSpeak(items[i]));
 
     // 4) AI 미니 롤플레이(선택)
@@ -312,11 +382,14 @@
     var rng = spec.rng || Math.random;
     var list = (entries || []).slice().map(function (s) { return exprFromSrs(s, spec.lang || 'ja'); });
     var pool = spec.pool && spec.pool.length ? spec.pool.concat(list) : list;
-    var ctx = { kids: spec.kids !== false, lang: spec.lang };
+    var ctx = { kids: spec.kids !== false, lang: spec.lang || 'ja', level: spec.level, rng: rng };
     var q = [], i, e, one, t;
     for (i = 0; i < list.length; i++) {
       e = list[i];
       t = [1, 3, 5][i % 3];
+      // 네 번째마다 직접 쓰기 (쓸 수 있는 표현일 때)
+      if (i % 4 === 3) { one = qWrite(e, ctx); if (one) { q.push(one); continue; } }
+      one = null;
       if (t === 1) one = isGlyphKind(e.kind) ? qListenGlyph(e, pool, rng, ctx) : qListenMeaning(e, pool, rng, ctx);
       else if (t === 3) one = qBlank(e, pool, rng, ctx);
       if (!one) one = qSpeak(e);
@@ -357,6 +430,9 @@
     qMatch: qMatch,
     qSpeak: qSpeak,
     qRole: qRole,
+    qWrite: qWrite,
+    qKana: qKana,
+    pickWriteToken: pickWriteToken,
     pickMatchList: pickMatchList,
     buildLesson: buildLesson,
     buildJump: buildJump,

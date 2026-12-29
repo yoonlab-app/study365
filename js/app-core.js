@@ -80,13 +80,22 @@
     /* ---------------- 앱 버전 · 업데이트 안내 ---------------- */
     // 바뀐 내용이 있으면 APP_VERSION을 새로 올리면 됩니다. 그때마다 상단 배너가 한 번 다시 뜨고,
     // 배너의 설명에는 APP_RELEASE_NOTE가 그대로 나옵니다.
-    var APP_VERSION = "v15.0.1";
-    var APP_RELEASE_NOTE = "🔊 실시간 통화에서 코치 목소리가 끊기거나 내 말에 반응하지 않던 문제를 고쳤어요.";
+    var APP_VERSION = "v15.1.0";
+    var APP_RELEASE_NOTE = "✍️ 쓰기 연습이 생겼어요. 가나 획순 따라쓰기와 단어 직접 쓰기를 해 보세요.";
     var SEEN_VERSION_KEY = "study365_seen_version";
 
     // 버전별 업데이트 이력 · 날짜 없이 버전 이름과 짧은 설명만 남깁니다.
     // 새 버전을 올릴 때는 맨 위에 한 칸을 추가하고 APP_VERSION과 맞춰 주세요(최신이 맨 위).
     var APP_CHANGELOG = [
+      {
+        version: "v15.1.0",
+        title: "✍️ 쓰기 연습",
+        items: [
+          "히라가나·가타카나 92자를 획 순서대로 따라 쓰는 연습이 생겼어요. 한 획마다 시작점과 방향을 바로 확인해요.",
+          "뜻과 발음을 보고 글자를 직접 쓰는 단어 쓰기 문제가 레슨과 약점 복습에 들어갔어요.",
+          "아래 메뉴에 '쓰기' 탭을 더했고, 단어·오답 목록에서도 바로 써 볼 수 있어요."
+        ]
+      },
       {
         version: "v15.0.1",
         title: "🔊 실시간 통화 소리·반응 복구",
@@ -2287,16 +2296,17 @@
       loadVoices();
       try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
     }
-    function pickVoice() {
+    function pickVoice(langKey) {
+      var lk = LANGS[langKey] ? langKey : currentLang;
       if (!voiceCache.length) loadVoices();
-      var code = LANGS[currentLang].code.toLowerCase();
+      var code = LANGS[lk].code.toLowerCase();
       var best = null, prefix = null;
       var good = /google|natural|premium|enhanced|siri|neural/i;
       for (var i = 0; i < voiceCache.length; i++) {
         var v = voiceCache[i], l = String(v.lang || "").toLowerCase().replace("_", "-");
         if (l === code) {
           if (!best || (good.test(v.name) && !good.test(best.name))) best = v;
-        } else if (!prefix && l.indexOf(currentLang) === 0 && !/hk|tw|yue/.test(l)) {
+        } else if (!prefix && l.indexOf(lk) === 0 && !/hk|tw|yue/.test(l)) {
           prefix = v;
         }
       }
@@ -4072,17 +4082,17 @@
       else if (name === "settings") renderSettings();
       else if (name === "levels") { renderLangCards(); renderLevels(); }
       else if (name === "call") scrollChat();
-      if (name === "path" || name === "words" || name === "quests") duoCall("render", name);
+      if (name === "path" || name === "words" || name === "quests" || name === "write") duoCall("render", name);
       if (name === "settings") duoCall("renderSettings");
     }
-    var NAV_IDS = { path: "nav-path", call: "nav-call", words: "nav-words", quests: "nav-quests", levels: "nav-levels", review: "nav-review", vocab: "nav-vocab", settings: "nav-settings" };
-    // 하단 5탭: 리포트·레벨·단어장(예전 화면)은 '퀘스트·기록' 탭 아래로 묶습니다
-    var TABBAR_IDS = { path: "tabbtn-path", call: "tabbtn-call", words: "tabbtn-words", quests: "tabbtn-quests", settings: "tabbtn-settings" };
+    var NAV_IDS = { path: "nav-path", call: "nav-call", words: "nav-words", write: "nav-write", quests: "nav-quests", levels: "nav-levels", review: "nav-review", vocab: "nav-vocab", settings: "nav-settings" };
+    // 하단 6탭: 리포트·레벨·단어장(예전 화면)은 '퀘스트·기록' 탭 아래로 묶습니다
+    var TABBAR_IDS = { path: "tabbtn-path", call: "tabbtn-call", words: "tabbtn-words", write: "tabbtn-write", quests: "tabbtn-quests", settings: "tabbtn-settings" };
     var TAB_PARENT = { levels: "quests", review: "quests", vocab: "words" };
     window.__tab = function (name) {
       if (!NAV_IDS[name]) name = "path";
       currentTab = name;
-      ["path", "call", "words", "quests", "levels", "review", "vocab", "settings"].forEach(function (n) {
+      ["path", "call", "words", "write", "quests", "levels", "review", "vocab", "settings"].forEach(function (n) {
         var v = $("view-" + n);
         if (v) v.classList.toggle("active", n === name);
       });
@@ -4407,8 +4417,9 @@
     // 단어장·복습용 발음 듣기 (통화 기능과 별개)
     // 1) 휴대폰 음성(speechSynthesis) → 2) 기본 음성으로 재시도 → 3) 안 되면 Gemini 음성(TTS)으로 재생
     var ttsCache = {}, ttsAudio = null, speakSeq = 0, synthBroken = false;
-    function speakText(text) {
+    function speakText(text, langKey) {
       if (!text) return;
+      var lk = LANGS[langKey] ? langKey : currentLang;
       if (isCalling) stopCall();
       var my = ++speakSeq;
       // 아이폰: '재생' 모드로 해야 무음 스위치가 켜져 있어도 소리가 나고 스피커로 나옴 (지금은 마이크를 안 쓰는 상태)
@@ -4419,15 +4430,15 @@
       getACtx();
       // 아이폰 크롬은 휴대폰 음성이 '재생 중'이라고 하면서 소리를 안 내는 경우가 있어 처음부터 Gemini 음성 사용
       // 휴대폰 음성이 한 번 안 됐으면 이후로는 바로 Gemini 음성 사용 (기다림 없이)
-      if (!synth || synthBroken || (isIOS && getStore("steady_api_key", ""))) { geminiSpeak(text, my); return; }
+      if (!synth || synthBroken || (isIOS && getStore("steady_api_key", ""))) { geminiSpeak(text, my, lk); return; }
       var started = false;
       function attempt(useVoice, next) {
         if (my !== speakSeq) return;
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = LANGS[currentLang].code;
+        u.lang = LANGS[lk].code;
         u.rate = 0.85;
         u.volume = 1;
-        if (useVoice) { var v = pickVoice(); if (v) u.voice = v; }
+        if (useVoice) { var v = pickVoice(lk); if (v) u.voice = v; }
         u.onstart = function () { started = true; };
         u.onerror = function (e) { logSR("발음 듣기 오류: " + (e && e.error)); };
         var busy = false;
@@ -4448,7 +4459,7 @@
         attempt(false, function () {
           logSR("발음 듣기: Gemini 음성으로 전환");
           synthBroken = true;
-          geminiSpeak(text, my);
+          geminiSpeak(text, my, lk);
         });
       });
     }
@@ -4520,21 +4531,22 @@
       }
       return f;
     }
-    function geminiSpeak(text, my) {
-      var cacheKey = "v2|" + currentLang + "|" + text;
+    function geminiSpeak(text, my, langKey) {
+      var lk = LANGS[langKey] ? langKey : currentLang;
+      var cacheKey = "v2|" + lk + "|" + text;
       var hit = ttsCache[cacheKey];
       if (hit && hit.pcm) { playTtsPcm(hit.pcm, hit.rate, my); return; }
       if (hit) { playUrl(hit, my); return; }
       var key = getStore("steady_api_key", "");
       if (!key) { toast("이 휴대폰에서 발음이 재생되지 않아요. 무음 모드와 볼륨을 확인해 주세요.", 5000); return; }
       toast("발음을 불러오는 중… (처음 한 번만 1~3초)", 2500);
-      var lang = LANGS[currentLang];
+      var lang = LANGS[lk];
       pickTtsModel(key).then(function (models) {
         var i = 0, noLangCode = false;
         // 음성 모델은 받은 글자를 그대로 읽기 때문에, 영어 지시문 없이 '읽을 문장만' 보냄
         var say = String(text).trim();
-        if (currentLang !== "en" && !/[。！？!?.…]$/.test(say)) say += "。";
-        var langCode = { zh: "cmn-CN", ja: "ja-JP", en: "en-US" }[currentLang];
+        if (lk !== "en" && !/[。！？!?.…]$/.test(say)) say += "。";
+        var langCode = { zh: "cmn-CN", ja: "ja-JP", en: "en-US" }[lk];
         function tryOne() {
           var model = models[i];
           var speech = { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } };
@@ -6326,6 +6338,7 @@
       toast: function (m, ms) { toast(m, ms); },
       esc: function (x) { return esc(x); },
       speak: function (t) { try { speakText(String(t || "")); } catch (e) {} },
+      speakIn: function (t, l) { try { speakText(String(t || ""), l); } catch (e) {} },
       addXP: function (mode, n, why) { try { return addXP(mode, n, why); } catch (e) { return null; } },
       growth: function (mode) {
         try {
